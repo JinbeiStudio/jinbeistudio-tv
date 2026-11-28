@@ -402,208 +402,20 @@ export function Scroller({
 const GRAIN =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.035 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E";
 
-/** The sea's still water, drawn once into a canvas: as a CSS background
- * a TV redrew it whole each time the hero lowered, freezing the move for ~200 ms. */
-function SeaWater() {
-  const ref = React.useRef<HTMLCanvasElement>(null);
-  React.useEffect(() => {
-    const ctx = ref.current?.getContext('2d', { alpha: false });
-    if (!ctx) return;
-    const { width: w, height: h } = ctx.canvas;
-    // Teal water, lighter toward the surface, as jinbeistudio.com and the TV launcher.
-    const water = ctx.createLinearGradient(0, 0, 0, h);
-    water.addColorStop(0, '#2a7380');
-    water.addColorStop(0.25, '#175560');
-    water.addColorStop(0.6, '#10424c');
-    water.addColorStop(1, '#082a32');
-    ctx.fillStyle = water;
-    ctx.fillRect(0, 0, w, h);
-    const grain = new Image();
-    grain.onload = () => {
-      const pattern = ctx.createPattern(grain, 'repeat');
-      if (!pattern) return;
-      ctx.fillStyle = pattern;
-      ctx.fillRect(0, 0, w, h);
-    };
-    grain.src = GRAIN;
-    return () => {
-      grain.onload = null;
-    };
-  }, []);
-  return <canvas ref={ref} className="tv-sea" width={1920} height={1080} />;
-}
-
-// The light from the surface, as the TV launcher draws it: a fan of rays from a point above the screen.
-const APEX_X = 0.58;
-const RAYS = { width: 2400, height: 1300 };
-// SVG noise turned into pale ripples, tiled along the surface.
+// The sea as the TV launcher (Jinbei Home) draws it: water, light, ripples and snow in one canvas at half size, drawn
+// 30 times a second from pictures made once, as Glasshouse's own animated backgrounds are. One layer for the TV to show
+// instead of eight, and the light adds onto the water as it does there, so the shafts melt into the surface.
+const SW = 960;
+const SH = 540;
+// Where the light comes through the surface: 58% across, just below the top.
+const APEX = { x: 0.58 * SW, y: 0.03 * SH };
+// One fan of shafts at the scene's size; its point is at (FAN.w / 2, 0).
+const FAN = { w: 1200, h: 650 };
+// Where the surface seems to meet the deep water, as a share of the screen's height.
+const HORIZON = 0.3;
+// SVG noise turned into ripples, contrasted: clear water between blue highlights.
 const CAUSTICS =
-  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='300'%3E%3Cfilter id='c' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.012 0.045' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.8 0 0 0 0 0.97 0 0 0 0 1 0 0 0 -2.4 1.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E";
-
-let canvasBlurs: boolean | undefined;
-
-/** Blurs as `filter` would where the canvas ignores it (WebKit, so the Mac app, keeps the value but draws sharp): by CSS, at its 2x display. */
-function blurCanvas(ctx: CanvasRenderingContext2D, px: number) {
-  if (canvasBlurs === undefined) {
-    // One dot drawn blurred: a working filter spreads it to its neighbour.
-    const probe = document.createElement('canvas').getContext('2d');
-    if (probe) {
-      probe.canvas.width = probe.canvas.height = 5;
-      probe.filter = 'blur(1px)';
-      probe.fillRect(2, 2, 1, 1);
-    }
-    canvasBlurs = !!probe && probe.getImageData(1, 2, 1, 1).data[3] > 0;
-  }
-  if (canvasBlurs) ctx.filter = `blur(${px}px)`;
-  else ctx.canvas.style.filter = `blur(${px * 2}px)`;
-}
-
-/** The sun's glow at the surface, drawn once at half size. */
-function SeaSun() {
-  const ref = React.useRef<HTMLCanvasElement>(null);
-  React.useEffect(() => {
-    const ctx = ref.current?.getContext('2d');
-    if (!ctx) return;
-    const { width: w, height: h } = ctx.canvas;
-    const glow = ctx.createRadialGradient(
-      APEX_X * w,
-      -0.05 * h,
-      0,
-      APEX_X * w,
-      -0.05 * h,
-      0.4 * w
-    );
-    glow.addColorStop(0, 'rgba(230, 251, 255, 0.6)');
-    glow.addColorStop(0.4, 'rgba(127, 220, 239, 0.18)');
-    glow.addColorStop(0.75, 'rgba(127, 220, 239, 0)');
-    ctx.fillStyle = glow;
-    // Filled under a wide, soft-edged arc just below the top, as the Mac app's glow ends: the surface seen from beneath.
-    blurCanvas(ctx, 4);
-    ctx.beginPath();
-    ctx.ellipse(
-      APEX_X * w,
-      0.035 * h + 0.9 * h,
-      0.55 * w,
-      0.9 * h,
-      0,
-      0,
-      2 * Math.PI
-    );
-    ctx.fill();
-  }, []);
-  return <canvas ref={ref} className="tv-sea-sun" width={960} height={540} />;
-}
-
-/** A fan of soft rays, drawn once at half size; CSS only sways it. */
-function SeaRays({
-  alpha,
-  step,
-  width,
-  blur,
-  className,
-}: {
-  alpha: number;
-  step: number;
-  width: number;
-  blur: number;
-  className: string;
-}) {
-  const ref = React.useRef<HTMLCanvasElement>(null);
-  React.useEffect(() => {
-    const ctx = ref.current?.getContext('2d');
-    if (!ctx) return;
-    const ax = RAYS.width / 4,
-      reach = RAYS.height;
-    blurCanvas(ctx, blur / 2);
-    // Seeded, so each load draws the same fan. As real shafts: in loose clusters, mostly thin with a few broad faint
-    // ones, each fading at its own depth.
-    let seed = step * 7919;
-    const rand = () => {
-      seed = (seed * 16807) % 2147483647;
-      return seed / 2147483647;
-    };
-    for (let a = 30 + rand() * step; a < 150;) {
-      const broad = rand() < 0.15,
-        w = width * (broad ? 2.5 + rand() * 2 : 0.4 + rand() * 1.1),
-        strength = (broad ? 0.5 : 0.7 + rand() * 0.5) * alpha,
-        fade = 594 * (0.8 + rand() * 0.5);
-      const fill = ctx.createRadialGradient(ax, 0, 0, ax, 0, fade);
-      fill.addColorStop(0, `rgba(200, 245, 250, ${strength})`);
-      fill.addColorStop(0.45, `rgba(200, 245, 250, ${strength * 0.4})`);
-      fill.addColorStop(0.8, 'rgba(200, 245, 250, 0)');
-      ctx.fillStyle = fill;
-      const a0 = (a * Math.PI) / 180,
-        a1 = ((a + w) * Math.PI) / 180;
-      ctx.beginPath();
-      ctx.moveTo(ax, 0);
-      ctx.lineTo(ax + Math.cos(a0) * reach, Math.sin(a0) * reach);
-      ctx.lineTo(ax + Math.cos(a1) * reach, Math.sin(a1) * reach);
-      ctx.closePath();
-      ctx.fill();
-      // Close gaps inside a cluster, wide ones between them.
-      a += step * (rand() < 0.35 ? 0.3 + rand() * 0.4 : 0.8 + rand() * 1.1);
-    }
-    ctx.globalAlpha = 1;
-    // Clear above the sun's arc, so the rays start under it; the canvas top sits 108px above the screen.
-    ctx.filter = 'none';
-    ctx.globalCompositeOperation = 'destination-out';
-    const top = ctx.createLinearGradient(0, 0, 0, 90);
-    top.addColorStop(0.6, '#000');
-    top.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    ctx.fillStyle = top;
-    ctx.fillRect(0, 0, RAYS.width / 2, 90);
-  }, [alpha, step, width, blur]);
-  return (
-    <canvas
-      ref={ref}
-      className={`tv-sea-rays ${className}`}
-      width={RAYS.width / 2}
-      height={RAYS.height / 2}
-    />
-  );
-}
-
-/** Ripples of light near the surface, fading halfway down; drawn after the page settles, as the noise is slow on a TV. */
-function SeaCaustics() {
-  const ref = React.useRef<HTMLCanvasElement>(null);
-  React.useEffect(() => {
-    const ctx = ref.current?.getContext('2d');
-    if (!ctx) return;
-    const tile = new Image();
-    tile.onload = () => {
-      const { width: w, height: h } = ctx.canvas;
-      ctx.scale(0.5, 0.5);
-      for (let y = 0; y < 2 * h; y += 300)
-        for (let x = 0; x < 2 * w; x += 600) ctx.drawImage(tile, x, y);
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.globalCompositeOperation = 'destination-in';
-      const fade = ctx.createLinearGradient(0, 0, 0, h);
-      // Clear above the sun's arc too (the canvas top sits 216px above the screen), as the rays are.
-      fade.addColorStop(0.41, 'rgba(0, 0, 0, 0)');
-      fade.addColorStop(0.5, '#000');
-      fade.addColorStop(0.6, '#000');
-      fade.addColorStop(1, 'rgba(0, 0, 0, 0)');
-      ctx.fillStyle = fade;
-      ctx.fillRect(0, 0, w, h);
-      ref.current?.classList.add('is-drawn');
-    };
-    const later = window.setTimeout(() => (tile.src = CAUSTICS), 1500);
-    return () => {
-      window.clearTimeout(later);
-      tile.onload = null;
-    };
-  }, []);
-  return (
-    <canvas ref={ref} className="tv-sea-caustics" width={1260} height={270} />
-  );
-}
-
-// Marine snow rising, as the TV launcher's: per layer, a seed, flake count, size and opacity.
-const SNOW = [
-  [1, 140, 2, 0.6, 'tv-sea-snow-far'],
-  [2, 70, 3.5, 0.65, 'tv-sea-snow-mid'],
-  [3, 24, 5, 0.55, 'tv-sea-snow-near'],
-] as const;
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='300'%3E%3Cfilter id='c' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.012 0.045' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.38 0 0 0 0 0.78 0 0 0 0 0.98 0 0 0 -4.6 1.6'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E";
 
 function seeded(seed: number) {
   let a = seed;
@@ -615,57 +427,487 @@ function seeded(seed: number) {
   };
 }
 
-/** One layer of flakes two screens tall at half size, repeated a screen lower so its slide loops; one dot stamped per flake (a gradient each was slow on a TV). */
-function SeaSnow({
-  seed,
-  count,
-  size,
-  alpha,
-  className,
-}: {
-  seed: number;
-  count: number;
-  size: number;
-  alpha: number;
-  className: string;
-}) {
+let canvasFilters: boolean | undefined;
+
+/** Whether a canvas blurs with `filter`: WebKit (the Mac app) keeps the value but draws sharp. */
+function canvasBlurs() {
+  if (canvasFilters === undefined) {
+    // One dot drawn blurred: a working filter spreads it to its neighbour.
+    const probe = document.createElement('canvas').getContext('2d');
+    if (probe) {
+      probe.canvas.width = probe.canvas.height = 5;
+      probe.filter = 'blur(1px)';
+      probe.fillRect(2, 2, 1, 1);
+    }
+    canvasFilters = !!probe && probe.getImageData(1, 2, 1, 1).data[3] > 0;
+  }
+  return canvasFilters;
+}
+
+function picture(w: number, h: number) {
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  return { c, g: c.getContext('2d') as CanvasRenderingContext2D };
+}
+
+/** Teal water, lighter toward the surface, as jinbeistudio.com; a faint grain keeps the TV from drawing it in bands. */
+function waterPicture(grain: HTMLImageElement | null) {
+  const p = picture(SW, SH);
+  const water = p.g.createLinearGradient(0, 0, 0, SH);
+  water.addColorStop(0, '#2a7380');
+  water.addColorStop(0.25, '#175560');
+  water.addColorStop(0.6, '#10424c');
+  water.addColorStop(1, '#082a32');
+  p.g.fillStyle = water;
+  p.g.fillRect(0, 0, SW, SH);
+  const pattern = grain && p.g.createPattern(grain, 'repeat');
+  if (pattern) {
+    p.g.fillStyle = pattern;
+    p.g.fillRect(0, 0, SW, SH);
+  }
+  return p.c;
+}
+
+/** The water darkening slowly away from the light: none near it, about 40% darker in the far corners. */
+function falloffPicture() {
+  const p = picture(SW, SH);
+  p.g.setTransform(1.25, 0, 0, 1, APEX.x, APEX.y);
+  const dim = p.g.createRadialGradient(0, 0, 0, 0, 0, SW * 0.95);
+  dim.addColorStop(0, 'rgba(1, 10, 14, 0)');
+  dim.addColorStop(0.3, 'rgba(1, 10, 14, 0)');
+  dim.addColorStop(1, 'rgba(1, 10, 14, 0.4)');
+  p.g.fillStyle = dim;
+  p.g.fillRect(-SW * 2, -SH, SW * 4, SH * 3);
+  return p.c;
+}
+
+/** The glow where the light comes in, wide and soft, and the water lit in a column under it. */
+function sunPicture() {
+  const p = picture(SW, SH);
+  const glow = p.g.createRadialGradient(
+    APEX.x,
+    APEX.y,
+    0,
+    APEX.x,
+    APEX.y,
+    0.55 * SW
+  );
+  glow.addColorStop(0, 'rgba(230, 251, 255, 0.14)');
+  glow.addColorStop(0.3, 'rgba(127, 220, 239, 0.06)');
+  glow.addColorStop(1, 'rgba(127, 220, 239, 0)');
+  p.g.fillStyle = glow;
+  p.g.fillRect(0, 0, SW, SH);
+  // The column: the same falloff stretched three times as tall as wide.
+  p.g.setTransform(1, 0, 0, 3, APEX.x, APEX.y);
+  const column = p.g.createRadialGradient(0, 0, 0, 0, 0, 0.22 * SW);
+  column.addColorStop(0, 'rgba(170, 235, 245, 0.07)');
+  column.addColorStop(1, 'rgba(170, 235, 245, 0)');
+  p.g.fillStyle = column;
+  p.g.fillRect(-SW, 0, 2 * SW, SH);
+  return p.c;
+}
+
+/** The light seen through the surface: a wide, soft, flattened brightening, no hard core. */
+function spotPicture() {
+  const p = picture(SW, SH);
+  p.g.setTransform(1, 0, 0, 0.4, APEX.x, APEX.y);
+  const spot = p.g.createRadialGradient(0, 0, 0, 0, 0, 0.16 * SW);
+  spot.addColorStop(0, 'rgba(240, 252, 255, 0.13)');
+  spot.addColorStop(0.4, 'rgba(225, 250, 255, 0.07)');
+  spot.addColorStop(1, 'rgba(200, 245, 250, 0)');
+  p.g.fillStyle = spot;
+  p.g.fillRect(-SW, -SH, 2 * SW, 2 * SH);
+  return p.c;
+}
+
+/**
+ * One fan of shafts from the light: each its own width, length and strength, more near the vertical, blurred soft as
+ * the TV launcher's. Where the canvas can't blur (WebKit), shrunk and enlarged again, which softens it as much.
+ */
+function fanPicture(seed: number, count: number, strength: number) {
+  const p = picture(FAN.w, FAN.h);
+  const ax = FAN.w / 2;
+  const rand = seeded(seed);
+  const blurs = canvasBlurs();
+  if (blurs) p.g.filter = 'blur(3px)';
+  for (let i = 0; i < count; i++) {
+    const side = rand() < 0.5 ? -1 : 1;
+    const a = 90 + side * 58 * Math.pow(rand(), 1.4);
+    const width = 0.6 + rand() * 2.6;
+    const reach = FAN.h * (0.55 + rand() * 0.5);
+    const alpha = strength * (0.25 + rand() * 0.75);
+    const fill = p.g.createRadialGradient(ax, 0, 0, ax, 0, reach);
+    fill.addColorStop(0, `rgba(200, 245, 250, ${alpha})`);
+    fill.addColorStop(0.5, `rgba(200, 245, 250, ${alpha * 0.35})`);
+    fill.addColorStop(1, 'rgba(200, 245, 250, 0)');
+    p.g.fillStyle = fill;
+    const a0 = ((a - width / 2) * Math.PI) / 180;
+    const a1 = ((a + width / 2) * Math.PI) / 180;
+    p.g.beginPath();
+    p.g.moveTo(ax, 0);
+    p.g.lineTo(ax + Math.cos(a0) * reach * 1.2, Math.sin(a0) * reach * 1.2);
+    p.g.lineTo(ax + Math.cos(a1) * reach * 1.2, Math.sin(a1) * reach * 1.2);
+    p.g.closePath();
+    p.g.fill();
+  }
+  if (blurs) return p.c;
+  const small = picture(FAN.w / 6, FAN.h / 6);
+  small.g.drawImage(p.c, 0, 0, small.c.width, small.c.height);
+  const soft = picture(FAN.w, FAN.h);
+  soft.g.drawImage(small.c, 0, 0, FAN.w, FAN.h);
+  return soft.c;
+}
+
+/**
+ * The ripples: the tile, stretched by sx and sy, repeated a strip a tile wider than the screen so it can slide, then
+ * drawn in perspective down to the horizon (a little larger at the top, tighter as the surface recedes), faded out.
+ */
+function ripplesPicture(tile: HTMLImageElement, sx: number, sy: number) {
+  const tw = 600 * sx;
+  const th = 300 * sy;
+  const w = Math.ceil(SW + tw / 2);
+  const flatH = SH / 2;
+  const flat = picture(w, flatH);
+  flat.g.scale(0.5, 0.5);
+  for (let y = 0; y < SH; y += th)
+    for (let x = 0; x < 2 * SW + tw; x += tw)
+      flat.g.drawImage(tile, x, y, tw, th);
+  const outH = Math.round(SH * HORIZON);
+  const p = picture(w, outH);
+  for (let v = 0; v < outH; v++) {
+    const u0 = Math.pow(v / outH, 1 / 0.78) * flatH;
+    const u1 = Math.pow((v + 1) / outH, 1 / 0.78) * flatH;
+    p.g.drawImage(flat.c, 0, u0, w, Math.max(0.5, u1 - u0), 0, v, w, 1);
+  }
+  p.g.globalCompositeOperation = 'destination-in';
+  const fade = p.g.createLinearGradient(0, 0, 0, outH);
+  fade.addColorStop(0, '#000');
+  fade.addColorStop(0.25, '#000');
+  fade.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  p.g.fillStyle = fade;
+  p.g.fillRect(0, 0, w, outH);
+  return { c: p.c, tw: tw / 2 };
+}
+
+/** A soft, lighter haze where the surface meets the deep water. */
+function horizonPicture() {
+  const p = picture(SW, SH);
+  const y = SH * HORIZON;
+  const band = SH * 0.12;
+  const haze = p.g.createLinearGradient(0, y - band, 0, y + band);
+  haze.addColorStop(0, 'rgba(110, 190, 215, 0)');
+  haze.addColorStop(0.5, 'rgba(110, 190, 215, 0.09)');
+  haze.addColorStop(1, 'rgba(110, 190, 215, 0)');
+  p.g.fillStyle = haze;
+  p.g.fillRect(0, y - band, SW, 2 * band);
+  return p.c;
+}
+
+// Marine snow rising: per layer, a seed, flake count, size, opacity and seconds to rise a screen.
+const SNOW = [
+  [1, 140, 2, 0.6, 140],
+  [2, 70, 3.5, 0.65, 90],
+  [3, 24, 5, 0.55, 55],
+] as const;
+
+/** One layer of flakes two screens tall, repeated a screen lower so its rise loops; one dot stamped per flake. */
+function snowPicture(seed: number, count: number, size: number, alpha: number) {
+  const p = picture(SW, SH * 2);
+  const rand = seeded(seed);
+  const r = size * 1.5 + 0.5;
+  const dot = picture(Math.ceil(r) * 2, Math.ceil(r) * 2);
+  const c = dot.c.width / 2;
+  const fill = dot.g.createRadialGradient(c, c, 0, c, c, r);
+  fill.addColorStop(0, 'rgba(200, 245, 250, 1)');
+  fill.addColorStop(0.45, 'rgba(200, 245, 250, 0.5)');
+  fill.addColorStop(1, 'rgba(200, 245, 250, 0)');
+  dot.g.fillStyle = fill;
+  dot.g.fillRect(0, 0, dot.c.width, dot.c.height);
+  p.g.scale(0.5, 0.5);
+  for (let i = 0; i < count; i++) {
+    const x = Math.round(rand() * 1920);
+    const y = Math.round(rand() * 1080);
+    p.g.globalAlpha = alpha * (0.4 + rand() * 0.6) * 0.6;
+    p.g.drawImage(dot.c, x - c, y - c);
+    p.g.drawImage(dot.c, x - c, y + 1080 - c);
+  }
+  return p.c;
+}
+
+/** CSS's ease-in-out, alternate: 0 to 1 and back over twice the period. */
+function swing(t: number, period: number) {
+  const p = (t / period) % 2;
+  const leg = p < 1 ? p : 2 - p;
+  return (1 - Math.cos(Math.PI * leg)) / 2;
+}
+
+type Ripples = { c: HTMLCanvasElement; tw: number };
+
+/** The light, ripples and snow, in one canvas over the water; holds still under a page's artwork (data-art). */
+function SeaScene() {
   const ref = React.useRef<HTMLCanvasElement>(null);
   React.useEffect(() => {
-    const g = ref.current?.getContext('2d');
+    const g = ref.current?.getContext('2d', { alpha: false });
     if (!g) return;
-    const later = window.setTimeout(() => {
-      const rand = seeded(seed);
-      const r = size * 1.5 + 0.5;
-      const dot = document.createElement('canvas');
-      dot.width = dot.height = Math.ceil(r) * 2;
-      const d = dot.getContext('2d');
-      if (!d) return;
-      const c = dot.width / 2;
-      const fill = d.createRadialGradient(c, c, 0, c, c, r);
-      fill.addColorStop(0, 'rgba(200, 245, 250, 1)');
-      fill.addColorStop(0.45, 'rgba(200, 245, 250, 0.5)');
-      fill.addColorStop(1, 'rgba(200, 245, 250, 0)');
-      d.fillStyle = fill;
-      d.fillRect(0, 0, dot.width, dot.height);
-      g.scale(0.5, 0.5);
-      for (let i = 0; i < count; i++) {
-        const x = Math.round(rand() * 1920);
-        const y = Math.round(rand() * 1080);
-        g.globalAlpha = alpha * (0.4 + rand() * 0.6) * 0.6;
-        g.drawImage(dot, x - c, y - c);
-        g.drawImage(dot, x - c, y + 1080 - c);
+    let water = waterPicture(null);
+    const falloff = falloffPicture();
+    const sun = sunPicture();
+    const spot = spotPicture();
+    const horizon = horizonPicture();
+    const fans = [fanPicture(4, 26, 0.1), fanPicture(9, 16, 0.065)];
+    let ripples: [Ripples, Ripples] | null = null;
+    const snow: (HTMLCanvasElement | null)[] = SNOW.map(() => null);
+    // When each later picture was made, so it fades in over 1.2 s.
+    const born: Record<string, number> = {};
+    const faded = (name: string, now: number) =>
+      born[name] ? Math.min(1, (now - born[name]) / 1200) : 0;
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const draw = (now: number) => {
+      const t = still ? 0 : now / 1000;
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.globalCompositeOperation = 'source-over';
+      g.globalAlpha = 1;
+      g.drawImage(water, 0, 0);
+      g.globalAlpha = 1 - 0.3 * swing(t, 7);
+      g.drawImage(sun, 0, 0);
+      // The two fans sway ±3° about the light, over 14 s and 21 s, the second the other way, each brightening and
+      // dimming on its own slow beat.
+      const sways = [
+        [swing(t, 14), 0.75 + 0.25 * Math.sin(t / 5.3)],
+        [1 - swing(t, 21), 0.7 + 0.3 * Math.sin(t / 7.9 + 1)],
+      ];
+      for (let k = 0; k < fans.length; k++) {
+        g.globalAlpha = sways[k][1];
+        g.setTransform(1, 0, 0, 1, APEX.x, APEX.y);
+        g.rotate(((-3 + 6 * sways[k][0]) * Math.PI) / 180);
+        g.drawImage(fans[k], -FAN.w / 2, 0);
       }
-      ref.current?.classList.add('is-drawn');
-    }, 1800);
-    return () => window.clearTimeout(later);
-  }, [seed, count, size, alpha]);
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.globalCompositeOperation = 'lighter';
+      g.globalAlpha = 0.8 + 0.2 * Math.sin(t / 1.7);
+      g.drawImage(spot, 0, 0);
+      // Two layers of ripples, of different sizes, drifting opposite ways and each breathing up and down, added: where
+      // their waves cross the light gathers, so the surface shimmers in place instead of sliding as one sheet.
+      if (ripples) {
+        const fade = faded('ripples', now);
+        const [a, b] = ripples;
+        g.globalAlpha = 0.3 * fade;
+        g.drawImage(a.c, -a.tw + ((t / 35) % 1) * a.tw, Math.sin(t / 3.1) * 2);
+        g.globalAlpha = 0.26 * fade;
+        g.drawImage(b.c, -((t / 55) % 1) * b.tw, Math.sin(t / 4.3 + 1.7) * 3);
+      }
+      g.globalCompositeOperation = 'source-over';
+      g.globalAlpha = 1;
+      // After the light and the waves, so they too fade away from the light, as the water does.
+      g.drawImage(falloff, 0, 0);
+      g.drawImage(horizon, 0, 0);
+      for (let k = 0; k < SNOW.length; k++) {
+        const layer = snow[k];
+        if (!layer) continue;
+        g.globalAlpha = faded(`snow${k}`, now);
+        g.drawImage(layer, 0, -((t / SNOW[k][4]) % 1) * SH);
+      }
+      g.globalAlpha = 1;
+    };
+
+    let frame = 0;
+    let drawn = 0;
+    const loop = (now: number) => {
+      frame = requestAnimationFrame(loop);
+      if (now - drawn < 33 || document.documentElement.hasAttribute('data-art'))
+        return;
+      drawn = now;
+      draw(now);
+    };
+    draw(performance.now());
+    if (!still) frame = requestAnimationFrame(loop);
+
+    // The ripples' noise and the snow are slow to make on a TV: made once the page has settled, each fading in.
+    const ready = (name: string) => {
+      born[name] = performance.now();
+      if (still) born[name] -= 1200;
+      draw(performance.now());
+    };
+    const grain = new Image();
+    grain.onload = () => {
+      water = waterPicture(grain);
+      draw(performance.now());
+    };
+    grain.src = GRAIN;
+    const tile = new Image();
+    tile.onload = () => {
+      ripples = [
+        ripplesPicture(tile, 1.35, 1.35),
+        ripplesPicture(tile, 2.15, 1.7),
+      ];
+      ready('ripples');
+    };
+    const timers = [
+      window.setTimeout(() => (tile.src = CAUSTICS), 1500),
+      window.setTimeout(() => {
+        SNOW.forEach(([seed, count, size, alpha], k) => {
+          snow[k] = snowPicture(seed, count, size, alpha);
+          ready(`snow${k}`);
+        });
+      }, 1800),
+    ];
+    return () => {
+      cancelAnimationFrame(frame);
+      timers.forEach((id) => window.clearTimeout(id));
+      tile.onload = null;
+      grain.onload = null;
+    };
+  }, []);
+  return <canvas ref={ref} className="tv-sea-scene" width={SW} height={SH} />;
+}
+
+// The TV launcher's school of small fish (jinbeistudio.com's boids), at full size so they stay sharp: in their own
+// canvas, drawn 30 times a second, following a slow figure-eight in the open water.
+const FISH = 46;
+
+type Fish = { x: number; y: number; vx: number; vy: number; phase: number };
+
+/** One step of the school, tuned for 60 a second: keep together, match neighbours, keep room, follow the path. */
+function swim(fish: Fish[], tick: number) {
+  const tx = 1920 * 0.55 + Math.sin(tick / 240) * 1920 * 0.3;
+  const ty = 1080 * 0.36 + Math.sin(tick / 120) * 1080 * 0.16;
+  let gx = 0;
+  let gy = 0;
+  for (const f of fish) {
+    gx += f.x;
+    gy += f.y;
+  }
+  gx /= fish.length;
+  gy /= fish.length;
+  for (let i = 0; i < fish.length; i++) {
+    const f = fish[i];
+    let ax = 0,
+      ay = 0,
+      cx = 0,
+      cy = 0,
+      sx = 0,
+      sy = 0,
+      n = 0;
+    for (let j = 0; j < fish.length; j++) {
+      if (j === i) continue;
+      const o = fish[j];
+      const dx = o.x - f.x;
+      const dy = o.y - f.y;
+      if (dx > 70 || dx < -70 || dy > 70 || dy < -70) continue;
+      const d = Math.sqrt(dx * dx + dy * dy);
+      if (d > 70) continue;
+      n++;
+      ax += o.vx;
+      ay += o.vy;
+      cx += o.x;
+      cy += o.y;
+      // Room around each fish, firmer the closer they are, so the school never stacks them.
+      if (d < 24) {
+        const push = (24 - d) / 24 + 0.5;
+        sx -= (dx / (d || 1)) * push;
+        sy -= (dy / (d || 1)) * push;
+      }
+    }
+    if (n) {
+      f.vx += (ax / n - f.vx) * 0.05 + (cx / n - f.x) * 0.0008;
+      f.vy += (ay / n - f.vy) * 0.05 + (cy / n - f.y) * 0.0008;
+    }
+    f.vx += sx * 0.12 + (tx - f.x) * 0.0006;
+    f.vy += sy * 0.12 + (ty - f.y) * 0.0006;
+    let top = 1.9;
+    // Few neighbours: it swims for the school's middle, as scattered fish rejoin in a few seconds.
+    if (n < 4) {
+      const dx = gx - f.x;
+      const dy = gy - f.y;
+      const d = Math.max(Math.sqrt(dx * dx + dy * dy), 1);
+      f.vx += (dx / d) * 0.18;
+      f.vy += (dy / d) * 0.18;
+      top = 3;
+    }
+    const speed = Math.sqrt(f.vx * f.vx + f.vy * f.vy);
+    if (speed > top) {
+      f.vx = (f.vx / speed) * top;
+      f.vy = (f.vy / speed) * top;
+    }
+    f.x += f.vx;
+    f.y += f.vy;
+    f.phase += 0.25;
+  }
+}
+
+function drawFish(g: CanvasRenderingContext2D, fish: Fish[]) {
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.clearRect(0, 0, 1920, 1080);
+  g.fillStyle = 'rgba(190, 240, 248, 0.32)';
+  for (const f of fish) {
+    g.setTransform(1, 0, 0, 1, f.x, f.y);
+    g.rotate(Math.atan2(f.vy, f.vx));
+    g.beginPath();
+    g.ellipse(0, 0, 7, 2.2, 0, 0, Math.PI * 2);
+    g.fill();
+    g.rotate(Math.sin(f.phase) * 0.35);
+    g.beginPath();
+    g.moveTo(-6, 0);
+    g.lineTo(-11, -3);
+    g.lineTo(-11, 3);
+    g.fill();
+  }
+}
+
+/** The school, fading in once the page has settled; still under a page's artwork (data-art) and with reduced motion. */
+function SeaFish() {
+  const ref = React.useRef<HTMLCanvasElement>(null);
+  React.useEffect(() => {
+    const canvas = ref.current;
+    const g = canvas?.getContext('2d');
+    if (!canvas || !g) return;
+    const fish: Fish[] = Array.from({ length: FISH }, () => ({
+      x: Math.random() * 1920,
+      y: Math.random() * 1080 * 0.7,
+      vx: Math.random() * 2 - 1,
+      vy: Math.random() * 2 - 1,
+      phase: Math.random() * Math.PI * 2,
+    }));
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let tick = 0;
+    let frame = 0;
+    let drawn = 0;
+    let last = 0;
+    const loop = (now: number) => {
+      frame = requestAnimationFrame(loop);
+      if (
+        now - drawn < 33 ||
+        document.documentElement.hasAttribute('data-art')
+      ) {
+        if (now - drawn >= 33) last = now;
+        return;
+      }
+      drawn = now;
+      // Tuned for 60 steps a second; catch up after a stall without exploding.
+      let steps = Math.min(Math.round((now - last) / 16.7), 4);
+      last = now;
+      while (steps-- > 0) swim(fish, ++tick);
+      drawFish(g, fish);
+    };
+    const start = window.setTimeout(() => {
+      // A few seconds of swimming first, so they come in as a school, not scattered.
+      for (let k = 0; k < 240; k++) swim(fish, ++tick);
+      drawFish(g, fish);
+      canvas.classList.add('is-drawn');
+      if (!still) {
+        last = drawn = performance.now();
+        frame = requestAnimationFrame(loop);
+      }
+    }, 2000);
+    return () => {
+      window.clearTimeout(start);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
   return (
-    <canvas
-      ref={ref}
-      className={`tv-sea-snow ${className}`}
-      width={960}
-      height={1080}
-    />
+    <canvas ref={ref} className="tv-sea-fish" width={1920} height={1080} />
   );
 }
 
@@ -713,39 +955,14 @@ export function Sea() {
   return tvos && !hidden ? <SeaLayer /> : null;
 }
 
-/** Drawn once, only its light sways and drifts. */
+/** The water, light, ripples and snow in one canvas, the school of small fish over it, and the depth shade on top. */
 function SeaLayer() {
   const ref = React.useRef<HTMLDivElement>(null);
   useDepth(ref);
   return (
     <div ref={ref} className="tv-sea-layer" aria-hidden>
-      <SeaWater />
-      <SeaSun />
-      <SeaRays
-        alpha={0.1}
-        step={2.6}
-        width={1.1}
-        blur={5}
-        className="tv-sea-rays-a"
-      />
-      <SeaRays
-        alpha={0.07}
-        step={4}
-        width={1.5}
-        blur={8}
-        className="tv-sea-rays-b"
-      />
-      <SeaCaustics />
-      {SNOW.map(([seed, count, size, alpha, className]) => (
-        <SeaSnow
-          key={seed}
-          seed={seed}
-          count={count}
-          size={size}
-          alpha={alpha}
-          className={className}
-        />
-      ))}
+      <SeaScene />
+      <SeaFish />
       {/* Over the light, so going deeper dims it too. */}
       <div className="tv-sea-abyss" />
     </div>

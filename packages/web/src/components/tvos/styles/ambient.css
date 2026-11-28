@@ -1,7 +1,8 @@
 /*
  * Jinbei's ambient background, behind every tvOS screen (Sea in parts.tsx, mounted once in app.tsx): teal water
- * lit from the surface, as jinbeistudio.com and the TV launcher, darkening as the reader goes deeper. The light is
- * only moved or faded (transform, opacity), never redrawn, so a TV composites it cheaply.
+ * lit from the surface, as jinbeistudio.com and the TV launcher, darkening as the reader goes deeper. The water, light,
+ * ripples and snow are one canvas, so a TV composites it and the depth shade, not nine layers; it holds still under a page's
+ * artwork (data-art) and with reduced motion (SeaScene in parts.tsx).
  */
 
 /* Screens that paint their own background would cover the sea: sign-in and who's watching. */
@@ -20,97 +21,25 @@ html[data-tvos-build] .tv-sea-layer {
   overflow: hidden;
   pointer-events: none;
 }
-html[data-tvos-build] .tv-sea-layer .tv-sea {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
 
-/* The light from the surface, as the TV launcher's: drawn once into canvases, then only swayed, slid or faded. */
-html[data-tvos-build]
-  .tv-sea-layer
-  :is(.tv-sea-sun, .tv-sea-rays, .tv-sea-caustics) {
+/* The water, light, ripples and snow, as the TV launcher's: one canvas at half size, drawn 30 times a second (SeaScene in parts.tsx). */
+html[data-tvos-build] .tv-sea-layer .tv-sea-scene {
   position: absolute;
-  will-change: transform, opacity;
-}
-html[data-tvos-build] .tv-sea-layer .tv-sea-sun {
   inset: 0;
   width: 100%;
   height: 100%;
-  animation: tv-sun 7s ease-in-out infinite alternate;
 }
-/* The fan's point at 58% across, 10% above the screen. */
-html[data-tvos-build] .tv-sea-layer .tv-sea-rays {
-  left: calc(58% - 1200px);
-  top: -108px;
-  width: 2400px;
-  height: 1300px;
-  transform-origin: 1200px 0;
-  animation: tv-rays 14s ease-in-out infinite alternate;
-}
-html[data-tvos-build] .tv-sea-layer .tv-sea-rays-b {
-  opacity: 0.6;
-  animation-duration: 21s;
-  animation-direction: alternate-reverse;
-}
-html[data-tvos-build] .tv-sea-layer .tv-sea-caustics {
-  left: -600px;
-  top: -216px;
-  width: 2520px;
-  height: 540px;
-  opacity: 0;
-  transition: opacity 1.2s ease;
-  animation: tv-caustics 26s linear infinite;
-}
-html[data-tvos-build] .tv-sea-layer .tv-sea-caustics.is-drawn {
-  opacity: 0.45;
-}
-/* Marine snow, as the TV launcher's: each layer two screens tall, slid up a screen and looped. */
-html[data-tvos-build] .tv-sea-layer .tv-sea-snow {
+/* The school of small fish, at full size so they stay sharp, fading in once the page has settled. */
+html[data-tvos-build] .tv-sea-layer .tv-sea-fish {
   position: absolute;
-  left: 0;
-  top: 0;
+  inset: 0;
   width: 100%;
-  height: 200%;
+  height: 100%;
   opacity: 0;
   transition: opacity 1.2s ease;
-  will-change: transform;
 }
-html[data-tvos-build] .tv-sea-layer .tv-sea-snow.is-drawn {
+html[data-tvos-build] .tv-sea-layer .tv-sea-fish.is-drawn {
   opacity: 1;
-}
-html[data-tvos-build] .tv-sea-layer .tv-sea-snow-far {
-  animation: tv-snow 140s linear infinite;
-}
-html[data-tvos-build] .tv-sea-layer .tv-sea-snow-mid {
-  animation: tv-snow 90s linear infinite;
-}
-html[data-tvos-build] .tv-sea-layer .tv-sea-snow-near {
-  animation: tv-snow 55s linear infinite;
-}
-@keyframes tv-snow {
-  to {
-    transform: translate3d(0, -50%, 0);
-  }
-}
-@keyframes tv-sun {
-  to {
-    opacity: 0.7;
-  }
-}
-@keyframes tv-rays {
-  from {
-    transform: rotate(-3deg);
-  }
-  to {
-    transform: rotate(3deg);
-  }
-}
-@keyframes tv-caustics {
-  to {
-    transform: translate3d(600px, 0, 0);
-  }
 }
 
 /* Darker the deeper the reader goes, a screen at a time (useDepth in parts.tsx). */
@@ -130,17 +59,6 @@ html[data-tvos-build] .tv-sea-layer[data-depth='2'] .tv-sea-abyss {
 }
 html[data-tvos-build] .tv-sea-layer[data-depth='3'] .tv-sea-abyss {
   opacity: 0.82;
-}
-
-/* The light holds still under a page's artwork (data-art, parts.tsx); it keeps moving while the remote moves focus (owner's choice, to be measured). */
-html[data-tvos-build][data-art] .tv-sea-layer * {
-  animation-play-state: paused;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html[data-tvos-build] .tv-sea-layer * {
-    animation: none;
-  }
 }
 
 /* On TVs the glass over the sea shows its tint only: blurring the smooth sea changes nothing, yet the TV redoes it each frame the currents move. */
