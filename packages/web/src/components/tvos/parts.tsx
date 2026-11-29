@@ -407,6 +407,8 @@ const GRAIN =
 // The sea as the TV launcher (Jinbei Home) draws it: water, light, ripples and snow in one canvas at half size, drawn
 // 30 times a second from pictures made once, as Glasshouse's own animated backgrounds are. One layer for the TV to show
 // instead of eight, and the light adds onto the water as it does there, so the shafts melt into the surface.
+// The light's strength over the night-blue water (Ocean): a moon rather than a sun.
+const MOON = 0.6;
 const SW = 960;
 const SH = 540;
 // Where the light comes through the surface: 58% across, just below the top.
@@ -418,6 +420,10 @@ const HORIZON = 0.3;
 // SVG noise turned into ripples, contrasted (clear water between blue highlights), rendered once to a PNG: a TV
 // took seconds of CPU to make it from the SVG, and the light, which waits for it, then flashed in late.
 const CAUSTICS = causticsUrl;
+// Decoded once, ahead of any switch to Ocean, so its sea draws whole from its first frame: built after it, the light
+// faded in over the bare water as a flash.
+const causticsTile = new Image();
+causticsTile.src = CAUSTICS;
 function seeded(seed: number) {
   let a = seed;
   return () => {
@@ -455,11 +461,11 @@ function picture(w: number, h: number) {
 /** Teal water, lighter toward the surface, as jinbeistudio.com; a faint grain keeps the TV from drawing it in bands. */
 function waterPicture(grain: HTMLImageElement | null) {
   const p = picture(SW, SH);
+  // The launch screen's navy (webos splash.png) rather than the site's teal: dark, so the posters and artwork come first.
   const water = p.g.createLinearGradient(0, 0, 0, SH);
-  water.addColorStop(0, '#2a7380');
-  water.addColorStop(0.25, '#175560');
-  water.addColorStop(0.6, '#10424c');
-  water.addColorStop(1, '#082a32');
+  water.addColorStop(0, '#08203d');
+  water.addColorStop(0.45, '#06132a');
+  water.addColorStop(1, '#030814');
   p.g.fillStyle = water;
   p.g.fillRect(0, 0, SW, SH);
   const pattern = grain && p.g.createPattern(grain, 'repeat');
@@ -475,9 +481,9 @@ function falloffPicture() {
   const p = picture(SW, SH);
   p.g.setTransform(1.25, 0, 0, 1, APEX.x, APEX.y);
   const dim = p.g.createRadialGradient(0, 0, 0, 0, 0, SW * 0.95);
-  dim.addColorStop(0, 'rgba(1, 10, 14, 0)');
-  dim.addColorStop(0.3, 'rgba(1, 10, 14, 0)');
-  dim.addColorStop(1, 'rgba(1, 10, 14, 0.4)');
+  dim.addColorStop(0, 'rgba(1, 6, 18, 0)');
+  dim.addColorStop(0.3, 'rgba(1, 6, 18, 0)');
+  dim.addColorStop(1, 'rgba(1, 6, 18, 0.4)');
   p.g.fillStyle = dim;
   p.g.fillRect(-SW * 2, -SH, SW * 4, SH * 3);
   return p.c;
@@ -658,6 +664,38 @@ function swing(t: number, period: number) {
 
 type Ripples = { c: HTMLCanvasElement; tw: number };
 
+// Snow fades out on its way up, gone before the surface: rising through the waves, it broke the depth.
+const SNOW_GONE = (HORIZON - 0.08) * SH;
+const SNOW_FULL = (HORIZON + 0.1) * SH;
+const SNOW_STEPS = 8;
+
+/** A snow picture scrolled to y, in bands fading from alpha (deep) to nothing (near the surface). */
+function drawSnow(
+  g: CanvasRenderingContext2D,
+  pic: HTMLCanvasElement,
+  y: number,
+  alpha: number
+) {
+  const step = (SNOW_FULL - SNOW_GONE) / SNOW_STEPS;
+  for (let k = 0; k < SNOW_STEPS; k++) {
+    const top = SNOW_GONE + k * step;
+    g.globalAlpha = (alpha * (k + 0.5)) / SNOW_STEPS;
+    g.drawImage(pic, 0, top - y, SW, step, 0, top, SW, step);
+  }
+  g.globalAlpha = alpha;
+  g.drawImage(
+    pic,
+    0,
+    SNOW_FULL - y,
+    SW,
+    SH - SNOW_FULL,
+    0,
+    SNOW_FULL,
+    SW,
+    SH - SNOW_FULL
+  );
+}
+
 /**
  * One 30 fps tick for the scene and the fish: on two loops of their own they could fall on alternate frames, and the
  * TV then recomposited the screen 60 times a second instead of 30.
@@ -711,7 +749,8 @@ function SeaScene() {
       g.globalAlpha = 1;
       g.drawImage(water, 0, 0);
       // The light waits for the ripples and fades in with them: drawn first, it flashed on the bare water.
-      const lit = faded('ripples', now);
+      // Moonlight, as the sea at night: the light from above at 60%, so the content stays first.
+      const lit = faded('ripples', now) * MOON;
       g.globalAlpha = (1 - 0.3 * swing(t, 7)) * lit;
       g.drawImage(sun, 0, 0);
       // The two fans sway ±3° about the light, over 14 s and 21 s, the second the other way, each brightening and
@@ -757,17 +796,42 @@ function SeaScene() {
       for (let k = 0; k < SNOW.length; k++) {
         const layer = snow[k];
         if (!layer) continue;
-        g.globalAlpha = faded(`snow${k}`, now);
-        g.drawImage(layer, 0, -((t / SNOW[k][4]) % 1) * SH);
+        drawSnow(
+          g,
+          layer,
+          -((t / SNOW[k][4]) % 1) * SH,
+          faded(`snow${k}`, now)
+        );
       }
       g.globalAlpha = 1;
     };
 
+    const makeRipples = () => {
+      ripples = [
+        ripplesPicture(causticsTile, 1.35, 1.35),
+        ripplesPicture(causticsTile, 2.15, 1.7),
+      ];
+    };
+    const onTile = () => {
+      makeRipples();
+      ready('ripples');
+    };
+    // Already decoded (any switch after the first sea): the waves and light are there from the first frame.
+    if (causticsTile.complete && causticsTile.naturalWidth) {
+      makeRipples();
+      born.ripples = performance.now() - 1200;
+    } else causticsTile.addEventListener('load', onTile);
     draw(performance.now());
+    // Under a page's artwork the sea holds still, and so do its fades: counting on, the light came back at full
+    // strength in one frame (switching to Ocean on Home).
+    let tickAt = performance.now();
     const stopTick = still
       ? () => {}
       : onSeaTick((now) => {
-          if (!document.documentElement.hasAttribute('data-art')) draw(now);
+          if (document.documentElement.hasAttribute('data-art'))
+            for (const name in born) born[name]! += now - tickAt;
+          else draw(now);
+          tickAt = now;
         });
 
     // The ripples' noise and the snow are slow to make on a TV: made once the page has settled, each fading in.
@@ -782,15 +846,6 @@ function SeaScene() {
       draw(performance.now());
     };
     grain.src = GRAIN;
-    const tile = new Image();
-    tile.onload = () => {
-      ripples = [
-        ripplesPicture(tile, 1.35, 1.35),
-        ripplesPicture(tile, 2.15, 1.7),
-      ];
-      ready('ripples');
-    };
-    tile.src = CAUSTICS;
     const timers = [
       window.setTimeout(() => {
         SNOW.forEach(([seed, count, size, alpha], k) => {
@@ -802,7 +857,7 @@ function SeaScene() {
     return () => {
       stopTick();
       timers.forEach((id) => window.clearTimeout(id));
-      tile.onload = null;
+      causticsTile.removeEventListener('load', onTile);
       grain.onload = null;
     };
   }, []);
@@ -821,8 +876,9 @@ const fishView = { x: 0, w: 1920 };
 
 function swim(fish: Fish[], tick: number) {
   // The figure-eight stays in view, however much of the sea's width shows.
-  const tx = fishView.x + fishView.w * (0.55 + Math.sin(tick / 240) * 0.3);
-  const ty = 1080 * 0.36 + Math.sin(tick / 120) * 1080 * 0.16;
+  // Slower round the figure-eight, and every speed below at about 60%: a calm school, as the sea at night.
+  const tx = fishView.x + fishView.w * (0.55 + Math.sin(tick / 400) * 0.3);
+  const ty = 1080 * 0.36 + Math.sin(tick / 200) * 1080 * 0.16;
   let gx = 0;
   let gy = 0;
   for (const f of fish) {
@@ -866,7 +922,7 @@ function swim(fish: Fish[], tick: number) {
     }
     f.vx += sx * 0.12 + (tx - f.x) * 0.0006;
     f.vy += sy * 0.12 + (ty - f.y) * 0.0006;
-    let top = 1.9;
+    let top = 1.15;
     // Few neighbours: it swims for the school's middle, as scattered fish rejoin in a few seconds.
     if (n < 4) {
       const dx = gx - f.x;
@@ -874,7 +930,7 @@ function swim(fish: Fish[], tick: number) {
       const d = Math.max(Math.sqrt(dx * dx + dy * dy), 1);
       f.vx += (dx / d) * 0.18;
       f.vy += (dy / d) * 0.18;
-      top = 3;
+      top = 1.8;
     }
     const speed = Math.sqrt(f.vx * f.vx + f.vy * f.vy);
     if (speed > top) {
@@ -883,7 +939,7 @@ function swim(fish: Fish[], tick: number) {
     }
     f.x += f.vx;
     f.y += f.vy;
-    f.phase += 0.25;
+    f.phase += 0.15;
   }
 }
 
@@ -1001,23 +1057,6 @@ function SeaFish() {
   return (
     <canvas ref={ref} className="tv-sea-fish" width={1920} height={1080} />
   );
-}
-
-/** How deep the reader is, in screens: the sea darkens a step at a time, so a TV only fades one layer now and then. */
-function useDepth(ref: React.RefObject<HTMLDivElement | null>) {
-  React.useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const onScroll = () => {
-      const depth = String(
-        Math.min(3, Math.floor(window.scrollY / window.innerHeight))
-      );
-      if (el.dataset.depth !== depth) el.dataset.depth = depth;
-    };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, [ref]);
 }
 
 // Set by the layout while the player fills the screen, so the TV stops compositing a sea nobody sees.
@@ -1174,7 +1213,6 @@ function haloScene(pal: Palette): Scene {
 function AmbientLayer({ kind }: { kind: 'particles' | 'halo' }) {
   const ref = React.useRef<HTMLDivElement>(null);
   const canvas = React.useRef<HTMLCanvasElement>(null);
-  useDepth(ref);
   React.useEffect(() => {
     const c = canvas.current;
     const g = c?.getContext('2d');
@@ -1215,9 +1253,8 @@ function AmbientLayer({ kind }: { kind: 'particles' | 'halo' }) {
 /** The water, light, ripples and snow in one canvas, the school of small fish over it, and the depth shade on top. */
 function SeaLayer() {
   const ref = React.useRef<HTMLDivElement>(null);
-  useDepth(ref);
   return (
-    <div ref={ref} className="tv-sea-layer" aria-hidden>
+    <div ref={ref} className="tv-sea-layer tv-ocean" aria-hidden>
       <SeaScene />
       <SeaFish />
       {/* Over the light, so going deeper dims it too. */}

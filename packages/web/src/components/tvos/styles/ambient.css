@@ -61,23 +61,16 @@ html[data-tvos-build] .tv-sea-layer .tv-ambient {
   }
 }
 
-/* Darker the deeper the reader goes, a screen at a time (useDepth in parts.tsx). */
+/* A shade over the backdrop, the same all the way down a page: darkening as the reader scrolled changed its colour. */
 html[data-tvos-build] .tv-sea-layer .tv-sea-abyss {
   position: absolute;
   inset: 0;
   background: #01080b;
   opacity: 0.2;
-  transition: opacity 0.9s ease;
-  will-change: opacity;
 }
-html[data-tvos-build] .tv-sea-layer[data-depth='1'] .tv-sea-abyss {
-  opacity: 0.45;
-}
-html[data-tvos-build] .tv-sea-layer[data-depth='2'] .tv-sea-abyss {
-  opacity: 0.65;
-}
-html[data-tvos-build] .tv-sea-layer[data-depth='3'] .tv-sea-abyss {
-  opacity: 0.82;
+/* Ocean a little deeper still, its light kept low so the content comes first. */
+html[data-tvos-build] .tv-sea-layer.tv-ocean .tv-sea-abyss {
+  opacity: 0.3;
 }
 
 /* On TVs the glass over the sea shows its tint only: blurring the smooth sea changes nothing, yet the TV redoes it each frame the currents move. */

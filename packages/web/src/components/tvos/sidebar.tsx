@@ -231,8 +231,8 @@ export function Sidebar({
 }
 
 const THEMES: { id: SeaTheme; name: string }[] = [
-  { id: 'cinema', name: 'Cinema' },
   { id: 'ocean', name: 'Ocean' },
+  { id: 'cinema', name: 'Cinema' },
   { id: 'halo', name: 'Halo' },
   { id: 'particles', name: 'Particles' },
 ];
