@@ -1,6 +1,6 @@
 /*
- * Phones (and short touch screens held sideways): the Apple TV app on iPhone. The rest of the style sizes
- * by the screen's width for a 1920 canvas, far too small here, so this sets touch sizes in px instead.
+ * Phones and tablets (and short touch screens held sideways): the Apple TV app on iPhone. The rest of the style
+ * sizes by the screen's width for a 1920 canvas, far too small up to a tablet's 1024, so this sets touch sizes in px.
  * TVs lay out at 1280 wide and never match; html[data-tv] is left out all the same.
  */
 
@@ -9,7 +9,7 @@
   display: none;
 }
 
-@media (max-width: 700px), (max-height: 500px) and (pointer: coarse) {
+@media (max-width: 1024px), (max-height: 500px) and (pointer: coarse) {
   html[data-tvos-build]:not([data-tv]) {
     --tv-phone-safe-top: env(safe-area-inset-top, 0px);
     --tv-phone-safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -147,6 +147,15 @@
   }
   html[data-tvos-build]:not([data-tv]) .tv-sidebar-item svg {
     font-size: 22px;
+  }
+  html[data-tvos-build]:not([data-tv]) .tv-sidebar-themes {
+    gap: 2px;
+    margin-top: 10px;
+    padding: 3px;
+  }
+  html[data-tvos-build]:not([data-tv]) .tv-sidebar-theme {
+    height: 34px;
+    font-size: 14px;
   }
 
   /* Back: iOS's round glass button at the top left, under the status bar. */
@@ -443,9 +452,9 @@
     padding: 14px var(--tv-gutter);
   }
 
-  /* Grids: three posters across, filling the width. */
+  /* Grids: three posters across on a phone, as many of about that size as fit on a tablet, filling the width. */
   html[data-tvos-build]:not([data-tv]) .tv-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(110px, 28%), 1fr));
     gap: 18px 10px;
     padding-top: 16px;
   }
@@ -663,55 +672,98 @@
     border-radius: 10px;
   }
 
+  /* Live TV: live.css's TV sizes in phone points, under the status bar, the page scrolling above the tab bar. */
+  html[data-tvos-build]:not([data-tv]) .tv-live [data-ui='live-tv'] {
+    height: auto;
+    min-height: 100dvh;
+    padding: calc(var(--tv-phone-safe-top) + 16px) var(--tv-gutter)
+      calc(var(--tv-phone-bar) + 16px);
+    gap: 14px;
+  }
+  html[data-tvos-build]:not([data-tv]) .tv-live [data-ui='page-title'] {
+    font-size: 32px;
+  }
+  html[data-tvos-build]:not([data-tv]) .tv-live [data-ui='live-controls'] {
+    gap: 10px;
+  }
+  html[data-tvos-build]:not([data-tv]) .tv-live [data-ui='pill-tabs'] {
+    gap: 4px;
+    padding: 3px;
+  }
+  html[data-tvos-build]:not([data-tv]) .tv-live [data-ui='pill-tab'] {
+    padding: 7px 14px;
+    font-size: 15px;
+  }
+  html[data-tvos-build]:not([data-tv])
+    .tv-live
+    :is([data-ui='channel-list'], [data-ui='guide'], [data-ui='live-preview']) {
+    border-radius: 14px;
+  }
+  html[data-tvos-build]:not([data-tv]) .tv-live [data-ui='channel-row'] > div {
+    border-radius: 10px;
+  }
+  html[data-tvos-build]:not([data-tv]) .tv-live [data-ui='channel-row'] p {
+    font-size: 16px;
+  }
+  html[data-tvos-build]:not([data-tv])
+    .tv-live
+    [data-ui='channel-row']
+    [data-name='number'] {
+    font-size: 13px;
+  }
+  html[data-tvos-build]:not([data-tv])
+    .tv-live
+    :is([data-ui='channel-details'], [data-ui='programme-details'])
+    h2 {
+    font-size: 22px;
+  }
+  html[data-tvos-build]:not([data-tv])
+    .tv-live
+    :is([data-ui='channel-details'], [data-ui='programme-details'])
+    p {
+    font-size: 14px;
+  }
+  html[data-tvos-build]:not([data-tv]) .tv-live [data-ui='guide-cell'] {
+    border-radius: 8px;
+  }
+
   /* The app's own pages (settings, downloads…): under the status bar and the Back button. */
   html[data-tvos-build]:not([data-tv])
     [data-tvos]
     :is([data-ui='page-body'], [data-ui='page-message']) {
     padding: calc(var(--tv-phone-safe-top) + 62px) var(--tv-gutter) 24px !important;
   }
+  html[data-tvos-build]:not([data-tv]):has(.tv-back[data-tab-root])
+    [data-tvos]
+    :is([data-ui='page-body'], [data-ui='page-message']) {
+    padding-top: calc(var(--tv-phone-safe-top) + 16px) !important;
+  }
   html[data-tvos-build]:not([data-tv]) [data-ui='downloads-section'] h2 {
     font-size: 20px;
   }
 
-  /* Settings: its sections as a sideways strip of pills, as the pages' tabs. */
+  /* Settings' overview as iOS Settings: each group a rounded list, a row per section with its line of description. */
   html[data-tvos-build]:not([data-tv]) [data-ui='settings-tabs'] {
     display: flex !important;
-    flex-wrap: nowrap !important;
-    justify-content: flex-start !important;
-    gap: 8px;
-    margin: 0 calc(-1 * var(--tv-gutter));
-    min-width: calc(100% + 2 * var(--tv-gutter));
-    max-width: none !important;
-    padding: 0 var(--tv-gutter) 4px;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  html[data-tvos-build]:not([data-tv])
-    [data-ui='settings-tabs']
-    > div:has([data-ui='settings-donate']) {
-    flex: none;
-    flex-basis: auto;
-    order: 9;
-    padding: 0;
+    flex-direction: column;
+    gap: 22px;
   }
   html[data-tvos-build]:not([data-tv]) [data-ui='settings-tab-group'] {
-    display: contents !important;
+    border-radius: 14px !important;
   }
   html[data-tvos-build]:not([data-tv]) [data-ui='settings-tab'] {
-    flex: none;
-    gap: 6px;
-    height: 34px !important;
-    padding: 0 14px !important;
-    border-radius: 999px !important;
-    font-size: 15px !important;
-    background: rgba(255, 255, 255, 0.08) !important;
+    gap: 14px;
+    height: auto !important;
+    min-height: 58px;
+    padding: 10px 16px !important;
+    border-radius: 0 !important;
+    font-size: 17px !important;
   }
-  html[data-tvos-build]:not([data-tv])
-    [data-ui='settings-tab'][data-state='active'] {
-    background: rgba(255, 255, 255, 0.22) !important;
+  html[data-tvos-build]:not([data-tv]) [data-ui='settings-tab'] .text-sm {
+    font-size: 13px;
   }
   html[data-tvos-build]:not([data-tv]) [data-ui='settings-tab'] svg {
-    font-size: 17px;
+    font-size: 22px;
   }
   html[data-tvos-build]:not([data-tv]) [data-ui='settings-card-title'] {
     margin: 0 0 6px 16px;

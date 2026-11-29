@@ -23,11 +23,13 @@ html[data-tvos-build] .tv-sea-layer {
 }
 
 /* The water, light, ripples and snow, as the TV launcher's: one canvas at half size, drawn 30 times a second (SeaScene in parts.tsx). */
+/* Covering the screen at the sea's 16:9, not stretched: a phone held upright shows its middle. */
 html[data-tvos-build] .tv-sea-layer .tv-sea-scene {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+  object-fit: cover;
 }
 /* The school of small fish, at full size so they stay sharp, fading in once the page has settled; sized
    to the school and moved with it each frame (drawFish in parts.tsx). */
@@ -42,6 +44,21 @@ html[data-tvos-build] .tv-sea-layer .tv-sea-fish {
 }
 html[data-tvos-build] .tv-sea-layer .tv-sea-fish.is-drawn {
   opacity: 1;
+}
+
+/* Glasshouse Home's Particles or Halo in place of the sea (AmbientLayer in parts.tsx), fading in when picked. */
+html[data-tvos-build] .tv-sea-layer .tv-ambient {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: tv-ambient-in 0.8s ease both;
+}
+@keyframes tv-ambient-in {
+  from {
+    opacity: 0;
+  }
 }
 
 /* Darker the deeper the reader goes, a screen at a time (useDepth in parts.tsx). */
@@ -127,4 +144,9 @@ html[data-tvos-build][data-tv][data-sidebar]
 /* A settings tab comes in by its slide only: while it fades, its glass can't see the sea and shows grey, then turns blue once the fade ends. */
 html[data-tvos-build] [data-ui='settings-panel'] {
   opacity: 1 !important;
+}
+
+/* Cinema: plain near-black, nothing moving and nothing drawn; the app's own dark background (ui/theme.css). */
+html[data-tvos-build] .tv-sea-layer.tv-cinema {
+  background: #070707;
 }

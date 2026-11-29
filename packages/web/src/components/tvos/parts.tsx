@@ -8,6 +8,7 @@ import { formatLocale } from '../../lib/i18n';
 import { useSession } from '@/lib/jellyfin/session';
 import { useOwnAvatar } from '@/lib/jellyfin/history';
 import { useTvosStyle } from '../../lib/tvos-style';
+import { settings, useSetting } from '../../lib/settings';
 import {
   backdropUrl,
   landscapeUrls,
@@ -815,8 +816,12 @@ const FISH = 46;
 type Fish = { x: number; y: number; vx: number; vy: number; phase: number };
 
 /** One step of the school, tuned for 60 a second: keep together, match neighbours, keep room, follow the path. */
+// The part of the sea's 1920 width on screen: all of it on a TV, its middle on a phone held upright.
+const fishView = { x: 0, w: 1920 };
+
 function swim(fish: Fish[], tick: number) {
-  const tx = 1920 * 0.55 + Math.sin(tick / 240) * 1920 * 0.3;
+  // The figure-eight stays in view, however much of the sea's width shows.
+  const tx = fishView.x + fishView.w * (0.55 + Math.sin(tick / 240) * 0.3);
   const ty = 1080 * 0.36 + Math.sin(tick / 120) * 1080 * 0.16;
   let gx = 0;
   let gy = 0;
@@ -890,7 +895,7 @@ function swim(fish: Fish[], tick: number) {
 function drawFish(
   g: CanvasRenderingContext2D,
   fish: Fish[],
-  k: { x: number; y: number }
+  k: { s: number; x: number; y: number }
 ) {
   let x0 = 1e9,
     y0 = 1e9,
@@ -915,7 +920,7 @@ function drawFish(
   }
   const ox = Math.round((x0 + x1 - c.width) / 2);
   const oy = Math.round((y0 + y1 - c.height) / 2);
-  c.style.transform = `scale(${k.x}, ${k.y}) translate(${ox}px, ${oy}px)`;
+  c.style.transform = `translate(${k.x}px, ${k.y}px) scale(${k.s}) translate(${ox}px, ${oy}px)`;
   g.fillStyle = 'rgba(190, 240, 248, 0.32)';
   for (const f of fish) {
     g.setTransform(1, 0, 0, 1, f.x - ox, f.y - oy);
@@ -950,13 +955,19 @@ function SeaFish() {
     let tick = 0;
     let last = 0;
     let stopTick = () => {};
-    // From the school's 1920x1080 to the layer's size, as the full-screen canvas was stretched.
-    const k = { x: 1, y: 1 };
+    // From the school's 1920x1080 to the layer, covering it as the scene does (object-fit: cover): a tall phone
+    // shows the middle of the sea at its own proportions instead of squeezed.
+    const k = { s: 1, x: 0, y: 0 };
     const measure = () => {
       const layer = canvas.parentElement;
       if (!layer) return;
-      k.x = layer.clientWidth / 1920;
-      k.y = layer.clientHeight / 1080;
+      const w = layer.clientWidth;
+      const h = layer.clientHeight;
+      k.s = Math.max(w / 1920, h / 1080);
+      k.x = (w - 1920 * k.s) / 2;
+      k.y = (h - 1080 * k.s) / 2;
+      fishView.x = -k.x / k.s;
+      fishView.w = w / k.s;
     };
     measure();
     window.addEventListener('resize', measure);
@@ -1033,7 +1044,172 @@ export function Sea() {
     },
     () => seaHidden
   );
-  return tvos && !hidden ? <SeaLayer /> : null;
+  const [theme] = useSetting(settings.theme.seaTheme);
+  if (!tvos || hidden) return null;
+  if (theme === 'cinema') return <CinemaLayer />;
+  return theme === 'ocean' ? (
+    <SeaLayer />
+  ) : (
+    <AmbientLayer key={theme} kind={theme} />
+  );
+}
+
+type Palette = { top: string; bottom: string; hues: string[] };
+
+/** Plain near-black, nothing moving, as Apple's TV app: the pages' artwork alone brings the colour. */
+function CinemaLayer() {
+  return <div className="tv-sea-layer tv-cinema" aria-hidden />;
+}
+
+/** #rrggbb colours mixed: amount 0 is a, 1 is b. */
+function mixColour(a: string, b: string, amount: number) {
+  let out = '#';
+  for (let i = 1; i < 7; i += 2) {
+    const x = parseInt(a.slice(i, i + 2), 16);
+    const y = parseInt(b.slice(i, i + 2), 16);
+    out += Math.round(x + (y - x) * amount)
+      .toString(16)
+      .padStart(2, '0');
+  }
+  return out;
+}
+
+// Glasshouse Home's Blue theme: its sky and light, the background darkening toward the top and three lights.
+const SKY = '#0a1f5c';
+const LIGHT = '#4f8dff';
+const BLUE: Palette = {
+  top: mixColour(SKY, '#000000', 0.55),
+  bottom: SKY,
+  hues: [LIGHT, mixColour(LIGHT, '#ffffff', 0.35), mixColour(LIGHT, SKY, 0.35)],
+};
+
+// Glasshouse Home's afternoon colours for the particles: a lighter, cyan blue over deep navy, apart from Halo's.
+const SKY_BLUE: Palette = {
+  top: '#04192e',
+  bottom: '#0b3456',
+  hues: ['#3fb4ff', '#7fe0ff', '#5a7dff'],
+};
+
+/** A soft round light of colour, faded to nothing at its edge, drawn once and stamped at any size. */
+function glowSprite(colour: string, size: number, core: number, alpha: number) {
+  const p = picture(size, size);
+  const r = size / 2;
+  const fill = p.g.createRadialGradient(r, r, 0, r, r, r);
+  fill.addColorStop(0, colour);
+  fill.addColorStop(core, colour);
+  fill.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  p.g.globalAlpha = alpha;
+  p.g.fillStyle = fill;
+  p.g.fillRect(0, 0, size, size);
+  return p.c;
+}
+
+const rand = (a: number, b: number) => a + Math.random() * (b - a);
+
+type Scene = (g: CanvasRenderingContext2D, t: number, dt: number) => void;
+
+/** Soft lights of every size rising slowly and swaying, some twinkling, added onto one another. */
+function particlesScene(pal: Palette): Scene {
+  const sprites = pal.hues.map((h) => glowSprite(h, 64, 0.35, 1));
+  const dots = Array.from({ length: 90 }, (_, i) => {
+    const r = Math.pow(Math.random(), 1.8) * 30 + 2;
+    return {
+      x: rand(0, SW),
+      y: rand(0, SH),
+      r,
+      rise: 5 + (1 - r / 32) * 12,
+      sway: rand(0.2, 0.6),
+      amp: rand(6, 24),
+      ph: rand(0, Math.PI * 2),
+      hue: i % 3,
+      a: r > 16 ? rand(0.3, 0.55) : rand(0.6, 1),
+      tw: rand(0.3, 1.2),
+    };
+  });
+  return (g, t, dt) => {
+    g.globalCompositeOperation = 'lighter';
+    for (const d of dots) {
+      d.y -= d.rise * dt;
+      if (d.y < -d.r * 2) {
+        d.y = SH + d.r * 2;
+        d.x = rand(0, SW);
+      }
+      const x = d.x + Math.sin(t * d.sway + d.ph) * d.amp;
+      g.globalAlpha = d.a * (0.65 + 0.35 * Math.sin(t * d.tw + d.ph));
+      g.drawImage(sprites[d.hue]!, x - d.r, d.y - d.r, d.r * 2, d.r * 2);
+    }
+  };
+}
+
+/** A few wide glows of light drifting slowly over the screen and breathing, added where they meet. */
+function haloScene(pal: Palette): Scene {
+  // Drawn once at their largest and scaled: a gradient made each frame cost more.
+  const sprites = pal.hues.map((h) => glowSprite(h, 256, 0, 0.4));
+  const blobs = Array.from({ length: 4 }, (_, i) => ({
+    r: rand(220, 320),
+    ax: rand(0.15, 0.4),
+    ay: rand(0.12, 0.3),
+    fx: rand(0.03, 0.06),
+    fy: rand(0.025, 0.05),
+    cx: rand(0.25, 0.75),
+    cy: rand(0.3, 0.7),
+    ph: rand(0, Math.PI * 2),
+    hue: i % 3,
+  }));
+  return (g, t) => {
+    g.globalCompositeOperation = 'lighter';
+    g.globalAlpha = 1;
+    for (const b of blobs) {
+      const x = (b.cx + Math.sin(t * b.fx + b.ph) * b.ax) * SW;
+      const y = (b.cy + Math.cos(t * b.fy + b.ph * 1.3) * b.ay) * SH;
+      const r = b.r * (0.9 + 0.1 * Math.sin(t * 0.2 + b.ph));
+      g.drawImage(sprites[b.hue]!, x - r, y - r, r * 2, r * 2);
+    }
+  };
+}
+
+/**
+ * Glasshouse Home's Particles or Halo in place of the sea: one canvas at half size over its blue gradient, on the sea's 30 fps tick; still under a page's artwork (data-art) and with reduced motion.
+ */
+function AmbientLayer({ kind }: { kind: 'particles' | 'halo' }) {
+  const ref = React.useRef<HTMLDivElement>(null);
+  const canvas = React.useRef<HTMLCanvasElement>(null);
+  useDepth(ref);
+  React.useEffect(() => {
+    const c = canvas.current;
+    const g = c?.getContext('2d');
+    if (!c || !g) return;
+    const pal = kind === 'particles' ? SKY_BLUE : BLUE;
+    c.style.background = `linear-gradient(${pal.top}, ${pal.bottom})`;
+    const scene = (kind === 'particles' ? particlesScene : haloScene)(pal);
+    let last = performance.now();
+    const draw = (now: number) => {
+      const dt = Math.min(0.1, (now - last) / 1000);
+      last = now;
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.globalCompositeOperation = 'source-over';
+      g.globalAlpha = 1;
+      g.clearRect(0, 0, SW, SH);
+      scene(g, now / 1000, dt);
+    };
+    draw(last);
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const stopTick = still
+      ? () => {}
+      : onSeaTick((now) => {
+          if (document.documentElement.hasAttribute('data-art')) last = now;
+          else draw(now);
+        });
+    return () => {
+      stopTick();
+    };
+  }, [kind]);
+  return (
+    <div ref={ref} className="tv-sea-layer" aria-hidden>
+      <canvas ref={canvas} className="tv-ambient" width={SW} height={SH} />
+      <div className="tv-sea-abyss" />
+    </div>
+  );
 }
 
 /** The water, light, ripples and snow in one canvas, the school of small fish over it, and the depth shade on top. */

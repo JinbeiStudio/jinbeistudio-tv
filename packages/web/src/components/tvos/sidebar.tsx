@@ -23,6 +23,8 @@ import { downloadsHost } from '../../lib/downloads';
 import { useParty } from '../../lib/party/party';
 import { openPartySheet } from '@/features/party/sheet-state';
 import { openPlaylists } from '@/features/playlists/playlists';
+import { settings, useSetting, type SeaTheme } from '../../lib/settings';
+import { tab, tabList } from '../../lib/input/tabs';
 import { tr } from './i18n';
 
 interface Section {
@@ -145,6 +147,11 @@ export function Sidebar({
       panel.current?.querySelector<HTMLElement>('.tv-sidebar-item');
     current?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => {
+      // In the theme switch, Right moves to the next theme; from the last, it closes as anywhere else.
+      // The key's target, not the focus: the app's own navigation may already have moved it.
+      const from = e.target instanceof Element ? e.target : null;
+      const themes = from?.closest('.tv-sidebar-themes');
+      if (themes && from !== themes.lastElementChild) return;
       if (e.key === 'ArrowRight') {
         e.preventDefault();
         e.stopPropagation();
@@ -217,7 +224,38 @@ export function Sidebar({
             {tr(s.name)}
           </button>
         ))}
+        <ThemeSwitch />
       </nav>
     </>
+  );
+}
+
+const THEMES: { id: SeaTheme; name: string }[] = [
+  { id: 'cinema', name: 'Cinema' },
+  { id: 'ocean', name: 'Ocean' },
+  { id: 'halo', name: 'Halo' },
+  { id: 'particles', name: 'Particles' },
+];
+
+/**
+ * The backdrop, as tvOS's segmented controls: entered on the theme showing, it changes as the focus moves along
+ * (Left, Right), after a short rest when a key is held, so passing over a theme doesn't draw it.
+ */
+function ThemeSwitch() {
+  const [theme, setTheme] = useSetting(settings.theme.seaTheme);
+  return (
+    <div className="tv-sidebar-themes" {...tabList} aria-label={tr('Theme')}>
+      {THEMES.map((t) => (
+        <button
+          key={t.id}
+          type="button"
+          className="tv-sidebar-theme"
+          {...tab(theme === t.id, () => setTheme(t.id), 400)}
+          onClick={() => setTheme(t.id)}
+        >
+          {tr(t.name)}
+        </button>
+      ))}
+    </div>
   );
 }
