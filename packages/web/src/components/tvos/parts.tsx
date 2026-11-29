@@ -30,6 +30,7 @@ import {
 } from '@aiostreams/ui/context-menu';
 import './tvos.css';
 import { tr } from './i18n';
+import causticsUrl from './sea-caustics.png';
 
 /** How long after the page opens its later parts draw anyway, once it is idle. */
 const LATER_IDLE_MS = 1500;
@@ -413,10 +414,9 @@ const APEX = { x: 0.58 * SW, y: 0.03 * SH };
 const FAN = { w: 1200, h: 650 };
 // Where the surface seems to meet the deep water, as a share of the screen's height.
 const HORIZON = 0.3;
-// SVG noise turned into ripples, contrasted: clear water between blue highlights.
-const CAUSTICS =
-  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='300'%3E%3Cfilter id='c' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.012 0.045' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.38 0 0 0 0 0.78 0 0 0 0 0.98 0 0 0 -4.6 1.6'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E";
-
+// SVG noise turned into ripples, contrasted (clear water between blue highlights), rendered once to a PNG: a TV
+// took seconds of CPU to make it from the SVG, and the light, which waits for it, then flashed in late.
+const CAUSTICS = causticsUrl;
 function seeded(seed: number) {
   let a = seed;
   return () => {
@@ -507,6 +507,19 @@ function sunPicture() {
   p.g.fillRect(-SW, 0, 2 * SW, SH);
   return p.c;
 }
+
+// The spot's area: the rest of its picture is empty, so only this part is drawn each frame.
+const SPOT = (() => {
+  const rx = 0.16 * SW;
+  const ry = rx * 0.4;
+  const x = Math.max(0, Math.floor(APEX.x - rx) - 2);
+  return {
+    x,
+    y: 0,
+    w: Math.min(SW - x, Math.ceil(2 * rx) + 4),
+    h: Math.min(SH, Math.ceil(APEX.y + ry) + 2),
+  };
+})();
 
 /** The light seen through the surface: a wide, soft, flattened brightening, no hard core. */
 function spotPicture() {
@@ -644,6 +657,30 @@ function swing(t: number, period: number) {
 
 type Ripples = { c: HTMLCanvasElement; tw: number };
 
+/**
+ * One 30 fps tick for the scene and the fish: on two loops of their own they could fall on alternate frames, and the
+ * TV then recomposited the screen 60 times a second instead of 30.
+ */
+const seaTicks = new Set<(now: number) => void>();
+let seaFrame = 0;
+let seaDrawn = 0;
+function seaTick(now: number) {
+  seaFrame = requestAnimationFrame(seaTick);
+  if (now - seaDrawn < 33) return;
+  seaDrawn = now;
+  seaTicks.forEach((cb) => cb(now));
+}
+function onSeaTick(cb: (now: number) => void) {
+  seaTicks.add(cb);
+  if (!seaFrame) seaFrame = requestAnimationFrame(seaTick);
+  return () => {
+    seaTicks.delete(cb);
+    if (seaTicks.size) return;
+    cancelAnimationFrame(seaFrame);
+    seaFrame = 0;
+  };
+}
+
 /** The light, ripples and snow, in one canvas over the water; holds still under a page's artwork (data-art). */
 function SeaScene() {
   const ref = React.useRef<HTMLCanvasElement>(null);
@@ -651,10 +688,12 @@ function SeaScene() {
     const g = ref.current?.getContext('2d', { alpha: false });
     if (!g) return;
     let water = waterPicture(null);
-    const falloff = falloffPicture();
     const sun = sunPicture();
     const spot = spotPicture();
-    const horizon = horizonPicture();
+    // Drawn one after the other and never moving, so made into one picture: one full-screen pass less per frame.
+    const veil = picture(SW, SH);
+    veil.g.drawImage(falloffPicture(), 0, 0);
+    veil.g.drawImage(horizonPicture(), 0, 0);
     const fans = [fanPicture(4, 26, 0.1), fanPicture(9, 16, 0.065)];
     let ripples: [Ripples, Ripples] | null = null;
     const snow: (HTMLCanvasElement | null)[] = SNOW.map(() => null);
@@ -670,7 +709,9 @@ function SeaScene() {
       g.globalCompositeOperation = 'source-over';
       g.globalAlpha = 1;
       g.drawImage(water, 0, 0);
-      g.globalAlpha = 1 - 0.3 * swing(t, 7);
+      // The light waits for the ripples and fades in with them: drawn first, it flashed on the bare water.
+      const lit = faded('ripples', now);
+      g.globalAlpha = (1 - 0.3 * swing(t, 7)) * lit;
       g.drawImage(sun, 0, 0);
       // The two fans sway ±3° about the light, over 14 s and 21 s, the second the other way, each brightening and
       // dimming on its own slow beat.
@@ -679,15 +720,25 @@ function SeaScene() {
         [1 - swing(t, 21), 0.7 + 0.3 * Math.sin(t / 7.9 + 1)],
       ];
       for (let k = 0; k < fans.length; k++) {
-        g.globalAlpha = sways[k][1];
+        g.globalAlpha = sways[k][1] * lit;
         g.setTransform(1, 0, 0, 1, APEX.x, APEX.y);
         g.rotate(((-3 + 6 * sways[k][0]) * Math.PI) / 180);
         g.drawImage(fans[k], -FAN.w / 2, 0);
       }
       g.setTransform(1, 0, 0, 1, 0, 0);
       g.globalCompositeOperation = 'lighter';
-      g.globalAlpha = 0.8 + 0.2 * Math.sin(t / 1.7);
-      g.drawImage(spot, 0, 0);
+      g.globalAlpha = (0.8 + 0.2 * Math.sin(t / 1.7)) * lit;
+      g.drawImage(
+        spot,
+        SPOT.x,
+        SPOT.y,
+        SPOT.w,
+        SPOT.h,
+        SPOT.x,
+        SPOT.y,
+        SPOT.w,
+        SPOT.h
+      );
       // Two layers of ripples, of different sizes, drifting opposite ways and each breathing up and down, added: where
       // their waves cross the light gathers, so the surface shimmers in place instead of sliding as one sheet.
       if (ripples) {
@@ -701,8 +752,7 @@ function SeaScene() {
       g.globalCompositeOperation = 'source-over';
       g.globalAlpha = 1;
       // After the light and the waves, so they too fade away from the light, as the water does.
-      g.drawImage(falloff, 0, 0);
-      g.drawImage(horizon, 0, 0);
+      g.drawImage(veil.c, 0, 0);
       for (let k = 0; k < SNOW.length; k++) {
         const layer = snow[k];
         if (!layer) continue;
@@ -712,17 +762,12 @@ function SeaScene() {
       g.globalAlpha = 1;
     };
 
-    let frame = 0;
-    let drawn = 0;
-    const loop = (now: number) => {
-      frame = requestAnimationFrame(loop);
-      if (now - drawn < 33 || document.documentElement.hasAttribute('data-art'))
-        return;
-      drawn = now;
-      draw(now);
-    };
     draw(performance.now());
-    if (!still) frame = requestAnimationFrame(loop);
+    const stopTick = still
+      ? () => {}
+      : onSeaTick((now) => {
+          if (!document.documentElement.hasAttribute('data-art')) draw(now);
+        });
 
     // The ripples' noise and the snow are slow to make on a TV: made once the page has settled, each fading in.
     const ready = (name: string) => {
@@ -744,8 +789,8 @@ function SeaScene() {
       ];
       ready('ripples');
     };
+    tile.src = CAUSTICS;
     const timers = [
-      window.setTimeout(() => (tile.src = CAUSTICS), 1500),
       window.setTimeout(() => {
         SNOW.forEach(([seed, count, size, alpha], k) => {
           snow[k] = snowPicture(seed, count, size, alpha);
@@ -754,7 +799,7 @@ function SeaScene() {
       }, 1800),
     ];
     return () => {
-      cancelAnimationFrame(frame);
+      stopTick();
       timers.forEach((id) => window.clearTimeout(id));
       tile.onload = null;
       grain.onload = null;
@@ -837,12 +882,43 @@ function swim(fish: Fish[], tick: number) {
   }
 }
 
-function drawFish(g: CanvasRenderingContext2D, fish: Fish[]) {
-  g.setTransform(1, 0, 0, 1, 0, 0);
-  g.clearRect(0, 0, 1920, 1080);
+/**
+ * Draws the school in a canvas only as big as the school, moved with it (scaled from 1920x1080 to the layer by k): a
+ * full-screen one was sent whole to the TV's compositor each frame. Remade, with room to spare, only when the school
+ * outgrows it or shrinks well inside.
+ */
+function drawFish(
+  g: CanvasRenderingContext2D,
+  fish: Fish[],
+  k: { x: number; y: number }
+) {
+  let x0 = 1e9,
+    y0 = 1e9,
+    x1 = -1e9,
+    y1 = -1e9;
+  for (const f of fish) {
+    x0 = Math.min(x0, f.x);
+    y0 = Math.min(y0, f.y);
+    x1 = Math.max(x1, f.x);
+    y1 = Math.max(y1, f.y);
+  }
+  // A fish reaches 11 px from its centre; 14 leaves room for smoothing.
+  const bw = x1 - x0 + 28;
+  const bh = y1 - y0 + 28;
+  const c = g.canvas;
+  if (bw > c.width || bh > c.height || bw * bh < (c.width * c.height) / 4) {
+    c.width = Math.ceil((bw + 128) / 64) * 64;
+    c.height = Math.ceil((bh + 128) / 64) * 64;
+  } else {
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, c.width, c.height);
+  }
+  const ox = Math.round((x0 + x1 - c.width) / 2);
+  const oy = Math.round((y0 + y1 - c.height) / 2);
+  c.style.transform = `scale(${k.x}, ${k.y}) translate(${ox}px, ${oy}px)`;
   g.fillStyle = 'rgba(190, 240, 248, 0.32)';
   for (const f of fish) {
-    g.setTransform(1, 0, 0, 1, f.x, f.y);
+    g.setTransform(1, 0, 0, 1, f.x - ox, f.y - oy);
     g.rotate(Math.atan2(f.vy, f.vx));
     g.beginPath();
     g.ellipse(0, 0, 7, 2.2, 0, 0, Math.PI * 2);
@@ -872,38 +948,43 @@ function SeaFish() {
     }));
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let tick = 0;
-    let frame = 0;
-    let drawn = 0;
     let last = 0;
-    const loop = (now: number) => {
-      frame = requestAnimationFrame(loop);
-      if (
-        now - drawn < 33 ||
-        document.documentElement.hasAttribute('data-art')
-      ) {
-        if (now - drawn >= 33) last = now;
+    let stopTick = () => {};
+    // From the school's 1920x1080 to the layer's size, as the full-screen canvas was stretched.
+    const k = { x: 1, y: 1 };
+    const measure = () => {
+      const layer = canvas.parentElement;
+      if (!layer) return;
+      k.x = layer.clientWidth / 1920;
+      k.y = layer.clientHeight / 1080;
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    const step = (now: number) => {
+      if (document.documentElement.hasAttribute('data-art')) {
+        last = now;
         return;
       }
-      drawn = now;
       // Tuned for 60 steps a second; catch up after a stall without exploding.
       let steps = Math.min(Math.round((now - last) / 16.7), 4);
       last = now;
       while (steps-- > 0) swim(fish, ++tick);
-      drawFish(g, fish);
+      drawFish(g, fish, k);
     };
     const start = window.setTimeout(() => {
       // A few seconds of swimming first, so they come in as a school, not scattered.
-      for (let k = 0; k < 240; k++) swim(fish, ++tick);
-      drawFish(g, fish);
+      for (let n = 0; n < 240; n++) swim(fish, ++tick);
+      drawFish(g, fish, k);
       canvas.classList.add('is-drawn');
       if (!still) {
-        last = drawn = performance.now();
-        frame = requestAnimationFrame(loop);
+        last = performance.now();
+        stopTick = onSeaTick(step);
       }
     }, 2000);
     return () => {
       window.clearTimeout(start);
-      cancelAnimationFrame(frame);
+      window.removeEventListener('resize', measure);
+      stopTick();
     };
   }, []);
   return (
