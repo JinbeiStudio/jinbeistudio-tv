@@ -22,9 +22,14 @@ import {
   pageName,
   usePlayerLeaving,
 } from '@/components/shell/layout';
-import { closePlayback, usePlayback } from '../../lib/playback/session';
+import {
+  closePlayback,
+  playbackKey,
+  usePlayback,
+} from '../../lib/playback/session';
 import { useSession } from '@/lib/jellyfin/session';
 import { PlayerPage } from '@/app/player/page';
+import { LinkPage } from '@/app/link/page';
 import { ItemMenuHost } from '@/components/media/item-menu';
 import { PartyHost } from '@/features/party/party-host';
 import { PlaylistsHost } from '@/features/playlists/playlists';
@@ -36,7 +41,6 @@ import { VersionPickerProvider } from '@/features/versions/version-picker';
 import { WatchNextSync } from '@/components/shell/watch-next';
 import { GlideLayers } from '@/components/shell/glide-layers';
 import { PinnedTargets } from './parts';
-import { VersionFallback } from './version-fallback';
 import { BiChevronLeft, BiChevronRight } from 'react-icons/bi';
 import { MenuOpener, Pinned, useHideSea } from './parts';
 import { tr } from './i18n';
@@ -479,7 +483,6 @@ export function TvosLayout() {
         <VersionPickerProvider>
           <RemoteTarget />
           <ReminderHost />
-          <VersionFallback />
           <RandomPick />
           <PlaylistsHost />
           {currentHost().watchNext && <WatchNextSync />}
@@ -561,16 +564,25 @@ export function TvosLayout() {
         <ConnectionNote />
       </div>
       {playing && <Outlet />}
-      {playback && (
-        <PlayerPage
-          key={`${playback.itemId}|${playback.sourceId}|${playback.playlist ?? ''}`}
-          itemId={playback.itemId}
-          sourceId={playback.sourceId}
-          startMs={playback.startMs}
-          playlist={playback.playlist}
-          mini={playback.mini}
-        />
-      )}
+      {playback &&
+        ('link' in playback ? (
+          <LinkPage
+            key={playbackKey(playback)}
+            text={playback.link}
+            name={playback.name}
+            startMs={playback.startMs}
+            mini={playback.mini}
+          />
+        ) : (
+          <PlayerPage
+            key={playbackKey(playback)}
+            itemId={playback.itemId}
+            sourceId={playback.sourceId}
+            startMs={playback.startMs}
+            playlist={playback.playlist}
+            mini={playback.mini}
+          />
+        ))}
       <React.Suspense fallback={null}>
         {playing && <TvosPlayerInfo />}
         <TvosScreensaver playing={playing} />
