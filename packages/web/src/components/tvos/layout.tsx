@@ -253,6 +253,37 @@ function usePlayerUpHides() {
  * The tvOS style's frame: Apple TV's sidebar instead of the app's, its own
  * home, and every other page (settings, the player…) as the app has it.
  */
+/**
+ * A mouse wheel turns sideways over a row of tabs (genres, seasons) that runs off the screen:
+ * their scrollbar is hidden, and only trackpads scroll sideways on their own (Windows mice don't).
+ */
+function useWheelSideways() {
+  React.useEffect(() => {
+    const onWheel = (e: WheelEvent) => {
+      if (e.ctrlKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
+      const row =
+        e.target instanceof Element
+          ? e.target.closest<HTMLElement>('.tv-tabs')
+          : null;
+      if (!row || row.scrollWidth <= row.clientWidth + 1) return;
+      const end = row.scrollWidth - row.clientWidth;
+      if (e.deltaY < 0 ? row.scrollLeft <= 0 : row.scrollLeft >= end - 1)
+        return;
+      const step = e.deltaMode === WheelEvent.DOM_DELTA_LINE ? 40 : 1;
+      row.scrollBy({ left: e.deltaY * step });
+      // Held here so neither the page nor the app's wheel steps move too.
+      e.preventDefault();
+      e.stopPropagation();
+    };
+    window.addEventListener('wheel', onWheel, {
+      capture: true,
+      passive: false,
+    });
+    return () =>
+      window.removeEventListener('wheel', onWheel, { capture: true });
+  }, []);
+}
+
 export function TvosLayout() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const onHome = pathname === '/';
@@ -267,6 +298,7 @@ export function TvosLayout() {
   });
   useServerEvents(playing);
   useHideSea(playing);
+  useWheelSideways();
   // As upstream's layout: the player is drawn here, and plays on in the mini player where the device allows it.
   const { user } = useSession();
   const playback = usePlayback();
