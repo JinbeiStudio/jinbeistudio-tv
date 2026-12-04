@@ -29,23 +29,11 @@
   }
 
   var shown = Date.now();
+  // The TV's own launch screen (appinfo splashBackground), logo and all, so nothing changes until the app fades in.
   var cover = document.createElement('div');
   cover.style.cssText =
     'position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483000;' +
-    // The app's sea at rest (tvos parts.tsx), captured as splash.png has it, so the app's own sea takes over seamlessly.
-    'background:#10424c url(loader-sea.jpg) center/cover;' +
-    'display:flex;align-items:center;justify-content:center;overflow:hidden;transition:opacity .4s;pointer-events:none';
-  var style = document.createElement('style');
-  style.textContent =
-    '@keyframes studio-settle{0%{opacity:0;transform:scale3d(.94,.94,1)}100%{opacity:1;transform:none}}';
-  cover.appendChild(style);
-  var logo = document.createElement('img');
-  logo.src = 'loader-logo.png';
-  // Settles in once, then holds still.
-  logo.style.cssText =
-    'position:relative;height:42.6vh;will-change:opacity,transform;backface-visibility:hidden;' +
-    'animation:studio-settle .9s cubic-bezier(.2,.8,.2,1) both';
-  cover.appendChild(logo);
+    'background:#030814 url(splash.png) center/cover;transition:opacity .4s;pointer-events:none';
   document.documentElement.appendChild(cover);
 
   var settledAt = 0;

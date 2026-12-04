@@ -15,6 +15,10 @@
   pointer-events: none;
   transition: opacity 0.3s ease;
 }
+/* Not over Cinema's flat near-black, which is dark already: a TV drew the gradient there in visible bands. */
+html:has(.tv-cinema) .tv-sidebar-shade {
+  background: none;
+}
 .tv-sidebar-shade[data-open] {
   opacity: 1;
   pointer-events: auto;
@@ -115,5 +119,45 @@
 }
 html[data-tvos-build]
   :is(.tv-sidebar-item, .tv-sidebar-who):focus-visible:not(#_) {
+  outline: none !important;
+}
+
+/* The backdrop's switch at the foot of the sidebar, as tvOS's segmented controls: the theme showing is lit, the
+   focused one white. */
+.tv-sidebar-themes {
+  display: flex;
+  gap: 0.2vw;
+  margin-top: auto;
+  padding: 0.25vw;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.08);
+}
+.tv-sidebar-theme {
+  flex: 1;
+  height: 2.4vw;
+  border: 0;
+  border-radius: 99px;
+  background: none;
+  color: rgba(255, 255, 255, 0.75);
+  padding: 0;
+  font-size: 0.8vw;
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+.tv-sidebar-theme[aria-selected='true'] {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+.tv-sidebar-theme:focus,
+.tv-sidebar-theme:hover {
+  background: rgba(255, 255, 255, 0.95);
+  color: #000;
+  transform: scale(1.05);
+}
+html[data-tvos-build] .tv-sidebar-theme:focus-visible:not(#_) {
   outline: none !important;
 }

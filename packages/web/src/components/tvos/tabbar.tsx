@@ -50,9 +50,13 @@ const TABS: Tab[] = [
 // The sidebar's other pages, which the More tab stands for.
 const MORE_PAGES = /^\/(library|favourites|settings|downloads)/;
 
-/** A tab's own page, where iOS shows no Back: the tab bar is the way out. */
+/**
+ * A tab's own page, where iOS shows no Back: the tab bar is the way out. The More sheet's pages count too, and all of
+ * Settings: a section opened from its overview has its own Back in its header.
+ */
 export function isTabRoot(pathname: string): boolean {
-  return TABS.some((t) => t.match(pathname));
+  if (TABS.some((t) => t.match(pathname))) return true;
+  return /^\/(favourites|downloads|live|settings)$/.test(pathname);
 }
 
 /**

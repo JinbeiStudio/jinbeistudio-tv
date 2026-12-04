@@ -373,6 +373,10 @@ const discord = record(DISCORD_EVENTS, (event) =>
 export const INTERFACE_STYLES = ['tvos', 'aiostreams'] as const;
 export type InterfaceStyle = (typeof INTERFACE_STYLES)[number];
 
+/** The tvOS style's backdrop: Jinbei's sea, plain near-black (Cinema), or Glasshouse Home's glows or lights. */
+export const SEA_THEMES = ['ocean', 'cinema', 'halo', 'particles'] as const;
+export type SeaTheme = (typeof SEA_THEMES)[number];
+
 /*
  * How the user likes to watch follows their account; what suits this device's
  * screen, input, sound or hardware stays on it.
@@ -518,6 +522,12 @@ export const settings = {
       'aiostreams-web-theme-interface-style',
       'tvos',
       INTERFACE_STYLES
+    ),
+    /** The tvOS style's backdrop, picked at the bottom of its sidebar; kept per device. */
+    seaTheme: device<SeaTheme>(
+      'aiostreams-web-theme-sea',
+      'ocean',
+      SEA_THEMES
     ),
     /** What the navigation bars and glass panels sit on. */
     glassSurface: device<GlassSurface>(

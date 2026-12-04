@@ -293,6 +293,12 @@ html[data-tvos-build] [data-ui='settings-tab-group'] {
   border-radius: 1.4vw !important;
   background: rgba(255, 255, 255, 0.05) !important;
 }
+/* The search above the sections: the TV's larger base font (rem) overflowed its fixed 240px column; sized as the list. */
+html[data-tvos-build][data-tv] [data-ui='settings-search'] {
+  padding-right: 0.5vw !important;
+  font-size: 1vw !important;
+  text-overflow: ellipsis;
+}
 /* Upstream scrolls the section list on its own; tvOS lists show no scrollbar. */
 html[data-tvos-build] [data-ui='settings-tabs'] {
   scrollbar-width: none;
@@ -300,7 +306,9 @@ html[data-tvos-build] [data-ui='settings-tabs'] {
 html[data-tvos-build] [data-ui='settings-tab'] {
   /* Focus jumps, as tvOS lists: the app's 0.2 s fade left the old section's white behind like a ghost. */
   transition: none !important;
-  height: 2.9vw !important;
+  /* A floor, not a height: on tablets the sections show their description under the name. */
+  height: auto !important;
+  min-height: 2.9vw;
   border-radius: 0.9vw !important;
   font-size: 1.2vw !important;
 }
@@ -322,7 +330,7 @@ html[data-tvos-build] [data-ui='settings-tab'] > span.absolute {
   display: none !important;
 }
 html[data-tvos-build] [data-ui='settings-tab'] svg {
-  font-size: 1.5vw;
+  font-size: max(18px, 1.5vw);
   /* The app nudges it on hover; tvOS lists hold still. */
   transform: none !important;
 }
@@ -367,8 +375,9 @@ html[data-tvos-build] [data-ui='settings-tab-group'] {
     inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }
 html[data-tvos-build] [data-ui='settings-tab'] {
-  height: 3.3vw !important;
-  font-size: 1.3vw !important;
+  min-height: 3.3vw;
+  /* Never under its description's 14px, as on tablets. */
+  font-size: max(16px, 1.3vw) !important;
 }
 html[data-tvos-build]
   [data-ui='settings-tabs']:not(:focus-within)

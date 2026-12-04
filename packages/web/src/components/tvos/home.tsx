@@ -18,7 +18,14 @@ import { useNear } from '@/hooks/use-in-view';
 import { useTvosTrailer } from './trailer';
 import { usePageShown } from '../../lib/page-shown';
 import { settings, useSetting } from '../../lib/settings';
-import { duration, progressOf, remainingMs, ticksToMs } from '../../lib/format';
+import {
+  airDay,
+  duration,
+  itemSubtitle,
+  progressOf,
+  remainingMs,
+  ticksToMs,
+} from '../../lib/format';
 import { itemPath, navigate, to } from '../../lib/paths';
 import {
   BiChevronRight,
@@ -304,10 +311,7 @@ function EpisodeRow({ title, items }: { title: string; items: BaseItemDto[] }) {
           item={item}
           // As the app's row: how long is left of what was started.
           subtitle={
-            [
-              item.Type === 'Episode' ? itemSubtitleOf(item) : null,
-              leftOf(item),
-            ]
+            [item.Type === 'Episode' ? itemSubtitle(item) : null, leftOf(item)]
               .filter(Boolean)
               .join(' · ') || undefined
           }
@@ -332,6 +336,14 @@ function UpcomingRow() {
         <WideCard
           key={item.Id}
           item={item}
+          subtitle={
+            [
+              itemSubtitle(item),
+              item.PremiereDate && numericDate(item.PremiereDate),
+            ]
+              .filter(Boolean)
+              .join(' · ') || undefined
+          }
           onClick={() => navigate(itemPath(item))}
         />
       ))}
@@ -357,12 +369,6 @@ function leftOf(item: BaseItemDto): string | null {
   return left && progressOf(item)
     ? tr('{time} left', { time: duration(left) })
     : null;
-}
-
-function itemSubtitleOf(item: BaseItemDto): string {
-  return item.ParentIndexNumber != null && item.IndexNumber != null
-    ? `S${item.ParentIndexNumber}, E${item.IndexNumber}`
-    : '';
 }
 
 /** Fetched and drawn once near the screen, as the app's home rows, so the home opens light. */
@@ -508,4 +514,11 @@ function HeroButtons({
       </button>
     </div>
   );
+}
+
+/** `30/11/26`: the owner's chosen format, whatever the language. */
+function numericDate(iso: string): string {
+  const d = airDay(iso);
+  const two = (n: number) => String(n).padStart(2, '0');
+  return `${two(d.getDate())}/${two(d.getMonth() + 1)}/${two(d.getFullYear() % 100)}`;
 }
