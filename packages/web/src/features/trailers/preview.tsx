@@ -5,6 +5,10 @@ import { useReducedMotion } from 'motion/react';
 import { cn } from '@aiostreams/ui/core/styling';
 import { useSession } from '@/lib/jellyfin/session';
 import { useItem } from '@/lib/jellyfin/queries';
+import {
+  usePlaybackPrefs,
+  type PlaybackPrefs,
+} from '@/lib/jellyfin/user-config';
 import { currentHost } from '@/lib/hosts';
 import { settings, useSetting, type TrailerSpot } from '@/lib/settings';
 import { usePageShown } from '@/lib/page-shown';
@@ -320,6 +324,7 @@ export function TrailerPreview(props: TrailerPreviewProps) {
   const [at, setAt] = React.useState(0);
   const trailer = trailers[at];
   const playback = useTrailerPlayback(trailer?.url);
+  const prefs = usePlaybackPrefs();
   const [sound] = useSetting(settings.interface.trailerSound);
   const muted = !full && !(props.sound ?? sound);
   const ended = useLatest(props.onEnded);
@@ -356,7 +361,7 @@ export function TrailerPreview(props: TrailerPreviewProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [full, found]);
 
-  if (none || !trailer || !found) return null;
+  if (none || !trailer || !found || prefs.isLoading) return null;
   const common = {
     frame,
     hole,
@@ -379,6 +384,7 @@ export function TrailerPreview(props: TrailerPreviewProps) {
       trailer={trailer}
       url={found.url}
       originalLanguage={found.originalLanguage}
+      prefs={prefs.prefs}
       host={currentHost().player}
       full={full}
       onExitFull={props.onExitFull}
@@ -417,6 +423,7 @@ function PlayedPreview({
   trailer,
   url,
   originalLanguage,
+  prefs,
   host,
   frame,
   hole,
@@ -437,6 +444,7 @@ function PlayedPreview({
   trailer: Trailer;
   url: string;
   originalLanguage: string | undefined;
+  prefs: PlaybackPrefs;
   host: EngineFactory | undefined;
   full: boolean;
   several: boolean;
@@ -459,6 +467,7 @@ function PlayedPreview({
     item,
     url,
     source,
+    prefs,
     subtitleStyle,
     startMs: 0,
     onEnded,
