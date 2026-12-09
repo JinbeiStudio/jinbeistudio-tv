@@ -360,6 +360,11 @@ function ControlsCard() {
   const [holdRate, setHoldRate] = useSetting(settings.controls.holdRate);
   const [thumbnails, setThumbnails] = useSetting(settings.controls.thumbnails);
   const [clock, setClock] = useSetting(settings.controls.clock);
+  const [remoteArrows, setRemoteArrows] = useSetting(
+    settings.controls.remoteArrows
+  );
+  // Desktop apps only: TVs already move this way, and phones have no arrows.
+  const desktopApp = !!appBridge() && appBridge()?.platform !== 'android';
   return (
     <SettingsCard name="controls" title={t`Controls`} holds="device">
       <Select
@@ -382,6 +387,15 @@ function ControlsCard() {
           }))}
           value={String(volumeStep)}
           onValueChange={(v) => setVolumeStep(Number(v))}
+        />
+      )}
+      {desktopApp && (
+        <Switch
+          side="right"
+          label={t`Remote arrows`}
+          help={t`Up and Down bring up the player's buttons and move through them, as on a TV, instead of changing the volume. For a TV remote driving this computer.`}
+          value={remoteArrows}
+          onValueChange={setRemoteArrows}
         />
       )}
       <Select

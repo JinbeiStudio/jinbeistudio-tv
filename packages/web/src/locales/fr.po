@@ -6566,3 +6566,11 @@ msgstr "Intégré"
 #: src/components/player/options.tsx
 msgid "External"
 msgstr "Externe"
+
+#: src/app/settings/player.tsx
+msgid "Remote arrows"
+msgstr "Flèches de la télécommande"
+
+#: src/app/settings/player.tsx
+msgid "Up and Down bring up the player's buttons and move through them, as on a TV, instead of changing the volume. For a TV remote driving this computer."
+msgstr "Haut et Bas affichent les boutons du lecteur et passent de l'un à l'autre, comme sur une TV, au lieu de changer le volume. Pour une télécommande de TV qui pilote cet ordinateur."
