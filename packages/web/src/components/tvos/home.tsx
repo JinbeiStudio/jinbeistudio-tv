@@ -285,11 +285,24 @@ const HomeRows = React.memo(function HomeRows() {
       mergeRows(resume.data?.Items, mergeNextUp ? nextUp.data?.Items : null),
     [resume.data, nextUp.data, mergeNextUp]
   );
+  // Next up's episodes offer "Drop show" in their menu, as in the app's rows.
+  const nextUpIds = React.useMemo(
+    () => new Set(nextUp.data?.Items?.map((item) => item.Id!)),
+    [nextUp.data]
+  );
   return (
     <>
-      <EpisodeRow title={tr('Continue watching')} items={continueItems} />
+      <EpisodeRow
+        title={tr('Continue watching')}
+        items={continueItems}
+        nextUp={nextUpIds}
+      />
       {!mergeNextUp && (
-        <EpisodeRow title={tr('Next up')} items={nextUp.data?.Items ?? []} />
+        <EpisodeRow
+          title={tr('Next up')}
+          items={nextUp.data?.Items ?? []}
+          nextUp={nextUpIds}
+        />
       )}
       <UpcomingRow />
       {catalogs.map((view, i) => (
@@ -300,7 +313,15 @@ const HomeRows = React.memo(function HomeRows() {
 });
 
 /** Plays straight away, as Continue Watching and Up Next do on tvOS. */
-function EpisodeRow({ title, items }: { title: string; items: BaseItemDto[] }) {
+function EpisodeRow({
+  title,
+  items,
+  nextUp,
+}: {
+  title: string;
+  items: BaseItemDto[];
+  nextUp: ReadonlySet<string>;
+}) {
   const picker = useVersionPicker();
   if (!items.length) return null;
   return (
@@ -309,6 +330,7 @@ function EpisodeRow({ title, items }: { title: string; items: BaseItemDto[] }) {
         <WideCard
           key={item.Id}
           item={item}
+          offerDrop={nextUp.has(item.Id!)}
           // As the app's row: how long is left of what was started.
           subtitle={
             [item.Type === 'Episode' ? itemSubtitle(item) : null, leftOf(item)]

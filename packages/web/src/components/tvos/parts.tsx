@@ -1653,6 +1653,7 @@ export function WideCard({
   subtitle,
   description,
   menu,
+  offerDrop,
   onClick,
 }: {
   item: BaseItemDto;
@@ -1661,6 +1662,8 @@ export function WideCard({
   description?: string | null;
   /** Its own menu (held Select), in place of the title's usual one. */
   menu?: React.ReactNode;
+  /** A Next up episode: its menu offers "Drop show". */
+  offerDrop?: boolean;
   onClick: () => void;
 }) {
   const follow = React.useContext(FollowCard);
@@ -1699,7 +1702,9 @@ export function WideCard({
       <ContextMenuContent>{menu}</ContextMenuContent>
     </ContextMenu>
   ) : (
-    <ItemMenu item={item}>{card}</ItemMenu>
+    <ItemMenu item={item} offerDrop={offerDrop}>
+      {card}
+    </ItemMenu>
   );
 }
 
