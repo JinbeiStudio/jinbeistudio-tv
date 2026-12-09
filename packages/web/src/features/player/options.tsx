@@ -41,6 +41,7 @@ import {
 } from '@aiostreams/ui/dropdown-menu';
 import { cn } from '@aiostreams/ui/core/styling';
 import { currentHost } from '@/lib/hosts';
+import { remoteDriven } from '@/lib/input/remote';
 import type { PlayerController, Track } from '@/lib/playback/controller';
 import {
   settings,
@@ -671,6 +672,7 @@ export function OptionButtons({
       ? { shown: byPreference, hidden: [] }
       : splitByLanguage(byPreference, languages, state.subtitle);
   const tv = !!currentHost().tv;
+  const remote = remoteDriven();
   const unread = useParty()?.unread ?? 0;
   const hidden = subtitles.hidden.length;
   // One at a time: a menu opened over another leaves the first open.
@@ -873,7 +875,7 @@ export function OptionButtons({
           {...menuState('statistics')}
         />
       )}
-      {player.togglePictureInPicture && !tv && (
+      {player.togglePictureInPicture && !remote && (
         <ControlButton
           name="picture-in-picture"
           label={t`Picture-in-picture`}
@@ -882,7 +884,7 @@ export function OptionButtons({
           <LuPictureInPicture />
         </ControlButton>
       )}
-      {player.toggleFullscreen && !tv && (
+      {player.toggleFullscreen && !remote && (
         <ControlButton
           name="fullscreen"
           label={state.fullscreen ? t`Exit full screen` : t`Full screen`}

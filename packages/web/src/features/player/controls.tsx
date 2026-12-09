@@ -18,6 +18,7 @@ import { LoadingSpinner } from '@aiostreams/ui/loading-spinner';
 import { cn } from '@aiostreams/ui/core/styling';
 import { clock, clockTime, itemSubtitle, itemTitle } from '@/lib/format';
 import { currentHost } from '@/lib/hosts';
+import { remoteDriven } from '@/lib/input/remote';
 import { appBridge } from '@/lib/hosts/shell/bridge';
 import type { PlayerController } from '@/lib/playback/controller';
 import { settings, useSetting } from '@/lib/settings';
@@ -364,7 +365,7 @@ export function PlayerControls({
     notice: showNotice,
     togglePlay,
     seekBy: (deltaMs, held) => {
-      if (tv) return remoteStep(deltaMs, held);
+      if (remoteDriven()) return remoteStep(deltaMs, held);
       seekBy(deltaMs, false);
       return false;
     },

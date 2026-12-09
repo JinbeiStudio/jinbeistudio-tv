@@ -712,11 +712,8 @@ export const settings = {
     thumbnails: device<boolean>('aiostreams-web-controls-thumbnails', true),
     timeLeft: device<boolean>('aiostreams-web-controls-time-left', false),
     clock: device<boolean>('aiostreams-web-controls-clock', true),
-    /** The desktop app driven by a TV remote: Up and Down move to the player's buttons, as on TVs. */
-    remoteArrows: device<boolean>(
-      'aiostreams-web-controls-remote-arrows',
-      false
-    ),
+    /** A desktop app driven by a TV remote: the player's keys behave as on TVs (`remoteDriven`). */
+    tvRemote: device<boolean>('aiostreams-web-controls-tv-remote', false),
   },
   player: {
     /** `app`, a player's id, or `custom` for `link`. */

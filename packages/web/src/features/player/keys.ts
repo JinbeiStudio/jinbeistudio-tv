@@ -6,6 +6,7 @@ import {
   chapterSeekMs,
 } from '@/lib/playback/chapters';
 import { currentHost } from '@/lib/hosts';
+import { remoteDriven } from '@/lib/input/remote';
 import {
   focusOn,
   keyboardFocus,
@@ -163,8 +164,7 @@ export function usePlayerKeys(keys: PlayerKeys): void {
     };
     // A remote's own volume keys set a TV's volume, so Up and Down change channel or bring the controls back.
     const upDown = (sign: number): Outcome => {
-      if (!currentHost().tv && !settings.controls.remoteArrows.read())
-        return nudgeVolume(sign);
+      if (!remoteDriven()) return nudgeVolume(sign);
       // Down moves down the list, to the next channel.
       if (!k().visible() && k().zap?.step) return zapStep(-sign);
       focusControls();
@@ -277,7 +277,7 @@ export function usePlayerKeys(keys: PlayerKeys): void {
       'player.normalSpeed': () => changeRate(1),
       'player.fullscreen': () => call(player().toggleFullscreen),
       'player.pictureInPicture': () =>
-        !currentHost().tv && call(player().togglePictureInPicture),
+        !remoteDriven() && call(player().togglePictureInPicture),
       'player.stats': () => {
         const { stats } = player();
         if (!stats) return false;
@@ -315,7 +315,7 @@ export function usePlayerKeys(keys: PlayerKeys): void {
         if (el && k().root.current?.contains(el)) {
           el.blur();
           k().hide();
-        } else if (currentHost().tv && k().visible()) k().hide();
+        } else if (remoteDriven() && k().visible()) k().hide();
         else if (!currentHost().back?.()) k().onBack();
       })
     );

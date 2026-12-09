@@ -6568,9 +6568,9 @@ msgid "External"
 msgstr "Externe"
 
 #: src/app/settings/player.tsx
-msgid "Remote arrows"
-msgstr "Flèches de la télécommande"
+msgid "TV remote"
+msgstr "Télécommande de TV"
 
 #: src/app/settings/player.tsx
-msgid "Up and Down bring up the player's buttons and move through them, as on a TV, instead of changing the volume. For a TV remote driving this computer."
-msgstr "Haut et Bas affichent les boutons du lecteur et passent de l'un à l'autre, comme sur une TV, au lieu de changer le volume. Pour une télécommande de TV qui pilote cet ordinateur."
+msgid "For a TV remote driving this computer: in the player, Up and Down bring up the buttons instead of changing the volume, Back hides them first, holding Left or Right skips faster and faster, and Next episode takes focus, as on a TV."
+msgstr "Pour une télécommande de TV qui pilote cet ordinateur : dans le lecteur, Haut et Bas affichent les boutons au lieu de changer le volume, Retour les masque d'abord, maintenir Gauche ou Droite avance de plus en plus vite, et Épisode suivant prend le focus, comme sur une TV."
