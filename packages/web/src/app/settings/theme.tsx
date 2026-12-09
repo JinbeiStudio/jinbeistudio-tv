@@ -27,6 +27,7 @@ import { useServerInfo } from '@/lib/jellyfin/server-info';
 import { currentHost } from '@/lib/hosts';
 import { focusOn, keyboardFocus } from '@/lib/input';
 import { SettingsCard } from './_components/settings-card';
+import { CssItems } from './_components/css-items';
 import { Anchor } from '@/components/anchor';
 import { DOCS_URL } from './_components/common';
 import { useTvosStyle } from '@/lib/tvos-style';
@@ -233,6 +234,7 @@ export function ThemeSection() {
                 onValueChange={setServerCss}
               />
             )}
+            <CssItems />
             <Textarea
               data-ui="custom-css-editor"
               label={t`Custom CSS`}
