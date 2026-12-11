@@ -160,6 +160,7 @@ export function useUpNextPrompt({
   onBack,
   group,
   playlist,
+  finish,
 }: {
   item: BaseItemDto;
   source: SourceInfo;
@@ -174,6 +175,8 @@ export function useUpNextPrompt({
   };
   /** The playlist it was started from. */
   playlist?: string;
+  /** Has the stop report this title played through. */
+  finish: () => void;
 }) {
   const { client } = useSession();
   const queryClient = useQueryClient();
@@ -223,16 +226,24 @@ export function useUpNextPrompt({
   const wanted = React.useRef<string | null>(null);
   /** `previous`, `next`, or the id of a title picked from a list. */
   const [loading, setLoading] = React.useState<string | null>(null);
+  const past = useLatest(pastPrompt);
   const playOne = React.useCallback(
     async (key: string, target: BaseItemDto | null, playlist?: string) => {
       if (!target || leaving.current) return false;
+      // Moving on past the prompt counts as watched, wherever the server's threshold is.
+      const finishing = key === 'next' && past.current;
       if (group) {
+        if (finishing) finish();
         if (key === 'next' || key === 'previous') group.step(key);
         else group.play(target, playlist);
         return true;
       }
       if (wanted.current === key) return true;
       wanted.current = key;
+      const leave = () => {
+        leaving.current = true;
+        if (finishing) finish();
+      };
       const go = (sourceId: string) =>
         moveOn({
           itemId: target.Id!,
@@ -243,7 +254,7 @@ export function useUpNextPrompt({
       // A downloaded title plays its own file, as Play does.
       const local = downloaded(target);
       if (local) {
-        leaving.current = true;
+        leave();
         go(local.source!.Id!);
         return true;
       }
@@ -256,7 +267,7 @@ export function useUpNextPrompt({
       try {
         const info = await queryClient.fetchQuery(infoOptions(target.Id!));
         if (wanted.current !== key) return true;
-        leaving.current = true;
+        leave();
         const version = carryOn(playableSources(info), source, fallbackFirst);
         if (version) go(version.Id!);
         else listVersionsFromPlayer(versionsPath(target, playlist));
@@ -277,7 +288,16 @@ export function useUpNextPrompt({
         }
       }
     },
-    [queryClient, infoOptions, source, fallbackFirst, group, downloaded]
+    [
+      queryClient,
+      infoOptions,
+      source,
+      fallbackFirst,
+      group,
+      downloaded,
+      past,
+      finish,
+    ]
   );
   React.useEffect(() => dismissNotice, []);
   const playNext = React.useCallback(

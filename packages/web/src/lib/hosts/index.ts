@@ -129,6 +129,10 @@ export interface Host {
   watchNext?(items: WatchNextItem[]): void;
   /** Opens a web address outside the page: the device's app for it, else its browser. False when neither could. */
   openExternal?(url: string): Promise<boolean>;
+  /** The app's player keeps its own copy of the font file subtitles draw in; null drops it. */
+  subtitleFont?(
+    file: { name: string; data: ArrayBuffer } | null
+  ): Promise<void>;
 }
 
 const browserHost: Host = { name: 'browser', keepAwake: keepScreenOn };

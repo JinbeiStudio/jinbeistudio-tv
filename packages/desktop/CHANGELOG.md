@@ -1,5 +1,38 @@
 # Changelog
 
+## [0.31.0](https://github.com/Viren070/AIOStreams/compare/desktop-v0.30.0...desktop-v0.31.0) (2026-12-10)
+
+
+### Features
+
+* **web:** add a custom subtitle font file ([ddaa61f](https://github.com/Viren070/AIOStreams/commit/ddaa61f7b4e647999ee9ac82d55aaad28cebe0aa))
+
+
+### Bug Fixes
+
+* **desktop:** default image-subs-hdr-peak to sdr on Windows ([6bfb669](https://github.com/Viren070/AIOStreams/commit/6bfb669c53871686bf7853fde3d88751e9f807e7))
+* **web:** sign in as the primary after the hand-off PIN prompt ([fd17e45](https://github.com/Viren070/AIOStreams/commit/fd17e45707d8051a4a2962e351aedae1261bc767))
+
+
+### Performance Improvements
+
+* update aiostreams-engine to v1.2.8 ([5c2b2ac](https://github.com/Viren070/AIOStreams/commit/5c2b2ac10d754ea0a6ee4a27db75485297a509d4))
+
+## [0.30.0](https://github.com/Viren070/AIOStreams/compare/desktop-v0.29.1...desktop-v0.30.0) (2026-12-09)
+
+
+### Features
+
+* **web:** add CSS from the community site or an address ([b666e2a](https://github.com/Viren070/AIOStreams/commit/b666e2aafea18e045bae1adb8c4d069d16140d85))
+* **web:** add Drop show to the menu of next up's episodes ([b666e2a](https://github.com/Viren070/AIOStreams/commit/b666e2aafea18e045bae1adb8c4d069d16140d85))
+* **web:** link quick filter packs and add packs from the community site ([b666e2a](https://github.com/Viren070/AIOStreams/commit/b666e2aafea18e045bae1adb8c4d069d16140d85))
+* **web:** merge continue watching and next up by default ([b666e2a](https://github.com/Viren070/AIOStreams/commit/b666e2aafea18e045bae1adb8c4d069d16140d85))
+
+
+### Bug Fixes
+
+* **desktop:** keep the mouse's back and forward buttons from the page on Linux ([#2033](https://github.com/Viren070/AIOStreams/issues/2033)) ([bac31be](https://github.com/Viren070/AIOStreams/commit/bac31be009a3197bca63d7513dca31a601b58652))
+
 ## [0.29.1](https://github.com/Viren070/AIOStreams/compare/desktop-v0.29.0...desktop-v0.29.1) (2026-12-04)
 
 
