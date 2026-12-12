@@ -956,6 +956,38 @@ pub fn install_menu(on_quit: impl Fn() + Send + Sync + 'static) -> Option<Menu> 
 const QUIT: &str = "quit";
 
 pub fn mpv_options(video: &VideoSurface) -> Vec<(&'static str, String)> {
+    let mut options = output_options(video);
+    options.extend(suisui_options());
+    options
+}
+
+/// Apple silicon builds ship Suisui (TV-led Dolby Vision, match content) with libmpv: its script, with the app's
+/// player drawn over TV-led films and the mode switcher from the bundle.
+fn suisui_options() -> Vec<(&'static str, String)> {
+    let Some(contents) = std::env::current_exe()
+        .ok()
+        .and_then(|exe| exe.parent()?.parent().map(PathBuf::from))
+    else {
+        return vec![];
+    };
+    let script = contents.join("Resources/mpv/suisui.lua");
+    let mode = contents.join("Frameworks/suisui-mode");
+    if !script.is_file() || !mode.is_file() {
+        return vec![];
+    }
+    vec![
+        ("scripts", script.to_string_lossy().into_owned()),
+        (
+            "script-opts",
+            format!(
+                "suisui-overlay=webkit,suisui-mode={}",
+                mode.to_string_lossy()
+            ),
+        ),
+    ]
+}
+
+fn output_options(video: &VideoSurface) -> Vec<(&'static str, String)> {
     match &video.drawn {
         Drawn::OpenGl(_) => vec![
             ("vo", "libmpv".into()),

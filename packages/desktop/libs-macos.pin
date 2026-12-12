@@ -3,3 +3,7 @@
 libs=20261210-46d78a1
 libs_arm64=19a8859d18d89ccf4e870aaa3f54fea46b41fa7f32e5ac7432ee60df1577a93d
 libs_x86_64=94553c20b783be444ddcd5c79b60b840e3783f36a70acefdb5634faa7c60854e
+# Apple silicon: libmpv with Suisui (TV-led Dolby Vision, match content) from a
+# github.com/JinbeiStudio/jinbeistudio-suisui release, and the SHA-256 of its AIOStreams kit.
+suisui=v0.1.2
+suisui_arm64=33326eaf18958391901adaa73ca38073b74dcbb050672a587f8db5a2aeb2e47a
