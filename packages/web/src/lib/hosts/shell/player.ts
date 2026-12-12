@@ -43,6 +43,7 @@ import {
 } from './bridge';
 import { sentStats } from './player-stats';
 import { passthroughFormats } from './sound';
+import { setTvLed } from '@/lib/playback/tv-led';
 
 const statsPages = (): Track[] => [
   { id: '1', label: t`Playback` },
@@ -73,10 +74,6 @@ const SUBTITLE_MODES = {
 } as const;
 
 type PlayedFile = Pick<QueuedItem, 'url' | 'source' | 'startMs' | 'headers'>;
-
-// TV-led films reach the TV as snapshots of the page, which drop its glass's blur: the tvOS style fills it instead.
-const tvLed = (on: boolean) =>
-  document.documentElement.toggleAttribute('data-tv-led', on);
 
 /** From the app's player itself, rather than the window or the app. */
 const fromPlayer = (m: ShellMessage) =>
@@ -243,7 +240,7 @@ export const appEngine: EngineFactory = (emit, { launched }) => {
             }
             return;
           case 'player-output':
-            tvLed(m.tvLed);
+            setTvLed(m.tvLed);
             return;
           case 'player-chapters':
             return emit({
@@ -321,7 +318,7 @@ export const appEngine: EngineFactory = (emit, { launched }) => {
     close() {
       unsubscribe();
       unsubscribe = () => {};
-      tvLed(false);
+      setTvLed(false);
       if (statsPage) showOverlay(null);
       if (!external) {
         if (loadedBy !== self) return;
