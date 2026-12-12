@@ -74,6 +74,10 @@ const SUBTITLE_MODES = {
 
 type PlayedFile = Pick<QueuedItem, 'url' | 'source' | 'startMs' | 'headers'>;
 
+// TV-led films reach the TV as snapshots of the page, which drop its glass's blur: the tvOS style fills it instead.
+const tvLed = (on: boolean) =>
+  document.documentElement.toggleAttribute('data-tv-led', on);
+
 /** From the app's player itself, rather than the window or the app. */
 const fromPlayer = (m: ShellMessage) =>
   m.type === 'player-state' ||
@@ -238,6 +242,9 @@ export const appEngine: EngineFactory = (emit, { launched }) => {
               emit({ type: 'loaded' });
             }
             return;
+          case 'player-output':
+            tvLed(m.tvLed);
+            return;
           case 'player-chapters':
             return emit({
               type: 'chapters',
@@ -314,6 +321,7 @@ export const appEngine: EngineFactory = (emit, { launched }) => {
     close() {
       unsubscribe();
       unsubscribe = () => {};
+      tvLed(false);
       if (statsPage) showOverlay(null);
       if (!external) {
         if (loadedBy !== self) return;

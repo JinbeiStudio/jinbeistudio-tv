@@ -44,6 +44,8 @@ const VIDEO_PRIMARIES: u64 = 1003;
 const VIDEO_ASPECT: u64 = 1004;
 /// Observed for the graphics card's upscaling, which fills the screen the window is on.
 const DISPLAY_NAMES: u64 = 1005;
+/// Observed so the page knows when a film plays TV-led (Suisui's dvtunnel output draws the page over it).
+const VIDEO_OUTPUT: u64 = 1006;
 const READ_AHEAD_EVERY: Duration = Duration::from_secs(15);
 const READ_AHEAD_STEPS: usize = 500;
 
@@ -256,6 +258,7 @@ impl Player {
         mpv.observe("video-params/gamma", Kind::String, VIDEO_GAMMA)?;
         mpv.observe("video-params/primaries", Kind::String, VIDEO_PRIMARIES)?;
         mpv.observe("video-params/aspect", Kind::Double, VIDEO_ASPECT)?;
+        mpv.observe("current-vo", Kind::String, VIDEO_OUTPUT)?;
         if display.is_some() {
             mpv.observe("display-names", Kind::String, DISPLAY_NAMES)?;
         }
@@ -906,6 +909,7 @@ fn pump(
     let mut sound = Sound::default();
     let mut filters = Filters::default();
     let mut colour = (None, None);
+    let mut tv_led = false;
 
     while !quit.load(Ordering::SeqCst) {
         if let Some(next) = wanted.sound.lock().ok().and_then(|mut p| p.take()) {
@@ -1025,6 +1029,17 @@ fn pump(
                 Event::Property {
                     id: DISPLAY_NAMES, ..
                 } => upscale.display_changed(mpv),
+                Event::Property {
+                    id: VIDEO_OUTPUT,
+                    value,
+                    ..
+                } => {
+                    let now = value.as_str() == Some("dvtunnel");
+                    if now != tv_led {
+                        tv_led = now;
+                        emit(Outbound::PlayerOutput { tv_led });
+                    }
+                }
                 Event::Property { name, value, .. } => {
                     follow_subtitle(mpv, subtitles, &name, &value);
                     if name == "track-list"
