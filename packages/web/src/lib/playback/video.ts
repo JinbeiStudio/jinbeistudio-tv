@@ -223,9 +223,40 @@ export function videoEngine(
       vtt.line = line;
       vtt.lineAlign = 'end';
     };
+    // Chromium moves clashing cues apart only when they snap to lines, so pinned ones are stacked here.
+    const stacking = new WeakSet<TextTrack>();
+    const stackCues = (track: TextTrack) => {
+      const el = video.current;
+      const active = Array.from(track.activeCues ?? []).filter((c) =>
+        placed.has(c as VTTCue)
+      ) as VTTCue[];
+      if (!el || !active.length) return;
+      // Cue text is 5% of the video's height, scaled by the chosen size.
+      const em = el.clientHeight * 0.05 * sizeScale;
+      const perLine = (em * 1.25 * 100) / (el.clientHeight || 1);
+      const wraps = (text: string) =>
+        Math.max(
+          1,
+          Math.ceil((text.length * 0.5 * em) / (el.clientWidth * 0.9 || 1))
+        );
+      let raise = 0;
+      for (const cue of active.sort((a, b) => a.startTime - b.startTime)) {
+        cue.line = line - raise;
+        raise +=
+          cue.text.split('\n').reduce((n, l) => n + wraps(l), 0) * perLine;
+      }
+    };
+    const stackOn = (track: TextTrack | null) => {
+      if (!track || stacking.has(track)) return;
+      stacking.add(track);
+      track.addEventListener('cuechange', () => stackCues(track));
+    };
     const placeCues = () => {
-      for (const track of textTracks())
+      for (const track of textTracks()) {
+        stackOn(track);
         for (const cue of Array.from(track.cues ?? [])) placeCue(cue as VTTCue);
+        stackCues(track);
+      }
     };
     const hideOwnText = () => {
       stopOwnText();
@@ -259,6 +290,7 @@ export function videoEngine(
             );
             track.addCue(cue);
             placeCue(cue);
+            stackOn(track);
           }
           shiftCues();
         },
