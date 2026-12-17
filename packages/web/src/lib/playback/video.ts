@@ -217,12 +217,15 @@ export function videoEngine(
         shifted.set(track, delayMs);
       }
     };
-    const placeCue = (vtt: VTTCue) => {
-      if (vtt.line !== 'auto' && !placed.has(vtt)) return;
+    const markPlaced = (vtt: VTTCue) => {
+      if (vtt.line !== 'auto' && !placed.has(vtt)) return false;
       placed.add(vtt);
       vtt.snapToLines = false;
-      vtt.line = line;
       vtt.lineAlign = 'end';
+      return true;
+    };
+    const placeCue = (vtt: VTTCue) => {
+      if (markPlaced(vtt)) vtt.line = line;
     };
     // Chromium moves clashing cues apart only when they snap to lines, so pinned ones are stacked here.
     const stacking = new WeakSet<TextTrack>();
@@ -242,7 +245,13 @@ export function videoEngine(
         );
       let raise = 0;
       for (const cue of active.sort((a, b) => a.startTime - b.startTime)) {
-        cue.line = line - raise;
+        const want = line - raise;
+        // Chromium 120 (webOS) only redraws a shown cue moved by taking it out and back in.
+        if (cue.line !== want) {
+          track.removeCue(cue);
+          cue.line = want;
+          track.addCue(cue);
+        }
         raise +=
           cue.text.split('\n').reduce((n, l) => n + wraps(l), 0) * perLine;
       }
@@ -250,15 +259,16 @@ export function videoEngine(
     const stackOn = (track: TextTrack | null) => {
       if (!track || stacking.has(track)) return;
       stacking.add(track);
-      // Chromium 120 (webOS) ignores a cue moved during its own cuechange, so it moves just after.
-      track.addEventListener('cuechange', () =>
-        setTimeout(() => stackCues(track))
-      );
+      track.addEventListener('cuechange', () => stackCues(track));
     };
     const placeCues = () => {
       for (const track of textTracks()) {
         stackOn(track);
-        for (const cue of Array.from(track.cues ?? [])) placeCue(cue as VTTCue);
+        const active = new Set(Array.from(track.activeCues ?? []));
+        for (const cue of Array.from(track.cues ?? []))
+          // Shown ones move in stackCues, where the TV redraws them.
+          if (active.has(cue)) markPlaced(cue as VTTCue);
+          else placeCue(cue as VTTCue);
         stackCues(track);
       }
     };
