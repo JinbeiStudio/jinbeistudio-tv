@@ -175,8 +175,8 @@ export interface PlaySupport {
 
 /** Each version is still checked as it opens. */
 export const canPlayWithWebGpu = () =>
-  // webOS has no adapter, and its failed try leaves LG's player refusing Dolby audio.
-  currentHost().name !== 'webos' &&
+  // TVs have no adapter (webOS's failed try left LG's player refusing Dolby audio).
+  !currentHost().tv &&
   nativeDispose &&
   isSecureContext &&
   'gpu' in navigator &&
