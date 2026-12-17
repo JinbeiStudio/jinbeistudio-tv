@@ -180,6 +180,7 @@ export function videoEngine(
     let fit: VideoFit | undefined;
     let line = subtitleLine();
     let layer: SubtitleLayer | null = null;
+    let subtitleId: string | null = null;
     let assFailed = false;
     let embedded: EmbeddedSubtitles | null = null;
     let ownTracks: FileSubtitle[] = [];
@@ -336,7 +337,21 @@ export function videoEngine(
       placeCues();
       shiftCues();
     };
+    // The picked track alone shows: Chromium switches on a track in the TV's caption language as it arrives.
+    const showPicked = () => {
+      const mode = (on: boolean): TextTrackMode =>
+        on ? 'showing' : 'disabled';
+      elements.forEach((e, i) => {
+        const want = mode(!layer && subtitles[i]?.id === subtitleId);
+        if (e.track.mode !== want) e.track.mode = want;
+      });
+      for (const f of files) {
+        const want = mode(f.id === subtitleId);
+        if (f.track.mode !== want) f.track.mode = want;
+      }
+    };
     const setSubtitle = (id: string | null) => {
+      subtitleId = id;
       const at = subtitles.findIndex((s) => s.id === id);
       layer?.destroy();
       layer = null;
@@ -368,12 +383,7 @@ export function videoEngine(
         shown.replaceWith(fresh);
         elements[at] = fresh;
       }
-      elements.forEach((e, i) => {
-        e.track.mode =
-          !layer && subtitles[i]?.id === id ? 'showing' : 'disabled';
-      });
-      for (const f of files)
-        f.track.mode = f.id === id ? 'showing' : 'disabled';
+      showPicked();
       native?.selectSubtitle(isEmbedded(id) ? id : null);
       shiftCues();
       set({ subtitle: id });
@@ -487,6 +497,7 @@ export function videoEngine(
         for (const event of audioEvents)
           audio?.addEventListener(event, listTracks);
         for (const e of elements) e.addEventListener('load', onTrackLoad);
+        el.textTracks.addEventListener('change', showPicked);
         const onFullscreen = () => set({ fullscreen: isFullscreen() });
         const stopFullscreen = onFullscreenChange(onFullscreen);
         detach = () => {
@@ -495,6 +506,7 @@ export function videoEngine(
           for (const event of audioEvents)
             audio?.removeEventListener(event, listTracks);
           for (const e of elements) e.removeEventListener('load', onTrackLoad);
+          el.textTracks.removeEventListener('change', showPicked);
           stopFullscreen();
         };
         onFullscreen();
@@ -570,6 +582,7 @@ export function videoEngine(
           elements.push(track);
         }
         subtitles = next;
+        showPicked();
       },
       setSubtitleDelay(ms) {
         delayMs = ms;
