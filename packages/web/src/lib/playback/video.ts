@@ -250,7 +250,10 @@ export function videoEngine(
     const stackOn = (track: TextTrack | null) => {
       if (!track || stacking.has(track)) return;
       stacking.add(track);
-      track.addEventListener('cuechange', () => stackCues(track));
+      // Chromium 120 (webOS) ignores a cue moved during its own cuechange, so it moves just after.
+      track.addEventListener('cuechange', () =>
+        setTimeout(() => stackCues(track))
+      );
     };
     const placeCues = () => {
       for (const track of textTracks()) {
