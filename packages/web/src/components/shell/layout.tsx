@@ -533,7 +533,8 @@ export function PagesWork({
       <DownloadRunner paused={playing} />
       {shellHost() && <UpdatePrompt />}
       {usageStatsOffered() && <UsageStats />}
-      {packagedTv() && <NewAppNotice />}
+      {/* Points to upstream's TV apps, not Jinbei Studio's. */}
+      {packagedTv() && !__JINBEI_VERSION__ && <NewAppNotice />}
     </>
   );
 }
