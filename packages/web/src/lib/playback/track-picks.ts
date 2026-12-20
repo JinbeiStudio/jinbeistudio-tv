@@ -175,21 +175,21 @@ export function chooseTracks(
   }
 
   // On LG, the file's own subtitle beats a server one of its language and kind.
-  const server = servers.find((s) => s.id === subtitleId);
-  if (server) {
+  const offered = servers.find((s) => s.id === subtitleId);
+  if (offered) {
     const embedded = subtitles.filter((t) => isEmbedded(t.id));
     /** A language the file doesn't name. */
     const unknown = (lang?: string) => !lang || lang === 'und';
     /** The same kind too, so a forced or SDH pick doesn't become the full track. */
     const same = (t: EngineTrack) =>
-      !!t.forced === !!server.stream.IsForced &&
-      !!t.hearingImpaired === !!server.stream.IsHearingImpaired;
+      !!t.forced === !!offered.stream.IsForced &&
+      !!t.hearingImpaired === !!offered.stream.IsHearingImpaired;
     const own = embedded.find(
       (t) =>
         same(t) &&
-        (unknown(server.lang)
+        (unknown(offered.lang)
           ? unknown(t.lang)
-          : sameLanguage(server.lang, t.lang))
+          : sameLanguage(offered.lang, t.lang))
     );
     if (own) subtitleId = own.id;
   }
