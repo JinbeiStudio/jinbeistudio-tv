@@ -9,6 +9,7 @@ import { chooseUsageStats, usageStatsOffered } from '@/lib/usage-stats';
 import { usageStatsText } from '@/components/shell/usage-stats';
 import { currentHost } from '@/lib/hosts';
 import { useShellInfo, type ShellInfo } from '@/lib/hosts/shell';
+import { appKind } from '@/lib/hosts/shell/bridge';
 import { serverAddress } from '@/lib/jellyfin/servers';
 import { useServerInfo } from '@/lib/jellyfin/server-info';
 import { LicensesSetting } from './_components/licenses';
@@ -20,6 +21,20 @@ const SITE_URL = 'https://tv.jinbeistudio.com';
 
 /** The website's download page, with every device's file and install steps. */
 const DESKTOP_DOWNLOAD_URL = SITE_URL;
+
+function appLabel(): string {
+  switch (appKind()) {
+    case 'android':
+    case 'android-tv':
+      return t`Android app`;
+    case 'tizen':
+      return t`Samsung TV app`;
+    case 'webos':
+      return t`LG TV app`;
+    default:
+      return t`Desktop app`;
+  }
+}
 
 const links = () => [
   {
@@ -70,6 +85,7 @@ export function AboutSection() {
     [t`Jellyfin API`, info.data?.Version],
     ...(shell
       ? ([
+          [appLabel(), shell.app],
           ...(shell.player && !shell.mpv
             ? [[t`Player`, shell.player]]
             : [
