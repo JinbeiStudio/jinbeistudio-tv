@@ -23,7 +23,8 @@ concurrency:
 
 jobs:
   version:
-    if: "${{ !startsWith(github.event.head_commit.message, 'chore(webos): release ') }}"
+    # Upstream's own TV apps: Jinbei Studio's fork publishes none.
+    if: "${{ github.repository == 'Viren070/AIOStreams' && !startsWith(github.event.head_commit.message, 'chore(webos): release ') }}"
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.version.outputs.version }}
