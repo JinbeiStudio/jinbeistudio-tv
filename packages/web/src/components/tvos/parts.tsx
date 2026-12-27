@@ -727,15 +727,18 @@ export const PosterCard = React.memo(function PosterCard({
   );
 });
 
-/** A wide card with its title, subtitle and progress on the artwork. */
+/** A wide card: its artwork, then its title, subtitle and progress on the artwork's blurred reflection. */
 export function WideCard({
   item,
   subtitle,
+  time,
   offerDrop,
   onClick,
 }: {
   item: BaseItemDto;
   subtitle?: string;
+  /** What is left to play, kept whole when the subtitle is cut. */
+  time?: string | null;
   /** A Next up episode: its menu offers "Drop show". */
   offerDrop?: boolean;
   onClick: () => void;
@@ -744,11 +747,13 @@ export function WideCard({
   const { client } = useSession();
   const progress = progressOf(item);
   const below = subtitle ?? itemSubtitle(item);
+  const art = (width: number) =>
+    landscapeUrls(client, item, { maxWidth: width });
   return (
     <ItemMenu item={item} offerDrop={offerDrop}>
       <button
         type="button"
-        className="tv-card tv-wide"
+        className="tv-card tv-wide tv-tall"
         data-episode={item.Type === 'Episode' ? '' : undefined}
         data-started={
           item.UserData?.Played || (progress ?? 0) > 0 ? '' : undefined
@@ -758,13 +763,27 @@ export function WideCard({
         onClick={onClick}
       >
         <ArtTile>
-          <Artwork
-            src={(width) => landscapeUrls(client, item, { maxWidth: width })}
-            alt=""
-          />
+          <div className="tv-art-top">
+            <Artwork src={art} alt="" />
+          </div>
+          <div className="tv-art-blur" aria-hidden>
+            <div>
+              <div className="tv-art-top">
+                <Artwork src={art} alt="" />
+              </div>
+              <div className="tv-art-top">
+                <Artwork src={art} alt="" />
+              </div>
+            </div>
+          </div>
           <div className="tv-overlay">
             <strong>{itemTitle(item)}</strong>
-            {below && <span>{below}</span>}
+            {(below || time) && (
+              <span className="tv-wide-line">
+                {below && <span>{below}</span>}
+                {time && <span>{below ? `\u00a0· ${time}` : time}</span>}
+              </span>
+            )}
             {progress != null && progress > 0 && (
               <div className="tv-progress">
                 <i style={{ width: `${progress}%` }} />

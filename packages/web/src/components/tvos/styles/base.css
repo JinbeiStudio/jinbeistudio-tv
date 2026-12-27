@@ -243,7 +243,7 @@ html[data-tv] .tv-glass.tv-edge-capsule {
 }
 .tv-scroller {
   display: flex;
-  gap: 2.4vw;
+  gap: 2.083vw;
   overflow-x: auto;
   overflow-y: visible;
   padding: 1.2vw var(--tv-gutter) 1.6vw;
@@ -338,16 +338,21 @@ html[data-tv] .tv-glass.tv-edge-capsule {
   transform: translateY(0.8vw);
 }
 
+/* Posters at tvOS's size: 260 by 390 at 1080p, 9% larger under focus. */
 .tv-poster .tv-art {
-  width: 12vw;
-  height: 18vw;
+  width: 13.54vw;
+  height: 20.31vw;
+}
+.tv-poster:focus .tv-art,
+.tv-poster:hover .tv-art {
+  transform: scale(1.09);
 }
 .tv-wide .tv-art {
   width: 20.8vw;
   height: 11.7vw;
 }
 .tv-caption {
-  width: 12vw;
+  width: 13.54vw;
   /* Small and soft, as Apple's poster captions. */
   font-size: 1.02vw;
   font-weight: 500;
@@ -366,6 +371,45 @@ html[data-tv] .tv-glass.tv-edge-capsule {
   inset: auto 0 0 0;
   padding: 3vw 0.95vw 0.95vw;
   background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.78));
+}
+/* The artwork whole, carried on below by its blurred reflection for the words, as tvOS's Continue Watching. */
+.tv-tall .tv-art {
+  height: 15vw;
+}
+.tv-art-top {
+  position: relative;
+  height: 11.7vw;
+}
+.tv-art-blur {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(transparent 56%, #000 76%);
+  mask-image: linear-gradient(transparent 56%, #000 76%);
+}
+.tv-art-blur > div {
+  /* Wider than the card, whose edges the blur would fade. */
+  margin: 0 -1.2vw;
+  filter: blur(0.7vw) brightness(0.65);
+}
+.tv-art-blur .tv-art-top + .tv-art-top {
+  transform: scaleY(-1);
+}
+.tv-tall .tv-overlay {
+  padding: 0 0.95vw 0.85vw;
+  background: none;
+}
+.tv-overlay .tv-wide-line {
+  display: flex;
+  white-space: nowrap;
+}
+.tv-wide-line > span {
+  flex: none;
+}
+.tv-wide-line > :first-child {
+  flex: 0 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .tv-overlay strong {
   display: block;
@@ -403,7 +447,7 @@ html[data-tv] .tv-glass.tv-edge-capsule {
 }
 .tv-home .tv-hero {
   position: relative;
-  min-height: 62vh;
+  min-height: 57vh;
   /* Room under it for the dots. */
   padding-bottom: 3.2vw;
 }

@@ -54,7 +54,7 @@ html[data-tvos-build][data-tv] :is(.tv-tag, .tv-watched) {
 
 /* A long row's places for cards not drawn, as wide as the cards until one is measured. */
 .tv-card-hold[data-shape='poster'] {
-  width: 12vw;
+  width: 13.54vw;
 }
 .tv-card-hold[data-shape='wide'] {
   width: 20.8vw;

@@ -330,11 +330,8 @@ function EpisodeRow({
           item={item}
           offerDrop={nextUp.has(item.Id!)}
           // As the app's row: how long is left of what was started.
-          subtitle={
-            [item.Type === 'Episode' ? itemSubtitle(item) : null, leftOf(item)]
-              .filter(Boolean)
-              .join(' · ') || undefined
-          }
+          subtitle={item.Type === 'Episode' ? undefined : ''}
+          time={leftOf(item)}
           onClick={() =>
             picker.play(item, {
               startMs: ticksToMs(item.UserData?.PlaybackPositionTicks),
