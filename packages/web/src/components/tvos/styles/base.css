@@ -231,6 +231,9 @@ html[data-tv] .tv-glass.tv-edge-capsule {
 
 /* Rows of cards, scrolling sideways with the focus. */
 .tv-row {
+  /* A column, so the scroller's negative margin counts in the row's height. */
+  display: flex;
+  flex-direction: column;
   padding-top: 1.6vw;
 }
 .tv-row h2 {
@@ -246,7 +249,9 @@ html[data-tv] .tv-glass.tv-edge-capsule {
   gap: 2.083vw;
   overflow-x: auto;
   overflow-y: visible;
-  padding: 1.2vw var(--tv-gutter) 1.6vw;
+  /* The end padding holds a lifted card's shadow, and gives its height back. */
+  padding: 1.2vw var(--tv-gutter) 3.2vw;
+  margin-bottom: -1.6vw;
   scroll-padding: 0 var(--tv-gutter);
   scrollbar-width: none;
 }
@@ -309,7 +314,8 @@ html[data-tv] .tv-glass.tv-edge-capsule {
   height: 100%;
   object-fit: cover;
 }
-/* The focused card lifts and catches light on its top edge, glass rather than a frame. */
+/* The focused card lifts under a soft light, and leans to the pointer: UIKit's own values, but for its shadow,
+   far too strong on a dark page. */
 .tv-art::after {
   content: '';
   position: absolute;
@@ -317,16 +323,22 @@ html[data-tv] .tv-glass.tv-edge-capsule {
   border-radius: inherit;
   opacity: 0;
   transition: opacity 0.25s ease;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.16),
-    transparent 35%
+  background: radial-gradient(
+    circle at var(--tv-shine-x, 50%) var(--tv-shine-y, 10%),
+    rgba(255, 255, 255, 0.2),
+    transparent 13vw
   );
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
 }
 .tv-card:focus .tv-art,
 .tv-card:hover .tv-art {
-  transform: scale(1.12);
+  transform: scale(1.1);
+  box-shadow: 0 0.7vw 1.6vw rgba(0, 0, 0, 0.14);
+}
+/* Not on TVs, whose renderer draws nothing in 3D and would drop the lift with it. */
+html:not([data-tv]) .tv-card:hover .tv-art {
+  transform: perspective(47vw) rotateX(var(--tv-lean-x, 0deg))
+    rotateY(var(--tv-lean-y, 0deg)) scale(var(--tv-lift, 1.1));
 }
 .tv-card:focus .tv-art::after,
 .tv-card:hover .tv-art::after {
@@ -338,14 +350,10 @@ html[data-tv] .tv-glass.tv-edge-capsule {
   transform: translateY(0.8vw);
 }
 
-/* Posters at tvOS's size: 260 by 390 at 1080p, 9% larger under focus. */
+/* Posters at tvOS's size: 260 by 390 at 1080p. */
 .tv-poster .tv-art {
   width: 13.54vw;
   height: 20.31vw;
-}
-.tv-poster:focus .tv-art,
-.tv-poster:hover .tv-art {
-  transform: scale(1.09);
 }
 .tv-wide .tv-art {
   width: 20.8vw;
@@ -589,6 +597,9 @@ html[data-tv] .tv-glass.tv-edge-capsule {
 }
 
 /* Room for a lifted card: wide cards grow less (rows space them further, above), as tvOS keeps a clear gap. */
+.tv-wide {
+  --tv-lift: 1.07;
+}
 .tv-wide:focus .tv-art,
 .tv-wide:hover .tv-art {
   transform: scale(1.07);

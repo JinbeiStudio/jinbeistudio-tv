@@ -85,6 +85,53 @@ function useRowMoveMark() {
   }, []);
 }
 
+// UIKit's 0.08 radian: how far a focused card leans.
+const LEAN_DEG = 4.6;
+
+/** The card under a pointer leans to it and its light follows, as tvOS's do to a finger on the remote. */
+function useCardLean() {
+  React.useEffect(() => {
+    if (
+      currentHost().tv ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    )
+      return;
+    let last: HTMLElement | null = null;
+    const set = (el: HTMLElement, x: number | null, y = 0) => {
+      const put = (name: string, value: string) =>
+        x === null
+          ? el.style.removeProperty(name)
+          : el.style.setProperty(name, value);
+      put('--tv-lean-x', `${y * LEAN_DEG}deg`);
+      put('--tv-lean-y', `${-(x ?? 0) * LEAN_DEG}deg`);
+      put('--tv-shine-x', `${50 + (x ?? 0) * 40}%`);
+      put('--tv-shine-y', `${30 + y * 40}%`);
+    };
+    const onMove = (e: PointerEvent) => {
+      const card =
+        e.pointerType === 'mouse' && e.target instanceof Element
+          ? e.target.closest('.tv-card')
+          : null;
+      const art = card?.querySelector<HTMLElement>('.tv-art') ?? null;
+      if (last && last !== art) set(last, null);
+      last = art;
+      if (!art) return;
+      const box = art.getBoundingClientRect();
+      const at = (v: number) => Math.max(-1, Math.min(1, v * 2 - 1));
+      set(
+        art,
+        at((e.clientX - box.left) / box.width),
+        at((e.clientY - box.top) / box.height)
+      );
+    };
+    window.addEventListener('pointermove', onMove, { passive: true });
+    return () => {
+      window.removeEventListener('pointermove', onMove);
+      if (last) set(last, null);
+    };
+  }, []);
+}
+
 /** On a TV, Up from the player controls' top row hides them, as Back does: nothing lies above to move to. */
 function usePlayerUpHides() {
   React.useEffect(() => {
@@ -291,6 +338,7 @@ function Frame({ pathname, playing, children }: FrameProps) {
     };
   }, [sidebar]);
   useRowMoveMark();
+  useCardLean();
   // The desktop app's Back leaves full screen before anything else, the player's too; a TV interface stays full screen.
   React.useEffect(() => {
     const host = currentHost();

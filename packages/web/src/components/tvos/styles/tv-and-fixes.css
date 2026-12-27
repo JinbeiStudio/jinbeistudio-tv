@@ -25,9 +25,6 @@ html[data-tvos-build][data-tv] .tv-episode :is(small, strong, p) {
 html[data-tvos-build][data-tv] .tv-art::after {
   transition: none;
 }
-html[data-tvos-build][data-tv] .tv-card:is(:focus, :hover) .tv-art {
-  box-shadow: none;
-}
 html[data-tvos-build][data-tv] :is(.tv-saver *, .tv-logo) {
   filter: none;
 }
