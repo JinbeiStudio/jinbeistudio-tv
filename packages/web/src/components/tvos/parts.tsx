@@ -13,7 +13,6 @@ import {
   backdropUrl,
   landscapeUrls,
   logoUrl,
-  personImageUrl,
   posterUrl,
 } from '@/lib/artwork/urls';
 import {
@@ -23,7 +22,7 @@ import {
   clockTime,
 } from '../../lib/format';
 import { itemPath, navigate, to } from '../../lib/paths';
-import type { BaseItemDto, BaseItemPerson } from '@/lib/jellyfin/types';
+import type { BaseItemDto } from '@/lib/jellyfin/types';
 import { RowScroller, useNear, watch } from '@/hooks/use-in-view';
 import { Artwork } from '@/components/media/cards';
 import { CachedImage } from '../cached-image';
@@ -1576,32 +1575,6 @@ export function WideCard({
   );
 }
 
-export function PersonCard({ person }: { person: BaseItemPerson }) {
-  const { client } = useSession();
-  const url = personImageUrl(client, person);
-  const initials = (person.Name ?? '')
-    .split(' ')
-    .slice(0, 2)
-    .map((w) => w[0])
-    .join('');
-  return (
-    <button
-      type="button"
-      className="tv-card tv-person"
-      data-focus="own"
-      onClick={() => person.Id && navigate(to.person(person.Id))}
-    >
-      <div className="tv-art">
-        {initials}
-        {url && <img src={url} alt="" loading="lazy" />}
-      </div>
-      <strong>{person.Name}</strong>
-      <span>{person.Role || person.Type}</span>
-    </button>
-  );
-}
-
-/** A request that failed, in place of what it would have shown, with a way to ask again. */
 export function Failed({ what, retry }: { what: string; retry?: () => void }) {
   return (
     <div className="tv-failed" role="alert">

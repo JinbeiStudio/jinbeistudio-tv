@@ -96,17 +96,6 @@
   color: rgba(255, 255, 255, 0.85);
 }
 
-/* Search: recent terms as glass pills, results as rows. */
-.tv-search .tv-row h2,
-.tv-search .tv-scroller {
-  margin-left: 0;
-  margin-right: 0;
-}
-.tv-search .tv-scroller {
-  padding-left: 0;
-  padding-right: 0;
-}
-
 /* A round button's name, in a small capsule above it (below, in the top bar) on hover and on focus, as the app's own buttons show theirs. */
 .tv-button.round[data-label],
 .tv-menu-button[data-label] {
@@ -167,6 +156,36 @@
   color: #000 !important;
   transform: scale(1.08);
   outline: none !important;
+}
+.tv-app-action [data-ui='item-action'][data-active] {
+  background: rgba(255, 255, 255, 0.95) !important;
+  color: #000 !important;
+}
+/* TVs show no tooltips: a focused icon's name shows above it, as our own round buttons'. */
+html[data-tv] .tv-app-action .UI-IconButton__root:focus-visible {
+  position: relative;
+}
+html[data-tv] .tv-app-action .UI-IconButton__root:focus-visible::after {
+  content: attr(aria-label);
+  position: absolute;
+  bottom: calc(100% + 0.7vw);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  white-space: nowrap;
+  padding: 0.45vw 1vw;
+  border-radius: 99px;
+  font-size: 1vw;
+  line-height: 1.2;
+  color: #fff;
+  background: var(--tv-panel);
+}
+/* Our round buttons go after the app's wide Trailers one, so the round ones sit together. */
+.tv-buttons:has(.tv-app-action) > .round {
+  order: 1;
+}
+.tv-buttons .tv-app-action > :not([data-name='trailer']) {
+  order: 2;
 }
 /* External links (IMDb, TMDB…) as a row of glass pills at the foot of the page. */
 .tv-links {

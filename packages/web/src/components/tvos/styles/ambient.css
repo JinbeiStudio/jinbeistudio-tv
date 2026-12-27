@@ -84,10 +84,7 @@ html[data-tvos-build][data-tv][data-sidebar]
     .tv-edge-capsule,
     [data-ui='item-action'],
     .tv-app-action .UI-Button__root,
-    .tv-dots,
-    [data-ui='settings-card-body'],
-    [data-ui='settings-tab-group'],
-    [data-ui='calendar-grid']
+    .tv-dots
   ) {
   backdrop-filter: none !important;
 }

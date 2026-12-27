@@ -23,8 +23,12 @@ html[data-tvos-build] .tv-hero .tv-app-action :is(button, a) {
   height: 3.25vw !important;
   font-size: 1.3vw !important;
 }
-html[data-tvos-build] .tv-hero .tv-app-action button:has(> svg:only-child) {
+html[data-tvos-build]
+  .tv-hero
+  .tv-app-action
+  :is(.UI-IconButton__root, button:has(> svg:only-child)) {
   width: 3.25vw !important;
+  min-width: 0;
   padding: 0 !important;
   border-radius: 999px !important;
 }

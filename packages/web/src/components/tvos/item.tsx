@@ -1,20 +1,12 @@
 /* eslint-disable lingui/no-unlocalized-strings -- the tvOS style's words go through tr() (./i18n), which this rule doesn't know */
 import React from 'react';
 import {
-  BiCast,
-  BiCheck,
-  BiGroup,
-  BiHeart,
-  BiListPlus,
   BiListUl,
   BiLoaderAlt,
   BiMoviePlay,
   BiPlay,
   BiRevision,
-  BiShuffle,
-  BiSolidHeart,
   BiStop,
-  BiX,
 } from 'react-icons/bi';
 import {
   openingSeason,
@@ -23,29 +15,12 @@ import {
   useNextUpFor,
   useSeasons,
   useShowAhead,
-  useSimilar,
 } from '@/lib/jellyfin/queries';
-import {
-  useSetFavorite,
-  useSetDropped,
-  useSetPlayed,
-} from '@/lib/jellyfin/watch-state';
-import { useRemoteDevices } from '@/lib/jellyfin/history';
-import { TrailerButton } from '@/app/item/_components/trailers';
-import { RatingButton } from '@/app/item/_components/rating';
-import {
-  DownloadButton,
-  ShowDownloadMenu,
-} from '@/features/downloads/download-button';
+import { SecondaryActions } from '@/app/item/_components/actions';
+import { Similar } from '@/app/item/_components/similar';
+import { CastAndCrew } from '@/components/media/people';
+import { SeasonPills } from '@/components/media/season-pills';
 import { ExternalLinks } from '@/components/media/external-links';
-import { openRandom } from '@/components/media/random-pick';
-import { openPartySheet } from '@/features/party/sheet-state';
-import { openRemote } from '@/features/remote/remote-sheet';
-import { openAddToPlaylist } from '@/features/playlists/playlists';
-import { playable } from '../../lib/playlists';
-import { useParty } from '../../lib/party/party';
-import { useFeature } from '@/lib/jellyfin/server-info';
-import { fullTitle } from '../../lib/format';
 import { useSession } from '@/lib/jellyfin/session';
 import { landscapeUrls } from '@/lib/artwork/urls';
 import { EpisodeList } from '@/components/media/episodes';
@@ -79,9 +54,6 @@ import {
   Backdrop,
   Logo,
   Meta,
-  PersonCard,
-  PosterCard,
-  Row,
   Spinner,
   useFocusInside,
   useScrolledDown,
@@ -155,16 +127,7 @@ export function TvosItem({
     useEpisodes(itemId, series ? season : undefined).data?.Items ?? [];
   const picker = useVersionPicker();
   const lowerRef = React.useRef<HTMLDivElement>(null);
-  const setPlayed = useSetPlayed();
-  const setFavorite = useSetFavorite();
   const boxset = item?.Type === 'BoxSet';
-  const setDropped = useSetDropped();
-  const canDrop = useFeature('dropped');
-  const inParty = !!useParty();
-  const devices = useRemoteDevices();
-  const dropped = item?.UserData?.Likes === false;
-  const played = !!item?.UserData?.Played;
-  const favourite = !!item?.UserData?.IsFavorite;
 
   const target: BaseItemDto | undefined = series
     ? (episodes.find((e) => e.Id === episodeId) ?? next ?? episodes[0])
@@ -290,9 +253,6 @@ export function TvosItem({
                     )}
                   </>
                 )}
-                <span className="tv-app-action">
-                  <TrailerButton item={item} />
-                </span>
                 {trailer?.can && trailersOf(item).length > 0 && (
                   <RoundAction
                     label={trailer.playing ? 'Stop trailer' : 'Trailer'}
@@ -307,109 +267,13 @@ export function TvosItem({
                     )}
                   </RoundAction>
                 )}
-                {!boxset && (
-                  <button
-                    type="button"
-                    className="tv-glass tv-button round"
-                    aria-label={tr(played ? 'Mark unwatched' : 'Mark watched')}
-                    data-label={tr(played ? 'Mark unwatched' : 'Mark watched')}
-                    data-on={played ? '' : undefined}
-                    onClick={() =>
-                      setPlayed.mutate({ itemId: item.Id!, played: !played })
-                    }
-                  >
-                    <BiCheck />
-                  </button>
-                )}
-                <button
-                  type="button"
-                  className="tv-glass tv-button round"
-                  aria-label={tr(
-                    favourite ? 'Remove from favourites' : 'Add to favourites'
-                  )}
-                  data-label={tr(favourite ? 'Favourite' : 'Add to favourites')}
-                  onClick={() =>
-                    setFavorite.mutate({
-                      itemId: item.Id!,
-                      favorite: !favourite,
-                    })
-                  }
-                >
-                  {favourite ? <BiSolidHeart /> : <BiHeart />}
-                </button>
-                {series && (
-                  <RoundAction
-                    label="Random episode"
-                    onClick={() =>
-                      openRandom({ kind: 'episode', series: item })
-                    }
-                  >
-                    <BiShuffle />
-                  </RoundAction>
-                )}
-                {!boxset && (
-                  <RoundAction
-                    label={inParty ? 'Watch party' : 'Watch together'}
-                    onClick={() =>
-                      openPartySheet(
-                        target && !inParty
-                          ? {
-                              play: {
-                                title: fullTitle(target),
-                                run: () =>
-                                  picker.play(target, { startMs: resumeMs }),
-                              },
-                            }
-                          : {}
-                      )
-                    }
-                  >
-                    <BiGroup />
-                  </RoundAction>
-                )}
-                {target && !!devices.data?.length && (
-                  <RoundAction
-                    label="Play on another device"
-                    onClick={() =>
-                      openRemote({ play: { item: target, startMs: resumeMs } })
-                    }
-                  >
-                    <BiCast />
-                  </RoundAction>
-                )}
-                {item.Type === 'Movie' && playable(item) && (
-                  <RoundAction
-                    label="Add to playlist"
-                    onClick={() => openAddToPlaylist([item])}
-                  >
-                    <BiListPlus />
-                  </RoundAction>
-                )}
-                {canDrop && series && (
-                  <RoundAction
-                    label={dropped ? 'Resume following' : 'Drop show'}
-                    on={dropped}
-                    onClick={() =>
-                      setDropped.mutate({ itemId: item.Id!, dropped: !dropped })
-                    }
-                  >
-                    <BiX />
-                  </RoundAction>
-                )}
-                {/* The app's own rating and download controls, made glass. */}
                 <span className="tv-app-action">
-                  {(item.Type === 'Movie' || series) && (
-                    <RatingButton item={item} />
-                  )}
-                  {item.Type === 'Movie' && item.LocationType !== 'Virtual' && (
-                    <DownloadButton item={item} />
-                  )}
-                  {series && (
-                    <ShowDownloadMenu
-                      series={item}
-                      season={seasons.find((s) => s.Id === season)}
-                    />
-                  )}
+                  <SecondaryActions
+                    item={item}
+                    season={seasons.find((s) => s.Id === season)}
+                    target={target}
+                    resumeMs={resumeMs}
+                  />
                 </span>
               </div>
             </>
@@ -417,20 +281,13 @@ export function TvosItem({
         </div>
         <div ref={lowerRef}>
           {series && seasons.length > 0 && (
-            <div className="tv-tabs">
-              {seasons.map((s) => (
-                <button
-                  key={s.Id}
-                  type="button"
-                  className="tv-tab"
-                  data-on={s.Id === season ? '' : undefined}
-                  // tvOS shows a season's episodes as soon as its tab is focused.
-                  onFocus={() => pickSoon(s.Id)}
-                  onClick={() => choose(s.Id)}
-                >
-                  {s.Name}
-                </button>
-              ))}
+            <div className="tv-app-rows">
+              <SeasonPills
+                seasons={seasons}
+                selected={season}
+                onSelect={pickSoon}
+                onPress={choose}
+              />
             </div>
           )}
           {series && episodes.length > 0 && layout === 'list' && (
@@ -467,14 +324,10 @@ export function TvosItem({
           {/* Below the episodes, drawn once scrolled near, so the page opens light. */}
           <Later room="25vw">
             {boxset && item && <CollectionMembers item={item} />}
-            {!!item?.People?.length && (
-              <Row title={tr('Cast & Crew')}>
-                {item.People.map((p, i) => (
-                  <PersonCard key={`${p.Id}-${i}`} person={p} />
-                ))}
-              </Row>
-            )}
-            <Related itemId={itemId} />
+            <div className="tv-app-rows">
+              <CastAndCrew people={item?.People} />
+              <Similar itemId={itemId} />
+            </div>
             {item && <About item={item} />}
             {!!item?.ExternalUrls?.length && (
               <div className="tv-links tv-app-action">
@@ -533,19 +386,6 @@ function ItemBackdrop({
       />
       {trailer.preview}
     </>
-  );
-}
-
-/** Asked for only once scrolled near, as the app's page does. */
-function Related({ itemId }: { itemId: string }) {
-  const similar = useSimilar(itemId, true).data?.Items ?? [];
-  if (!similar.length) return null;
-  return (
-    <Row title={tr('Related')}>
-      {similar.map((s) => (
-        <PosterCard key={s.Id} item={s} />
-      ))}
-    </Row>
   );
 }
 

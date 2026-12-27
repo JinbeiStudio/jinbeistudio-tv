@@ -8,19 +8,11 @@ import { i18n } from '@lingui/core';
  */
 const FR: Record<string, string> = {
   // Add a profile
-  'Add your profile': 'Ajouter votre profil',
-  'Type the address you were given to open your profile.':
-    'Saisissez l’adresse reçue pour ouvrir votre profil.',
-  'Profile address': 'Adresse du profil',
   // Sidebar and pages
   Home: 'Accueil',
   Menu: 'Menu',
   More: 'Plus',
   Back: 'Retour',
-  'A new version is available': 'Une nouvelle version est disponible',
-  'This version didn’t start, trying the next one':
-    'Cette version ne démarre pas, essai de la suivante',
-  Reload: 'Recharger',
   Discover: 'Découvrir',
   Search: 'Rechercher',
   Favourites: 'Favoris',
@@ -58,8 +50,6 @@ const FR: Record<string, string> = {
   Movie: 'Film',
   'TV Show': 'Série',
   Unwatched: 'Non vus',
-  '{n} title': '{n} titre',
-  '{n} titles': '{n} titres',
   // Buttons
   Play: 'Lecture',
   Resume: 'Continuer',
@@ -79,19 +69,15 @@ const FR: Record<string, string> = {
   'Random episode': 'Épisode au hasard',
   'Play on another device': 'Lire sur un autre appareil',
   'Add to playlist': 'Ajouter à une playlist',
-  'Resume following': 'Suivre à nouveau',
   'Drop show': 'Abandonner la série',
   Watched: 'Vu',
   Info: 'Infos',
   'Try again': 'Réessayer',
   Remove: 'Retirer',
-  'Clear all': 'Tout effacer',
   Open: 'Ouvrir',
   Loading: 'Chargement',
   // Detail page
   'In this collection': 'Dans cette collection',
-  'Cast & Crew': 'Distribution et équipe',
-  Related: 'Similaires',
   About: 'À propos',
   Genres: 'Genres',
   Released: 'Sortie',
@@ -107,41 +93,18 @@ const FR: Record<string, string> = {
   'Check the connection to your server, then try again.':
     'Vérifiez la connexion à votre serveur, puis réessayez.',
   "This title didn't load": "Ce titre n'a pas pu être chargé",
-  "This person didn't load": "Cette personne n'a pas pu être chargée",
-  "This catalog didn't load": "Ce catalogue n'a pas pu être chargé",
-  "Your favourites didn't load": "Vos favoris n'ont pas pu être chargés",
-  "Your history didn't load": "Votre historique n'a pas pu être chargé",
-  'Nothing in your favourites yet: add a title with ♡ on its page.':
-    'Aucun favori pour le moment : ajoutez un titre avec ♡ sur sa page.',
-  'Nothing watched yet': 'Rien de regardé pour le moment',
-  "This server can't list what you've watched.":
-    'Ce serveur ne peut pas lister ce que vous avez regardé.',
   // History
   Today: "Aujourd'hui",
   Yesterday: 'Hier',
-  Earlier: 'Plus tôt',
   Everyone: 'Tout le monde',
   'Now playing': 'En cours de lecture',
   Paused: 'En pause',
   'Removed from history': "Retiré de l'historique",
   'Remove from history': "Retirer de l'historique",
-  '{n} movie': '{n} film',
-  '{n} movies': '{n} films',
-  '{n} episode': '{n} épisode',
-  '{n} episodes': '{n} épisodes',
-  '{n} in progress': '{n} en cours',
-  '{n} favourite': '{n} favori',
-  '{n} favourites': '{n} favoris',
   // Person
-  'Born {date}': 'Né(e) le {date}',
-  'Died {date}': 'Décédé(e) le {date}',
   // Search
   People: 'Personnes',
-  Results: 'Résultats',
-  Recent: 'Récentes',
   'Listening…': 'Écoute…',
-  'Movies, shows and people': 'Films, séries et personnes',
-  'No results for “{term}”': 'Aucun résultat pour « {term} »',
   // Theme setting
   Interface: 'Interface',
   "Apple TV's look for home, title pages, the menu and the player, or the app's own.":
@@ -351,11 +314,6 @@ function catalogKeyOf(view: CatalogView): string {
     .map((id) => IDS[id])
     .find(Boolean);
   return byId || (view.Name ? catalogKey(plainName(view.Name)) : '');
-}
-
-/** Which catalog a view is, whether it lists movies or shows: the same for both, whatever the server calls them. */
-export function catalogGroup(view: CatalogView): string {
-  return catalogKeyOf(view);
 }
 
 /** A catalog's name in the app's language: by its id first, then its name, else the server's own without its ending. */

@@ -536,52 +536,10 @@ html[data-tv] .tv-glass.tv-edge-capsule {
   overflow: hidden;
 }
 
-/* Cast and crew. */
-.tv-person {
-  width: 9.4vw;
-  align-items: center;
-  text-align: center;
-}
-.tv-person .tv-art {
-  width: 8.3vw;
-  height: 8.3vw;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font-size: 2.3vw;
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.6);
-}
-.tv-person strong {
-  font-size: 1.05vw;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 100%;
-}
-.tv-person span {
-  font-size: 0.9vw;
-  color: rgba(255, 255, 255, 0.5);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 100%;
-}
-
-/* Search: a glass field, posters under it. */
-.tv-search {
-  position: relative;
-  padding: 4.2vw var(--tv-gutter) 4vw;
-}
 .tv-note {
   font-size: 1.4vw;
   color: rgba(255, 255, 255, 0.45);
   padding-top: 2vw;
-}
-
-/* Calendar and history: a title, then rows or a wrapping list of wide cards. */
-.tv-tab[data-empty]:not([data-on]):not(:focus) {
-  opacity: 0.45;
 }
 
 /* What kind of catalog a row is: the buttons' glass in a small capsule, its colour only a faint tint. */
@@ -724,4 +682,16 @@ html[data-blur-spoilers]
   .tv-card[data-episode]:not([data-started], :hover, :focus)
   :is(.tv-overlay span, .tv-overlay em) {
   filter: blur(5px);
+}
+
+/* The app's own rows and season pills on a title page, in our margins. */
+.tv-app-rows {
+  padding: 1.6vw 2.5rem 0 var(--tv-gutter);
+}
+.tv-app-rows > * + * {
+  margin-top: 2.5rem;
+}
+.tv-app-rows [data-ui='media-row'] [data-nav-self-scroll] {
+  margin-inline-start: calc(-1 * var(--tv-gutter) - 0.375rem);
+  padding-inline-start: var(--tv-gutter);
 }
