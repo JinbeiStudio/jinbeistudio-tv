@@ -97,7 +97,7 @@ html[data-tvos-build] .tv-sea-layer.tv-cinema {
   background: var(--background);
 }
 
-/* The app's own pages keep clear of the menu's edge and the back button. */
+/* The app's own pages keep clear of the menu's edge. */
 html[data-nav='tvos'] [data-page]:not([data-page='home'], [data-page='item']) {
-  padding-inline-start: 4.5rem;
+  padding-inline-start: 2.5rem;
 }

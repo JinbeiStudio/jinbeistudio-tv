@@ -1,9 +1,8 @@
 /* eslint-disable lingui/no-unlocalized-strings -- the tvOS style's words go through tr() (./i18n), which this rule doesn't know */
 import React from 'react';
 import { useRouter } from '@tanstack/react-router';
-import { BiChevronLeft, BiChevronRight } from 'react-icons/bi';
+import { BiChevronRight } from 'react-icons/bi';
 import { currentHost } from '../../lib/hosts';
-import { navigate, to } from '../../lib/paths';
 import { isTextField, runAction, useAction } from '../../lib/input';
 import { MenuOpener, PinnedTargets, useHideSea } from './parts';
 import { Sidebar } from './sidebar';
@@ -39,75 +38,6 @@ function somethingLeftOf(el: HTMLElement): boolean {
       return true;
   }
   return false;
-}
-
-// A page's first line: its title, search field or tabs.
-const PAGE_HEADER = 'h1';
-
-function pageHeader(): DOMRect | undefined {
-  let found: DOMRect | undefined;
-  for (const el of document.querySelectorAll<HTMLElement>(PAGE_HEADER)) {
-    if (el.closest('.tv-sidebar, [data-sonner-toast], [inert]')) continue;
-    const r = el.getBoundingClientRect();
-    if (!r.height || r.top + window.scrollY > window.innerHeight / 4) continue;
-    if (!found || r.top < found.top) found = r;
-  }
-  return found;
-}
-
-/** Back, top left, for a pointer or a touch; a TV's remote has its own Back key, so it shows no button. */
-function BackButton({
-  pathname,
-  onBack,
-}: {
-  pathname: string;
-  onBack: () => void;
-}) {
-  const ref = React.useRef<HTMLButtonElement>(null);
-  // Level with the page's first line, which sits lower on some pages than others.
-  React.useLayoutEffect(() => {
-    const button = ref.current;
-    if (!button) return;
-    let frame = 0;
-    let tries = 0;
-    const align = () => {
-      const header = pageHeader();
-      if (!header) {
-        // A page fills in after it mounts; hidden meanwhile, so it never shows in one place and then moves.
-        if (++tries < 60) frame = requestAnimationFrame(align);
-        else button.style.visibility = '';
-        return;
-      }
-      const top = header.top + window.scrollY + header.height / 2;
-      button.style.top = `${top - button.offsetHeight / 2}px`;
-      button.style.visibility = '';
-    };
-    button.style.top = '';
-    button.style.visibility = 'hidden';
-    align();
-    const again = () => {
-      tries = 0;
-      align();
-    };
-    window.addEventListener('resize', again);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener('resize', again);
-    };
-  }, [pathname]);
-  return (
-    <button
-      ref={ref}
-      type="button"
-      aria-label={tr('Back')}
-      data-label={tr('Back')}
-      data-tip="below"
-      className="tv-glass tv-menu-button tv-back"
-      onClick={onBack}
-    >
-      <BiChevronLeft />
-    </button>
-  );
 }
 
 /** A slim glass capsule down the left edge: the menu is that way. Not focusable, so the remote's Left keeps its own way of opening it. */
@@ -395,16 +325,6 @@ export function TvosFrame({
             {!playing && !sidebar && (
               <div data-tvos="" className="contents">
                 <EdgeCapsule onOpen={openSidebar} />
-                {!onHome && !currentHost().tv && (
-                  <BackButton
-                    pathname={pathname}
-                    onBack={() =>
-                      router.history.canGoBack()
-                        ? router.history.back()
-                        : navigate(to.home, { replace: true })
-                    }
-                  />
-                )}
               </div>
             )}
             <div ref={setOver} data-tvos="" className="contents" />

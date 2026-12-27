@@ -111,16 +111,12 @@ html[data-tvos-build][data-tv] :is(.tv-tag, .tv-watched) {
   margin-top: 1vw;
 }
 
-/* TVs: while the video plays, the player's buttons and tooltips are a flat tint, as each blur over the moving picture was redone every frame (~60 ms of GPU a frame on an LG C4); paused, they keep their glass. */
-html[data-tvos-build][data-tv]
-  [data-ui='player-controls']:not([data-paused])
-  [data-ui='player-button'] {
+/* TVs: the player's buttons are the light glass without its blur, playing or paused: over a moving picture a TV redoes each blur every frame. */
+html[data-tvos-build][data-tv] [data-ui='player-button'] {
   backdrop-filter: none !important;
 }
-html[data-tvos-build][data-tv]
-  [data-ui='player-controls']:not([data-paused])
-  [data-ui='player-button']:not(:focus-visible) {
-  background: rgb(14 14 18 / 0.55) !important;
+html[data-tvos-build][data-tv] [data-ui='player-button']:not(:focus-visible) {
+  background: var(--tv-glass-lit) !important;
 }
 /* TVs: focus changes colour and shadow at once; only lifts and fades ease, which the GPU does. An eased background, colour or shadow made the TV restyle, repaint and commit on every frame (calendar presses paused 80–130 ms; the player's buttons cost ~100 ms of main thread a press). */
 html[data-tvos-build][data-tv]
@@ -153,4 +149,10 @@ html[data-tvos-build][data-tv]
   visibility: visible;
   z-index: 2;
   background: rgba(0, 0, 0, 0.6);
+}
+
+/* Said outright, or upstream's TV renderer draws the gliding page behind the artwork that fades with it. */
+html[data-tvos-build] [data-glide-layer='page'] {
+  position: relative;
+  z-index: 1;
 }
