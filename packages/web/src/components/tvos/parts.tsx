@@ -727,7 +727,7 @@ export const PosterCard = React.memo(function PosterCard({
   );
 });
 
-/** A wide card: its artwork, then its title, subtitle and progress on the artwork's blurred reflection. */
+/** A wide card: its artwork, then its title, subtitle and progress on the artwork's blur. */
 export function WideCard({
   item,
   subtitle,
@@ -768,12 +768,7 @@ export function WideCard({
           </div>
           <div className="tv-art-blur" aria-hidden>
             <div>
-              <div className="tv-art-top">
-                <Artwork src={art} alt="" />
-              </div>
-              <div className="tv-art-top">
-                <Artwork src={art} alt="" />
-              </div>
+              <Artwork src={art} alt="" />
             </div>
           </div>
           <div className="tv-overlay">
