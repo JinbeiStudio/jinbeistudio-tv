@@ -50,20 +50,6 @@ html[data-tvos-build] .tv-sea-layer.tv-ocean .tv-sea-abyss {
   opacity: 0.3;
 }
 
-/* On TVs the glass over the sea shows its tint only: blurring the smooth sea changes nothing, yet the TV redoes it each frame the currents move. */
-html[data-tvos-build][data-tv]:not([data-art])
-  :is(
-    .tv-glass,
-    [data-ui='settings-card-body'],
-    [data-ui='settings-tab-group'],
-    [data-ui='calendar-grid'],
-    [data-ui='item-action'],
-    .tv-app-action .UI-Button__root,
-    .tv-dots
-  ) {
-  backdrop-filter: none !important;
-}
-
 /* Home and title pages below the hero: the artwork and its shade ease out together over the sea. */
 html[data-tvos-build] .tv-backdrop[data-ambient] {
   overflow: hidden;

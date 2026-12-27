@@ -3,7 +3,7 @@
   overflow: hidden;
 }
 .tv-halo-x,
-.tv-dot-rise {
+.tv-dot {
   position: absolute;
 }
 .tv-halo-x {
@@ -28,31 +28,17 @@
     transform: translateY(1em);
   }
 }
-/* From under the bottom edge to over the top one. */
-.tv-dot-rise {
-  top: 57vw;
-  animation: tv-dot-rise 60s linear infinite;
+/* Up by one screen of its two: where it ends looks just as where it starts. */
+.tv-field {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 112.5vw;
+  animation: tv-field 48s linear infinite;
 }
-@keyframes tv-dot-rise {
+@keyframes tv-field {
   to {
-    transform: translateY(-64vw);
+    transform: translateY(-56.25vw);
   }
-}
-.tv-dot {
-  animation: tv-dot 8s ease-in-out infinite alternate;
-}
-@keyframes tv-dot {
-  from {
-    transform: translateX(-1em);
-    opacity: 0.3;
-  }
-  to {
-    transform: translateX(1em);
-    opacity: 1;
-  }
-}
-html[data-art] .tv-lights div {
-  animation-play-state: paused;
 }
 @media (prefers-reduced-motion: reduce) {
   .tv-lights div {

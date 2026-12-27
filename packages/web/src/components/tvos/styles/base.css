@@ -168,7 +168,7 @@ html[data-tv] .tv-glass.tv-edge-capsule {
 /* Under the pointer only: wider and brighter, the line becomes an arrow. The focus never widens it. */
 .tv-glass.tv-edge-capsule:hover {
   --edge: 2vw;
-  background: rgba(150, 152, 162, 0.42);
+  background: var(--tv-glass-lit);
 }
 .tv-edge-capsule:hover .tv-edge-grab {
   opacity: 0;

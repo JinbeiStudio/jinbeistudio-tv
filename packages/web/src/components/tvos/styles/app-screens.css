@@ -1,5 +1,23 @@
 /* The hero's buttons, and the player on a TV. */
 
+/* The app's own switches and filters, a dark strip in its theme: the same light glass as our buttons. */
+html[data-nav='tvos']:not(.playing)
+  .over-art:is(
+    [data-ui='pill-tabs'],
+    [data-ui='filter-chip'],
+    [data-ui='bar-button'],
+    [data-ui='sort-picker']
+  ) {
+  background-color: var(--tv-glass);
+  backdrop-filter: var(--tv-blur);
+}
+html[data-nav='tvos']:not(.playing)
+  [data-ui='sort-picker']
+  .over-art[data-ui='filter-chip'] {
+  background-color: transparent;
+  backdrop-filter: none;
+}
+
 /* The hero's buttons all one height, as Apple's: the app's trailer, rating and download controls match Play, and those with only an icon are round. */
 html[data-tvos-build] .tv-hero .tv-app-action :is(button, a) {
   height: 3.25vw !important;

@@ -65,31 +65,37 @@ export function AmbientLights({
             </div>
           );
         })
-      : Array.from({ length: 60 }, (_, i) => {
-          const r = Math.pow(Math.random(), 1.8) * 30 + 2;
+      : // Fields, not lone lights: each is two screens of the same bubbles sliding up one, so it is full at any moment.
+        [0, 1, 2].map((field) => {
+          const bubbles = Array.from({ length: 20 }, (_, i) => {
+            const r = [2, 5, 13][field]! + Math.random() * [3, 8, 19][field]!;
+            const dot = {
+              left: vw(rand(0, 960)),
+              width: vw(r * 2),
+              height: vw(r * 2),
+              background: glow(
+                hues[i % 3]!,
+                35,
+                r > 16 ? rand(0.3, 0.55) : rand(0.6, 1)
+              ),
+            };
+            return { dot, y: rand(0, 540) };
+          });
           return (
             <div
-              key={i}
-              className="tv-dot-rise"
-              style={{
-                left: vw(rand(0, 960)),
-                ...cycle(614 / (5 + (1 - r / 32) * 12)),
-              }}
+              key={field}
+              className="tv-field"
+              style={{ animationDuration: `${[36, 48, 80][field]}s` }}
             >
-              <div
-                className="tv-dot"
-                style={{
-                  width: vw(r * 2),
-                  height: vw(r * 2),
-                  fontSize: vw(rand(6, 24)),
-                  background: glow(
-                    hues[i % 3],
-                    35,
-                    r > 16 ? rand(0.3, 0.55) : rand(0.6, 1)
-                  ),
-                  ...cycle(rand(5, 15)),
-                }}
-              />
+              {[0, 540].flatMap((screen) =>
+                bubbles.map(({ dot, y }, i) => (
+                  <i
+                    key={screen + i}
+                    className="tv-dot"
+                    style={{ ...dot, top: vw(y + screen) }}
+                  />
+                ))
+              )}
             </div>
           );
         })

@@ -40,7 +40,7 @@ html[data-tvos-build] [data-ui='player-button'] {
   margin-left: 0.35rem;
 }
 html[data-tvos-build] [data-ui='player-button']:hover {
-  background: rgba(90, 90, 96, 0.7) !important;
+  background: var(--tv-glass-lit) !important;
 }
 html[data-tvos-build] [data-ui='player-button'] > svg,
 html[data-tvos-build]
@@ -115,6 +115,7 @@ html[data-tvos-build] {
   );
   --tv-panel: var(--tv-sheen), rgb(14 14 18 / 0.55);
   --tv-glass: rgb(255 255 255 / 0.14);
+  --tv-glass-lit: rgb(255 255 255 / 0.24);
   --tv-blur: blur(24px) saturate(1.8);
 }
 html[data-tvos-build='liquid'] {
