@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom';
 import { BiInfoCircle, BiRevision } from 'react-icons/bi';
 import { useRouterState } from '@tanstack/react-router';
 import { Modal } from '@aiostreams/ui/modal';
-import { runAction } from '../../lib/input';
+import { keyboardFocus, onAction, runAction } from '../../lib/input';
 import { useItem } from '@/lib/jellyfin/queries';
 import { itemTitle } from '../../lib/format';
 import { navigate, to } from '../../lib/paths';
@@ -16,42 +16,29 @@ import { tr } from './i18n';
  * The Info tab Apple's player shows under its bar: the title's summary and a
  * way to start again. Opened with its button (shown with the controls) or the I key.
  */
-/**
- * The remote's OK plays or pauses when no control has the focus, showing the
- * controls too, as Apple TV's click does. On release, since holding it speeds up instead.
- */
+/** With the controls up and none focused, OK plays or pauses; the app would go to its Play button, hidden in this style. */
 function useClickPauses() {
   React.useEffect(() => {
-    let down: { at: number; hidden: boolean } | null = null;
+    let stop: (() => void) | undefined;
     const onDown = (e: KeyboardEvent) => {
       if (e.key !== 'Enter' || e.repeat) return;
-      const focused = document.activeElement;
-      down = {
-        at: e.timeStamp,
-        // With no control focused (the bar's Play is hidden on TVs), OK is for the video itself;
-        // not when it is for something showing over it, as Skip intro.
-        hidden:
-          !focused?.closest('[data-ui="player-controls"]') &&
-          !focused?.closest(
-            '[data-ui="skip-segment"], [data-ui="next-episode-card"], [role="dialog"]'
-          ) &&
-          !document.querySelector(
-            '[data-ui="skip-segment"][data-visible] button'
-          ),
-      };
-    };
-    const onUp = (e: KeyboardEvent) => {
-      if (e.key !== 'Enter' || !down) return;
-      const press = down;
-      down = null;
-      if (press.hidden && e.timeStamp - press.at < 500)
-        runAction('player.playPause', 'Enter');
+      // The newest handler goes first, and the player adds its own at any time.
+      stop?.();
+      stop = onAction('player.controls', (input) => {
+        const up = document.querySelector(
+          '[data-ui="player-controls"][data-visible]'
+        );
+        const skip = document.querySelector(
+          '[data-ui="skip-segment"][data-visible]'
+        );
+        if (!up || skip || keyboardFocus()) return false;
+        return runAction('player.playPause', input);
+      });
     };
     window.addEventListener('keydown', onDown, true);
-    window.addEventListener('keyup', onUp, true);
     return () => {
       window.removeEventListener('keydown', onDown, true);
-      window.removeEventListener('keyup', onUp, true);
+      stop?.();
     };
   }, []);
 }
