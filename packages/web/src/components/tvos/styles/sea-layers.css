@@ -1,0 +1,162 @@
+/* SeaLayers (sea-layers.tsx): the sea's pictures, in shares of its 960 x 540 scene; periods are SeaScene's. */
+.tv-sea-layers,
+.tv-sea-l {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+.tv-sea-layers {
+  width: 100vw;
+  height: 56.25vw;
+  overflow: hidden;
+}
+.tv-sea-l {
+  max-width: none;
+}
+.tv-sea-base {
+  width: 100vw;
+  height: 56.25vw;
+}
+.tv-sea-cover {
+  width: 100vw;
+  height: 22.5vw;
+}
+.tv-sea-veil {
+  width: 100vw;
+  height: 16.875vw;
+}
+/* Two screens tall and the same twice, so a rise of one screen loops. */
+.tv-sea-snow-far,
+.tv-sea-snow-near {
+  width: 100vw;
+  height: 112.5vw;
+  animation: tv-sea-rise 110s linear infinite;
+}
+.tv-sea-snow-near {
+  animation-duration: 55s;
+}
+@keyframes tv-sea-rise {
+  to {
+    transform: translateY(-56.25vw);
+  }
+}
+/* The light's point is the middle of each fan's top edge: 58% across, just under the surface. */
+.tv-sea-fan-a,
+.tv-sea-fan-b {
+  top: 1.6875vw;
+  left: -4.5vw;
+  width: 125vw;
+  height: 67.7vw;
+  transform-origin: 50% 0;
+  opacity: 0.5;
+  animation: tv-sea-sway 14s ease-in-out infinite alternate;
+}
+.tv-sea-fan-b {
+  animation-duration: 21s;
+  animation-direction: alternate-reverse;
+}
+@keyframes tv-sea-sway {
+  from {
+    transform: rotate(-3deg);
+    opacity: 0.32;
+  }
+  to {
+    transform: rotate(3deg);
+    opacity: 0.6;
+  }
+}
+/* Two sizes sliding opposite ways, a tile per loop: where they cross, the light gathers. */
+.tv-sea-ripples-a {
+  width: 142.1875vw;
+  height: 16.875vw;
+  opacity: 0.36;
+  animation: tv-sea-drift-a 35s linear infinite;
+}
+.tv-sea-ripples-b {
+  width: 167.1875vw;
+  height: 16.875vw;
+  opacity: 0.31;
+  animation: tv-sea-drift-b 55s linear infinite;
+}
+@keyframes tv-sea-drift-a {
+  from {
+    transform: translateX(-42.1875vw);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+@keyframes tv-sea-drift-b {
+  to {
+    transform: translateX(-67.1875vw);
+  }
+}
+/* The school: across in 21 s and back, up and down twice as often, a figure-eight; it faces where it swims. */
+.tv-school {
+  position: absolute;
+  top: 20.25vw;
+  left: 55vw;
+}
+.tv-school-x {
+  animation: tv-school-x 21s ease-in-out infinite alternate;
+}
+.tv-school-y {
+  animation: tv-school-y 10.5s ease-in-out -5.25s infinite alternate;
+}
+.tv-school-turn {
+  animation: tv-school-turn 42s linear infinite;
+}
+@keyframes tv-school-x {
+  from {
+    transform: translateX(-30vw);
+  }
+  to {
+    transform: translateX(30vw);
+  }
+}
+@keyframes tv-school-y {
+  from {
+    transform: translateY(-9vw);
+  }
+  to {
+    transform: translateY(9vw);
+  }
+}
+@keyframes tv-school-turn {
+  0%,
+  48% {
+    transform: scaleX(1);
+  }
+  52%,
+  98% {
+    transform: scaleX(-1);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+.tv-fish {
+  position: absolute;
+  width: 1.25vw;
+  max-width: none;
+  height: 0.4167vw;
+  opacity: 0.32;
+  animation: tv-fish 5s ease-in-out infinite alternate;
+}
+@keyframes tv-fish {
+  from {
+    transform: translate(-0.5vw, -0.25vw) rotate(-9deg);
+  }
+  to {
+    transform: translate(0.6vw, 0.3vw) rotate(9deg);
+  }
+}
+/* Behind a page's artwork nothing of it shows: it waits. */
+html[data-art] .tv-sea-layers :is(div, img) {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tv-sea-layers :is(div, img) {
+    animation: none;
+  }
+}

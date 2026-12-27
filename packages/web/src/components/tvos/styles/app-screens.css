@@ -4,6 +4,10 @@
 [data-tvos] :is([data-ui='page-body'], [data-ui='page-message']) {
   padding: max(4.2vw, env(safe-area-inset-top)) var(--tv-gutter) 4vw !important;
 }
+/* Settings on a wide screen fills the window, its two columns scrolling on their own. */
+[data-tvos] [data-ui='settings-page'] {
+  padding: max(4.2vw, env(safe-area-inset-top)) var(--tv-gutter) 0 !important;
+}
 /* The calendar has its own frame already. */
 [data-tvos] .tv-calendar [data-ui='page-body'] {
   padding: 0 !important;

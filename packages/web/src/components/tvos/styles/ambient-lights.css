@@ -1,0 +1,61 @@
+/* AmbientLights (ambient-lights.tsx). An em is that light's own reach, set as its font size. */
+.tv-lights {
+  overflow: hidden;
+}
+.tv-halo-x,
+.tv-dot-rise {
+  position: absolute;
+}
+.tv-halo-x {
+  animation: tv-halo-x 60s ease-in-out infinite alternate;
+}
+.tv-halo-y {
+  animation: tv-halo-y 60s ease-in-out infinite alternate;
+}
+@keyframes tv-halo-x {
+  from {
+    transform: translateX(-1em);
+  }
+  to {
+    transform: translateX(1em);
+  }
+}
+@keyframes tv-halo-y {
+  from {
+    transform: translateY(-1em);
+  }
+  to {
+    transform: translateY(1em);
+  }
+}
+/* From under the bottom edge to over the top one. */
+.tv-dot-rise {
+  top: 57vw;
+  animation: tv-dot-rise 60s linear infinite;
+}
+@keyframes tv-dot-rise {
+  to {
+    transform: translateY(-64vw);
+  }
+}
+.tv-dot {
+  animation: tv-dot 8s ease-in-out infinite alternate;
+}
+@keyframes tv-dot {
+  from {
+    transform: translateX(-1em);
+    opacity: 0.3;
+  }
+  to {
+    transform: translateX(1em);
+    opacity: 1;
+  }
+}
+html[data-art] .tv-lights div {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tv-lights div {
+    animation-play-state: paused;
+  }
+}

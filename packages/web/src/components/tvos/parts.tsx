@@ -32,7 +32,8 @@ import {
 import './tvos.css';
 import { tr } from './i18n';
 import causticsUrl from './sea-caustics.png';
-import seaStillUrl from './sea-still.jpg';
+import { AmbientLights } from './ambient-lights';
+import { SeaLayers } from './sea-layers';
 
 /** How long after the page opens its later parts draw anyway, once it is idle. */
 const LATER_IDLE_MS = 1500;
@@ -1230,7 +1231,6 @@ function AmbientLayer({ kind }: { kind: 'particles' | 'halo' }) {
     if (!c || !g) return;
     const pal = kind === 'particles' ? SKY_BLUE : BLUE;
     c.style.background = `linear-gradient(${pal.top}, ${pal.bottom})`;
-    if (!canvasPaints()) return;
     const scene = (kind === 'particles' ? particlesScene : haloScene)(pal);
     let last = performance.now();
     const draw = (now: number) => {
@@ -1256,7 +1256,14 @@ function AmbientLayer({ kind }: { kind: 'particles' | 'halo' }) {
   }, [kind]);
   return (
     <div ref={ref} className="tv-sea-layer" aria-hidden>
-      <canvas ref={canvas} className="tv-ambient" width={SW} height={SH} />
+      {canvasPaints() ? (
+        <canvas ref={canvas} className="tv-ambient" width={SW} height={SH} />
+      ) : (
+        <AmbientLights
+          kind={kind}
+          {...(kind === 'particles' ? SKY_BLUE : BLUE)}
+        />
+      )}
       <div className="tv-sea-abyss" />
     </div>
   );
@@ -1273,7 +1280,7 @@ function SeaLayer() {
           <SeaFish />
         </>
       ) : (
-        <img className="tv-sea-scene" src={seaStillUrl} alt="" />
+        <SeaLayers />
       )}
       {/* Over the light, so going deeper dims it too. */}
       <div className="tv-sea-abyss" />
