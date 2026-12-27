@@ -82,10 +82,15 @@ html[data-tvos-build][data-tv] :is(.tv-tag, .tv-watched) {
 }
 
 /* TVs: the player's buttons are the light glass without its blur, playing or paused: over a moving picture a TV redoes each blur every frame. */
-html[data-tvos-build][data-tv] [data-ui='player-button'] {
+html[data-tvos-build][data-tv]
+  :is([data-ui='player-button'], [data-ui='skip-segment'] button) {
   backdrop-filter: none !important;
 }
-html[data-tvos-build][data-tv] [data-ui='player-button']:not(:focus-visible) {
+html[data-tvos-build][data-tv]
+  :is(
+    [data-ui='player-button'],
+    [data-ui='skip-segment'] button:not(:hover)
+  ):not(:focus-visible) {
   background: var(--tv-glass-lit) !important;
 }
 /* TVs: focus changes colour and shadow at once; only lifts and fades ease, which the GPU does. An eased background, colour or shadow made the TV restyle, repaint and commit on every frame (calendar presses paused 80–130 ms; the player's buttons cost ~100 ms of main thread a press). */

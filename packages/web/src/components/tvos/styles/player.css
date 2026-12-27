@@ -251,13 +251,7 @@ html[data-tvos-build] [data-ui='skip-segment'] button {
   border-radius: 999px;
   font-weight: 600;
   color: #fff;
-  background:
-    radial-gradient(
-      120% 90% at 30% 10%,
-      rgba(255, 255, 255, 0.3),
-      rgba(255, 255, 255, 0) 60%
-    ),
-    rgb(14 14 18 / 0.55) !important;
+  background: var(--tv-glass) !important;
   backdrop-filter: var(--tv-blur);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.45),
