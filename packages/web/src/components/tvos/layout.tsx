@@ -17,9 +17,9 @@ import { PageShown } from '../../lib/page-shown';
 import { markTvosStyle } from '../../lib/tvos-style';
 import { ConnectionNote } from '@/components/shell/unreachable';
 import { PageScroll } from '@/components/shell/page-scroll';
+import { pageName } from '@/components/shell/page-stack';
 import {
   PagesWork,
-  pageName,
   usePlayerLeaving,
 } from '@/components/shell/layout';
 import {

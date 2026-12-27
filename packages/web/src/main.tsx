@@ -15,7 +15,8 @@ import {
   QueryClientProvider,
 } from '@tanstack/react-query';
 import JellyfinWebApp from './app';
-import { clearCategory, persister } from './lib/cache';
+import { clearCategory } from './lib/cache';
+import { persister } from './lib/cache/persister';
 import { followReachable } from './lib/jellyfin/connection';
 import { onLanguageSwitch, startI18n } from './lib/i18n';
 import { markTvosStyle } from './lib/tvos-style';

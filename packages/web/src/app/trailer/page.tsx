@@ -17,6 +17,7 @@ import {
   usePlaybackPrefs,
   type PlaybackPrefs,
 } from '@/lib/jellyfin/user-config';
+import { openLink } from '@/lib/links';
 import { goBack, navigate, to } from '@/lib/paths';
 import { closePlayback } from '@/lib/playback/session';
 import {
@@ -271,11 +272,10 @@ function TrailerFailure({
           ? {
               label: t`Open its page`,
               icon: <BiLinkExternal />,
-              // The TVs open no windows: openExternal hands the address to their own apps.
+              // LG and Samsung open it in their own YouTube app; elsewhere, or without it, the link's own way.
               run: () =>
                 void openExternal(external).then((opened) => {
-                  if (!opened)
-                    toast.error(t`This device has no app to open it.`);
+                  if (!opened) openLink(external);
                 }),
             }
           : undefined

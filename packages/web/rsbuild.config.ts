@@ -11,6 +11,7 @@ import {
   type RsbuildPlugin,
 } from '@rsbuild/core';
 import { pluginReact } from '@rsbuild/plugin-react';
+import { pluginBridge } from './bridge-plugin';
 import { LICENSES_FILE, pluginLicenses } from './licenses-plugin';
 
 const { parsed } = loadEnv({ prefixes: ['PUBLIC_'] });
@@ -230,6 +231,7 @@ export default defineConfig(async ({ envMode }) => {
         pluginReact(),
         pluginLicenses(hasEngine ? [engine.root] : []),
         pluginLeaveOut(),
+        pluginBridge(),
       ],
       source,
       tools,

@@ -36,13 +36,22 @@ import {
 } from 'react-icons/lu';
 import {
   DropdownMenu,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
 } from '@aiostreams/ui/dropdown-menu';
 import { cn } from '@aiostreams/ui/core/styling';
-import { currentHost } from '@/lib/hosts';
+import { mergeRefs } from '@aiostreams/ui/core/utils';
+import { tvLayout } from '@/lib/device';
 import { remoteDriven } from '@/lib/input/remote';
-import type { PlayerController, Track } from '@/lib/playback/controller';
+import {
+  subtitleTypeLabel,
+  toggleStats,
+  type PlayerController,
+  type PlayerStats,
+  type Track,
+} from '@/lib/playback/controller';
+import { tagName } from '@/lib/languages';
 import {
   settings,
   useSetting,
@@ -65,12 +74,15 @@ import {
   stepSubtitleSize,
   subtitleSizeLabel,
 } from '@/lib/subtitles/style';
-import { splitByLanguage } from '@/lib/subtitles/tracks';
+import {
+  byLanguage,
+  type LanguageGroup,
+  type PlayingRelease,
+} from '@/lib/subtitles/tracks';
 import {
   subtitleLanguages,
   usePlaybackPrefs,
 } from '@/lib/jellyfin/user-config';
-import { sameLanguage, tagLanguageName } from '@/lib/languages';
 import { ControlButton } from './buttons';
 import { useParty } from '@/lib/party/party';
 import { RATES, rateLabel } from './keys';
@@ -86,7 +98,21 @@ interface MenuPage {
   content: React.ReactNode;
 }
 
-/** A popup list of tracks to pick from, with language folders where they're grouped. */
+/** A row in the list that opens its own options in the menu's place. */
+interface OptionGroup {
+  id: string;
+  label: string;
+  detail?: string;
+  sections: { heading: string; options: Track[] }[];
+}
+
+type MenuRow = Track | OptionGroup;
+
+const isGroup = (row: MenuRow): row is OptionGroup => 'sections' in row;
+
+const optionsOf = (group: OptionGroup) =>
+  group.sections.flatMap((s) => s.options);
+
 function Menu({
   name,
   label,
@@ -99,12 +125,11 @@ function Menu({
   action,
   pages = [],
   more,
-  groupOf,
 }: {
   name: string;
   label: string;
   icon: React.ReactNode;
-  options: Track[];
+  options: MenuRow[];
   value: string | null;
   onSelect(id: string | null): void;
   open: boolean;
@@ -112,21 +137,18 @@ function Menu({
   action?: { name: string; label: string; icon: React.ReactNode; run(): void };
   pages?: MenuPage[];
   /** Listed after a press on `label`, which stands in for them until the menu closes. */
-  more?: { label: string; options: Track[] };
-  /** Folds options under a row per group, such as their language, once there are two. */
-  groupOf?(option: Track): string | undefined;
+  more?: { label: string; options: MenuRow[] };
 }) {
   const [expanded, setExpanded] = React.useState(false);
   const [pageName, setPageName] = React.useState<string | null>(null);
-  const [openGroups, setOpenGroups] = React.useState<Set<string>>(new Set());
   const firstMore = React.useRef<HTMLDivElement>(null);
   const back = React.useRef<HTMLDivElement>(null);
+  const pageStart = React.useRef<HTMLDivElement>(null);
   const rows = React.useRef(new Map<string, HTMLDivElement>());
   const left = React.useRef<string | null>(null);
   React.useEffect(() => {
     if (open) return;
     setExpanded(false);
-    setOpenGroups(new Set());
     setPageName(null);
     left.current = null;
   }, [open]);
@@ -134,87 +156,60 @@ function Menu({
     if (expanded) firstMore.current?.focus();
   }, [expanded]);
   React.useEffect(() => {
-    if (pageName) back.current?.focus();
+    if (pageName) (pageStart.current ?? back.current)?.focus();
     else if (left.current) rows.current.get(left.current)?.focus();
   }, [pageName]);
   const page = pages.find((p) => p.name === pageName);
-  const item = (option: Track, ref?: React.Ref<HTMLDivElement>) => (
+  const group = [...options, ...(more?.options ?? [])].find(
+    (row): row is OptionGroup => isGroup(row) && row.id === pageName
+  );
+  const opened = page ?? group;
+  const chosen = (row: MenuRow) =>
+    isGroup(row)
+      ? optionsOf(row).some((o) => o.id === (value ?? ''))
+      : (value ?? '') === row.id;
+  const openPage = (name: string) => {
+    left.current = name;
+    setPageName(name);
+  };
+  const keep = (name: string) => (el: HTMLDivElement | null) => {
+    if (el) rows.current.set(name, el);
+    else rows.current.delete(name);
+  };
+  const item = (row: MenuRow, ref?: React.Ref<HTMLDivElement>) => (
     <DropdownMenuItem
-      key={option.id}
-      ref={ref}
+      key={row.id}
+      ref={isGroup(row) ? mergeRefs([ref, keep(row.id)]) : ref}
       data-ui="player-menu-item"
-      data-selected={(value ?? '') === option.id || undefined}
-      onClick={() => onSelect(option.id === '' ? null : option.id)}
+      data-selected={chosen(row) || undefined}
+      onSelect={(e) => {
+        if (!isGroup(row)) return onSelect(row.id === '' ? null : row.id);
+        e.preventDefault();
+        openPage(row.id);
+      }}
     >
       <LuCheck
-        className={cn(
-          'flex-none',
-          (value ?? '') === option.id ? 'opacity-100' : 'opacity-0'
-        )}
+        className={cn('flex-none', chosen(row) ? 'opacity-100' : 'opacity-0')}
       />
-      <span className="min-w-0 [overflow-wrap:anywhere]">
-        {option.label}
-        {option.detail && (
+      <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+        {row.label}
+        {row.detail && (
           <span
             data-name="detail"
             className="line-clamp-2 text-[0.8em] text-gray-400"
           >
-            {option.detail}
+            {row.detail}
           </span>
         )}
       </span>
+      {isGroup(row) && (
+        <LuChevronRight className="!me-0 ms-1 flex-none rtl:-scale-x-100" />
+      )}
     </DropdownMenuItem>
   );
-  /** The rows for these tracks, with language folders where they're grouped. */
-  const list = (tracks: Track[], firstRef?: React.Ref<HTMLDivElement>) => {
-    const groups = new Map<string, Track[]>();
-    const loose: Track[] = [];
-    for (const option of tracks) {
-      const group = groupOf?.(option);
-      if (group) groups.set(group, [...(groups.get(group) ?? []), option]);
-      else loose.push(option);
-    }
-    if (groups.size < 2)
-      return tracks.map((option, i) =>
-        item(option, i === 0 ? firstRef : undefined)
-      );
-    // The group holding the current pick stays open.
-    const rows = [...groups].map(([group, members], n) => {
-      const open = openGroups.has(group) || members.some((m) => m.id === value);
-      return (
-        <React.Fragment key={`group:${group}`}>
-          <DropdownMenuItem
-            ref={n === 0 && !loose.length ? firstRef : undefined}
-            data-ui="player-menu-action"
-            data-name="group"
-            onSelect={(e) => {
-              e.preventDefault();
-              setOpenGroups((prev) => {
-                const next = new Set(prev);
-                if (next.has(group)) next.delete(group);
-                else next.add(group);
-                return next;
-              });
-            }}
-          >
-            {open ? (
-              <LuChevronDown className="flex-none" />
-            ) : (
-              <LuChevronRight className="flex-none" />
-            )}
-            <span className="[overflow-wrap:anywhere]">
-              {group} ({members.length})
-            </span>
-          </DropdownMenuItem>
-          {open && <div className="pl-4">{members.map((m) => item(m))}</div>}
-        </React.Fragment>
-      );
-    });
-    return [
-      ...loose.map((option, i) => item(option, i === 0 ? firstRef : undefined)),
-      ...rows,
-    ];
-  };
+  const inGroup = group && optionsOf(group);
+  const groupStart =
+    inGroup?.find((o) => o.id === (value ?? '')) ?? inGroup?.[0];
   return (
     <DropdownMenu
       data-ui="player-menu"
@@ -225,7 +220,7 @@ function Menu({
       open={open}
       onOpenChange={onOpenChange}
       onEscapeKeyDown={(e) => {
-        if (!page) return;
+        if (!opened) return;
         e.preventDefault();
         setPageName(null);
       }}
@@ -241,7 +236,7 @@ function Menu({
         </ControlButton>
       }
     >
-      {page ? (
+      {opened ? (
         <>
           <DropdownMenuItem
             ref={back}
@@ -254,14 +249,22 @@ function Menu({
             }}
           >
             <LuChevronLeft className="flex-none rtl:-scale-x-100" />
-            {page.label}
+            {opened.label}
           </DropdownMenuItem>
           <div
             data-ui="player-menu-page"
-            data-name={page.name}
+            data-name={page?.name ?? group?.id}
             className="-mx-2 min-h-0 overflow-y-auto px-2"
           >
-            {page.content}
+            {page?.content ??
+              group?.sections.map((section) => (
+                <DropdownMenuGroup key={section.heading}>
+                  <DropdownMenuLabel>{section.heading}</DropdownMenuLabel>
+                  {section.options.map((option) =>
+                    item(option, option === groupStart ? pageStart : undefined)
+                  )}
+                </DropdownMenuGroup>
+              ))}
           </div>
         </>
       ) : (
@@ -277,16 +280,12 @@ function Menu({
                 {pages.map((p) => (
                   <DropdownMenuItem
                     key={p.name}
-                    ref={(el) => {
-                      if (el) rows.current.set(p.name, el);
-                      else rows.current.delete(p.name);
-                    }}
+                    ref={keep(p.name)}
                     data-ui="player-menu-action"
                     data-name={p.name}
                     onSelect={(e) => {
                       e.preventDefault();
-                      left.current = p.name;
-                      setPageName(p.name);
+                      openPage(p.name);
                     }}
                   >
                     {p.icon}
@@ -302,11 +301,13 @@ function Menu({
               </div>
             )}
             <div className="min-h-0 overflow-y-auto [@media(max-height:640px)]:shrink-0 [@media(max-height:640px)]:overflow-y-visible">
-              {list(options)}
+              {options.map((option) => item(option))}
               {more &&
                 more.options.length > 0 &&
                 (expanded ? (
-                  list(more.options, firstMore)
+                  more.options.map((option, i) =>
+                    item(option, i === 0 ? firstMore : undefined)
+                  )
                 ) : (
                   <DropdownMenuItem
                     data-ui="player-menu-action"
@@ -338,6 +339,42 @@ function Menu({
   );
 }
 
+function languageRow(
+  group: LanguageGroup<Track>,
+  current: string | null
+): MenuRow {
+  if (group.tracks.length === 1) return group.tracks[0];
+  const options = group.tracks.map((track) => {
+    const kind = track.facts && subtitleTypeLabel(track.facts);
+    return {
+      ...track,
+      label: kind ?? track.detail ?? track.label,
+      detail: kind && track.detail !== kind ? track.detail : undefined,
+    };
+  });
+  const headings: Record<NonNullable<Track['origin']>, string> = {
+    added: t`Added`,
+    file: t`Embedded`,
+    server: t`External`,
+  };
+  const count = options.length;
+  return {
+    id: `language:${group.lang ?? ''}`,
+    label: group.lang
+      ? (tagName(group.lang) ?? group.lang)
+      : t`Unknown language`,
+    detail:
+      options.find((o) => o.id === current)?.label ??
+      plural(count, { one: '# subtitle', other: '# subtitles' }),
+    sections: Object.entries(headings)
+      .map(([origin, heading]) => ({
+        heading,
+        options: options.filter((o) => o.origin === origin),
+      }))
+      .filter((s) => s.options.length > 0),
+  };
+}
+
 export const fitLabel = (fit: VideoFit) =>
   ({ fit: t`Fit`, crop: t`Crop`, stretch: t`Stretch` })[fit];
 
@@ -346,6 +383,19 @@ const FIT_ICONS: Record<VideoFit, React.ReactNode> = {
   crop: <LuCrop />,
   stretch: <LuStretchHorizontal />,
 };
+
+function StatsButton({ stats }: { stats: PlayerStats }) {
+  return (
+    <ControlButton
+      name="statistics"
+      label={t`Statistics`}
+      aria-pressed={!!stats.page}
+      onClick={() => toggleStats(stats)}
+    >
+      <LuActivity />
+    </ControlButton>
+  );
+}
 
 function FitButton({ notice }: { notice: (text: string) => void }) {
   const [fit, setFit] = useSetting(settings.video.fit);
@@ -617,7 +667,6 @@ export interface Quality {
   select(bitrate: number): void;
 }
 
-/** The player's audio and subtitle buttons with their menus. */
 export function OptionButtons({
   player,
   onMenu,
@@ -631,6 +680,7 @@ export function OptionButtons({
   onSyncToLine,
   onParty,
   quality,
+  release,
   notice,
 }: {
   player: PlayerController;
@@ -645,33 +695,20 @@ export function OptionButtons({
   onSyncByEar(): void;
   onSyncToLine(): void;
   quality?: Quality;
+  release?: PlayingRelease;
   notice(text: string): void;
 }) {
   const { state } = player;
   const { prefs } = usePlaybackPrefs();
   const [subtitleSize] = useSetting(settings.subtitle.size);
-  const languages = subtitleLanguages(prefs);
-  /** Languages in the user's order first; a stable sort keeps each one's own order. */
-  const rank = (track: Track) => {
-    const at = languages.findIndex((l) => sameLanguage(l, track.lang));
-    return at < 0 ? languages.length : at;
-  };
-  // LG's TV lists the file's own tracks beside the server's, so each row says which it is.
-  const sourced =
-    currentHost().name === 'webos'
-      ? player.subtitleTracks.map((track) => ({
-          ...track,
-          detail: [track.file ? t`Embedded` : t`External`, track.detail]
-            .filter(Boolean)
-            .join(' · '),
-        }))
-      : player.subtitleTracks;
-  const byPreference = [...sourced].sort((a, b) => rank(a) - rank(b));
-  const subtitles =
-    prefs.ListPreferredSubtitlesOnly === false
-      ? { shown: byPreference, hidden: [] }
-      : splitByLanguage(byPreference, languages, state.subtitle);
-  const tv = !!currentHost().tv;
+  const subtitles = byLanguage(player.subtitleTracks, {
+    languages: subtitleLanguages(prefs),
+    current: state.subtitle,
+    release,
+    all: prefs.ListPreferredSubtitlesOnly === false,
+  });
+  const subtitleRow = (group: LanguageGroup<Track>) =>
+    languageRow(group, state.subtitle);
   const remote = remoteDriven();
   const unread = useParty()?.unread ?? 0;
   const hidden = subtitles.hidden.length;
@@ -746,14 +783,14 @@ export function OptionButtons({
           name="subtitles"
           label={t`Subtitles`}
           icon={state.subtitle ? <LuCaptions /> : <LuCaptionsOff />}
-          options={[{ id: '', label: t`Off` }, ...subtitles.shown]}
+          options={[
+            { id: '', label: t`Off` },
+            ...subtitles.shown.map(subtitleRow),
+          ]}
           more={{
             label: t`More languages (${hidden})`,
-            options: subtitles.hidden,
+            options: subtitles.hidden.map(subtitleRow),
           }}
-          groupOf={(option) =>
-            tagLanguageName(option.lang) ?? option.lang?.toUpperCase()
-          }
           value={state.subtitle}
           onSelect={player.setSubtitle}
           {...menuState('subtitles')}
@@ -864,17 +901,20 @@ export function OptionButtons({
           )}
         </ControlButton>
       )}
-      {player.stats && (
-        <Menu
-          name="statistics"
-          label={t`Statistics`}
-          icon={<LuActivity />}
-          options={[{ id: '', label: t`Off` }, ...player.stats.pages]}
-          value={player.stats.page}
-          onSelect={player.stats.show}
-          {...menuState('statistics')}
-        />
-      )}
+      {player.stats &&
+        (player.stats.pages.length === 1 ? (
+          <StatsButton stats={player.stats} />
+        ) : (
+          <Menu
+            name="statistics"
+            label={t`Statistics`}
+            icon={<LuActivity />}
+            options={[{ id: '', label: t`Off` }, ...player.stats.pages]}
+            value={player.stats.page}
+            onSelect={player.stats.show}
+            {...menuState('statistics')}
+          />
+        ))}
       {player.togglePictureInPicture && !remote && (
         <ControlButton
           name="picture-in-picture"

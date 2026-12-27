@@ -1,5 +1,6 @@
 import type { Host } from '..';
 import { serviceFetch } from './service';
+import { tvAppIdentity } from '@/lib/hosts/tv-app';
 import { youTubeResolver } from '@/lib/hosts/youtube';
 import { youTubeId } from '@/lib/playback/trailers';
 
@@ -67,6 +68,9 @@ async function openExternal(url: string): Promise<boolean> {
 const host: Host = {
   name: 'webos',
   openExternal,
+  get app() {
+    return tvAppIdentity('webos', 'smart-tv', __APP_VERSION__ ?? undefined);
+  },
   tv: true,
   device,
   system: () => {
