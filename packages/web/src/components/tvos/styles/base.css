@@ -62,7 +62,8 @@
 /* Top right: search, settings, the time and who is signed in. */
 .tv-top {
   position: fixed;
-  top: 3.7vw;
+  /* Its middle 80 px down at 1080p, where tvOS centres its own pills. */
+  top: 2.45vw;
   right: var(--tv-gutter);
   z-index: 5;
   display: flex;
@@ -93,9 +94,6 @@
     color 0.2s ease;
 }
 .tv-menu-button:is(:focus, :hover) {
-  /* Brighter glass with the icon kept white, not a white fill. */
-  background: rgba(255, 255, 255, 0.28);
-  color: #fff;
   transform: scale(1.1);
 }
 /* A slim glass capsule down the left edge, always there: the menu is that way. */
@@ -571,7 +569,7 @@ html:not([data-tv]) .tv-card:hover .tv-art {
 [data-tvos] .tv-card,
 [data-tvos] .tv-card:focus,
 [data-tvos] .tv-card:focus-visible,
-[data-tvos] .tv-button:focus-visible {
+[data-tvos] :is(.tv-button, .tv-menu-button):focus-visible {
   outline: none !important;
   --tw-ring-shadow: 0 0 #0000 !important;
   --tw-ring-offset-shadow: 0 0 #0000 !important;
