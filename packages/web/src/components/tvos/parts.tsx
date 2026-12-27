@@ -353,9 +353,10 @@ export function Scroller({
       let card = e.target as HTMLElement | null;
       while (card && card.parentElement !== cards) card = card.parentElement;
       if (!card) return;
-      // On a TV the cards' offsets are the layer's; elsewhere they are measured in the scrolled content, padding included.
+      // From the first card on a TV, whose engines disagree on what an offset starts from; elsewhere measured in the scrolled content.
+      const first = cards.firstElementChild as HTMLElement;
       const at = glide
-        ? pad + card.offsetLeft
+        ? pad + card.offsetLeft - first.offsetLeft
         : card.getBoundingClientRect().left -
           el.getBoundingClientRect().left +
           el.scrollLeft;
@@ -1556,7 +1557,7 @@ export function WideCard({
           {description && <em className="tv-card-text">{description}</em>}
           {progress != null && progress > 0 && (
             <div className="tv-progress">
-              <i style={{ width: `${Math.min(progress, 1) * 100}%` }} />
+              <i style={{ width: `${progress}%` }} />
             </div>
           )}
         </div>
