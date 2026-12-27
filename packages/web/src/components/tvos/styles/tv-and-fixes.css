@@ -1,11 +1,29 @@
 /* TV focus and artwork handling, cross-fades, Discover, player title, error pages. */
 
-/* TVs: a button is transformed at rest too, since gaining a transform costs a layout. */
+/*
+ * TVs, as the app's own cards: what lifts on focus is transformed at rest too, since
+ * gaining a transform costs a layout, and focus moves in step with the glide (250ms), transform only.
+ */
+:where(html[data-tvos-build][data-tv]) .tv-art,
 :where(html[data-tvos-build][data-tv]) .tv-button {
   transform: scale(1);
 }
-html[data-tvos-build][data-tv] .tv-button {
+:where(html[data-tvos-build][data-tv]) .tv-caption {
+  transform: translateY(0);
+}
+html[data-tvos-build][data-tv] :is(.tv-caption, .tv-button) {
   transition: transform 0.25s ease-out;
+}
+/* Moving up or down, the lift is at once: easing it there redraws the rows as the page glides. */
+html[data-tvos-build][data-tv][data-row-move] :is(.tv-art, .tv-caption) {
+  transition: none;
+}
+/* TVs: an episode's text follows its lifted still at once (keyed on an <html> mark, a rule ending on these tags restyled every one in the page). */
+html[data-tvos-build][data-tv] .tv-episode :is(small, strong, p) {
+  transition: none;
+}
+html[data-tvos-build][data-tv] .tv-art::after {
+  transition: none;
 }
 html[data-tvos-build][data-tv] :is(.tv-saver *, .tv-logo) {
   filter: none;

@@ -231,6 +231,9 @@ html[data-tv] .tv-glass.tv-edge-capsule {
 
 /* Rows of cards, scrolling sideways with the focus. */
 .tv-row {
+  /* A column, so the scroller's negative margin counts in the row's height. */
+  display: flex;
+  flex-direction: column;
   padding-top: 1.6vw;
 }
 .tv-row h2 {
@@ -246,7 +249,9 @@ html[data-tv] .tv-glass.tv-edge-capsule {
   gap: 2.083vw;
   overflow-x: auto;
   overflow-y: visible;
-  padding: 1.2vw var(--tv-gutter) 1.6vw;
+  /* The end padding holds a lifted card's shadow, and gives its height back. */
+  padding: 1.2vw var(--tv-gutter) 3.2vw;
+  margin-bottom: -1.6vw;
   scroll-padding: 0 var(--tv-gutter);
   scrollbar-width: none;
 }
@@ -297,6 +302,10 @@ html[data-tv] .tv-glass.tv-edge-capsule {
   overflow: hidden;
   border-radius: 0.95vw;
   background: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 0.2vw 0.4vw rgba(0, 0, 0, 0.25);
+  transition:
+    transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1.2),
+    box-shadow 0.3s ease;
 }
 .tv-art img {
   position: absolute;
@@ -305,6 +314,41 @@ html[data-tv] .tv-glass.tv-edge-capsule {
   height: 100%;
   object-fit: cover;
 }
+/* The focused card lifts under a soft light, and leans to the pointer: UIKit's own values, but for its shadow,
+   far too strong on a dark page. */
+.tv-art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  background: radial-gradient(
+    circle at var(--tv-shine-x, 50%) var(--tv-shine-y, 10%),
+    rgba(255, 255, 255, 0.2),
+    transparent 13vw
+  );
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+.tv-card:focus .tv-art,
+.tv-card:hover .tv-art {
+  transform: scale(1.1);
+}
+/* Not on TVs, whose renderer draws nothing in 3D and would drop the lift with it. */
+html:not([data-tv]) .tv-card:hover .tv-art {
+  transform: perspective(47vw) rotateX(var(--tv-lean-x, 0deg))
+    rotateY(var(--tv-lean-y, 0deg)) scale(var(--tv-lift, 1.1));
+}
+.tv-card:focus .tv-art::after,
+.tv-card:hover .tv-art::after {
+  opacity: 1;
+}
+.tv-card:focus .tv-caption,
+.tv-card:hover .tv-caption {
+  color: #fff;
+  transform: translateY(0.8vw);
+}
+
 /* Posters at tvOS's size: 260 by 390 at 1080p. */
 .tv-poster .tv-art {
   width: 13.54vw;
@@ -324,13 +368,14 @@ html[data-tv] .tv-glass.tv-edge-capsule {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  transition:
+    transform 0.3s ease,
+    color 0.2s ease;
 }
 
 /* A wide card carries its title and progress on the artwork, as tvOS 26 does. */
 .tv-overlay {
   position: absolute;
-  /* Over the app's shade, which darkens a focused picture and not its words. */
-  z-index: 1;
   inset: auto 0 0 0;
   padding: 3vw 0.95vw 0.95vw;
   background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.78));
@@ -522,7 +567,7 @@ html[data-tv] .tv-glass.tv-edge-capsule {
   );
 }
 
-/* The app's ring goes round a card's picture (data-focus-frame), not the whole card, and never on our buttons. */
+/* The app's own focus ring (purple) is replaced by the lift and light of the focused card. */
 [data-tvos] .tv-card,
 [data-tvos] .tv-card:focus,
 [data-tvos] .tv-card:focus-visible,
@@ -535,10 +580,33 @@ html[data-tv] .tv-glass.tv-edge-capsule {
   box-shadow: none !important;
 }
 
+/* An episode's number, name and summary move down with the lifted still, so it never covers them. */
+.tv-episode small,
+.tv-episode strong,
+.tv-episode p {
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1.2);
+}
+.tv-episode:focus small,
+.tv-episode:focus strong,
+.tv-episode:focus p,
+.tv-episode:hover small,
+.tv-episode:hover strong,
+.tv-episode:hover p {
+  transform: translateY(1.3vw);
+}
+
+/* Room for a lifted card: wide cards grow less (rows space them further, above), as tvOS keeps a clear gap. */
+.tv-wide {
+  --tv-lift: 1.07;
+}
+.tv-wide:focus .tv-art,
+.tv-wide:hover .tv-art {
+  transform: scale(1.07);
+}
+
 /* An episode's states, as the app marks them: watched, not out yet or missing, filler or recap. */
 .tv-badges {
   position: absolute;
-  z-index: 1;
   left: 0.7vw;
   top: 0.7vw;
   display: flex;
@@ -549,7 +617,6 @@ html[data-tv] .tv-glass.tv-edge-capsule {
 }
 .tv-watched {
   position: absolute;
-  z-index: 1;
   right: 0.7vw;
   top: 0.7vw;
   width: 1.7vw;

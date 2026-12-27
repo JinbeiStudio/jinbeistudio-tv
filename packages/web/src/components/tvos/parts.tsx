@@ -664,16 +664,6 @@ export function Row({
 /** How long a card breathes at most while its picture loads: one with none to load stops. */
 const ART_WAIT_MS = 8000;
 
-/** The app's own poster focus (components/media/cards.tsx): its picture grows in its frame, under a light shade. */
-export const FOCUS_ART =
-  'group-hover/poster:scale-[1.04] group-focus-visible/poster:scale-[1.04]';
-const FocusShade = () => (
-  <div
-    data-ui="poster-card-shade"
-    className="absolute inset-0 bg-black/20 opacity-0 transition-opacity [transition-duration:250ms] group-hover/poster:opacity-100 group-focus-visible/poster:opacity-100"
-  />
-);
-
 /** A card's artwork tile: a slow breath of light (styles: .tv-art[data-loading]) until its picture has loaded. */
 export function ArtTile({ children }: { children?: React.ReactNode }) {
   const [loading, setLoading] = React.useState(true);
@@ -689,10 +679,8 @@ export function ArtTile({ children }: { children?: React.ReactNode }) {
       data-loading={loading ? '' : undefined}
       onLoadCapture={done}
       onErrorCapture={done}
-      data-focus-frame
     >
       {children}
-      <FocusShade />
     </div>
   );
 }
@@ -715,7 +703,7 @@ export const PosterCard = React.memo(function PosterCard({
     <ItemMenu item={item}>
       <button
         type="button"
-        className="tv-card tv-poster group/poster"
+        className="tv-card tv-poster"
         onFocus={follow ? () => follow(item) : undefined}
         data-focus="own"
         onClick={() => navigate(itemPath(item))}
@@ -725,7 +713,6 @@ export const PosterCard = React.memo(function PosterCard({
           <Artwork
             src={(width) => posterUrl(client, item, { maxWidth: width })}
             alt=""
-            className={FOCUS_ART}
           />
           {item.UserData?.Played && (
             <span className="tv-watched" aria-label={tr('Watched')}>
@@ -772,7 +759,7 @@ export function WideCard({
     <ItemMenu item={item} offerDrop={offerDrop}>
       <button
         type="button"
-        className="tv-card tv-wide tv-tall group/poster"
+        className="tv-card tv-wide tv-tall"
         data-episode={item.Type === 'Episode' ? '' : undefined}
         data-started={
           item.UserData?.Played || (progress ?? 0) > 0 ? '' : undefined
@@ -783,11 +770,11 @@ export function WideCard({
       >
         <ArtTile>
           <div className="tv-art-top">
-            <Artwork src={art} alt="" className={FOCUS_ART} />
+            <Artwork src={art} alt="" />
           </div>
           <div className="tv-art-blur" aria-hidden>
             <div>
-              <Artwork src={art} alt="" className={FOCUS_ART} />
+              <Artwork src={art} alt="" />
             </div>
           </div>
           <div className="tv-overlay">
@@ -847,11 +834,11 @@ export function SeeAll({ onClick }: { onClick: () => void }) {
   return (
     <button
       type="button"
-      className="tv-card tv-poster tv-see-all group/poster"
+      className="tv-card tv-poster tv-see-all"
       data-focus="own"
       onClick={onClick}
     >
-      <div className="tv-art" data-focus-frame>
+      <div className="tv-art">
         <span>{tr('See all')}</span>
       </div>
     </button>
