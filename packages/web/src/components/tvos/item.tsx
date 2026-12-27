@@ -619,7 +619,7 @@ function EpisodeCard({
           {progress != null && progress > 0 && !watched && (
             <div className="tv-overlay" style={{ paddingTop: 0 }}>
               <div className="tv-progress">
-                <i style={{ width: `${Math.min(progress, 1) * 100}%` }} />
+                <i style={{ width: `${progress}%` }} />
               </div>
             </div>
           )}
