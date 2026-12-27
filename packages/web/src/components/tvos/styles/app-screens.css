@@ -18,6 +18,11 @@ html[data-nav='tvos']:not(.playing)
   backdrop-filter: none;
 }
 
+/* Resume or start over, above a title's versions: already on a glass panel, so without a blur of its own. */
+html[data-nav='tvos'] [data-ui='versions-start'] {
+  background-color: var(--tv-glass);
+}
+
 /* The hero's buttons all one height, as Apple's: the app's trailer, rating and download controls match Play, and those with only an icon are round. */
 html[data-tvos-build] .tv-hero .tv-app-action :is(button, a) {
   height: 3.25vw !important;
