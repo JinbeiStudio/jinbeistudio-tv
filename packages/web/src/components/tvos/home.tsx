@@ -14,7 +14,6 @@ import {
 import { useFeature } from '@/lib/jellyfin/server-info';
 import { autoSources, interleave } from '@/app/home/page';
 import { cardShape } from '@/lib/artwork/urls';
-import { CardPreviewHost } from '@/components/media/card-preview';
 import { useNear } from '@/hooks/use-in-view';
 import { useTvosTrailer } from './trailer';
 import { usePageShown } from '../../lib/page-shown';
@@ -104,13 +103,7 @@ export const TvosHome = React.memo(function TvosHome() {
         />
         <div ref={rowsRef}>
           <FollowCard.Provider value={heroMode !== 'rotate' ? follow : null}>
-            {heroMode === 'rotate' ? (
-              <CardPreviewHost>
-                <HomeRows />
-              </CardPreviewHost>
-            ) : (
-              <HomeRows />
-            )}
+            <HomeRows />
           </FollowCard.Provider>
         </div>
       </div>
