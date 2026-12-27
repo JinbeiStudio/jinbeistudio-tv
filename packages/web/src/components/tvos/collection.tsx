@@ -20,18 +20,16 @@ const kindOf = (part: CollectionPart) =>
 /** One row of a collection's members (or one of its parts), loaded whole, as the app's grid pages through it. */
 function Members({
   parentId,
-  types = 'Movie,Series',
   genre,
   title,
   tag,
 }: {
   parentId: string;
-  types?: string;
   genre?: string;
   title: string;
   tag?: string;
 }) {
-  const pages = useItemPages(parentId, { types, genre });
+  const pages = useItemPages(parentId, { types: 'Movie,Series', genre });
   const items = pages.data?.pages.flatMap((p) => p.Items ?? []) ?? [];
   const { hasNextPage, isFetchingNextPage, fetchNextPage } = pages;
   React.useEffect(() => {

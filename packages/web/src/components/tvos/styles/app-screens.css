@@ -44,9 +44,6 @@ html[data-tvos-build][data-tv]
   padding-left: var(--tv-gutter, 5.7vw) !important;
   padding-right: var(--tv-gutter, 5.7vw) !important;
 }
-html[data-tvos-build][data-tv] [data-ui='player-title'] {
-  left: var(--tv-gutter, 5.7vw);
-}
 
 /* Our menu and background take the place of the app's bottom bar and artwork colours. */
 html[data-nav='tvos'] [data-ui='mobile-nav'],

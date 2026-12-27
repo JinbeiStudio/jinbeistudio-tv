@@ -7,7 +7,6 @@
 [data-tvos] {
   --tv-gutter: 5.7vw;
   /* Apple's dark translucent glass, shared by every button, pill and field: light, the blur behind doing the work. */
-  --tv-text-dim: rgba(255, 255, 255, 0.6);
   color: #fff;
 }
 
@@ -326,7 +325,6 @@ html[data-tv] .tv-glass.tv-edge-capsule {
 .tv-card:focus .tv-art,
 .tv-card:hover .tv-art {
   transform: scale(1.12);
-  box-shadow: 0 1.6vw 2.4vw rgba(0, 0, 0, 0.7);
 }
 .tv-card:focus .tv-art::after,
 .tv-card:hover .tv-art::after {

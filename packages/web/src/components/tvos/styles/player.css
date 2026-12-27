@@ -9,7 +9,6 @@ html[data-tvos-build] [data-ui='player-button'],
 html[data-tvos-build] [data-ui='player-middle-button'] {
   position: relative;
   /* Cleaner, as Apple's players are: a resting control is its white icon; the buttons' dark glass and focus are set below. */
-  background: transparent !important;
   box-shadow: none !important;
   backdrop-filter: none !important;
   color: rgba(255, 255, 255, 0.92);

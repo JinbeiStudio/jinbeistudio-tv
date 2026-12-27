@@ -119,7 +119,7 @@ html[data-tvos-build='solid'] {
 
 /* On a TV the title sits above the buttons, as on a computer: sharing their line, a long title ran under them. */
 html[data-tvos-build][data-tv] [data-ui='player-title'] {
-  left: var(--tv-gutter);
+  left: var(--tv-gutter, 5.7vw);
   /* The bar's margin, the time line, the bar, the buttons' gap, the buttons, then a gap. */
   bottom: calc(
     2.2rem + 1.5rem + 0.5vw + 1.25rem + 0.9vw + var(--control, 3vw) + 1.2rem +
