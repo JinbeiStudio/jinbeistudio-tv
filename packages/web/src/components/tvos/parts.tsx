@@ -7,6 +7,7 @@ import { easeLayers, GLIDE_LAYERS } from '../../lib/input/glide';
 import { formatLocale } from '../../lib/i18n';
 import { useSession } from '@/lib/jellyfin/session';
 import { useOwnAvatar } from '@/lib/jellyfin/history';
+import { usePageShown } from '../../lib/page-shown';
 import { useTvosStyle } from '../../lib/tvos-style';
 import { settings, useSetting } from '../../lib/settings';
 import {
@@ -150,7 +151,12 @@ export function Pinned({
 }) {
   const targets = React.useContext(PinnedTargets);
   const target = under ? targets.under : targets.over;
-  return target ? createPortal(children, target) : <>{children}</>;
+  // A page kept behind another keeps its fixed parts too, out of sight.
+  const shown = usePageShown();
+  const parts = (
+    <div style={{ display: shown ? 'contents' : 'none' }}>{children}</div>
+  );
+  return target ? createPortal(parts, target) : parts;
 }
 
 /** Past this many cards, a row draws only those near the focus, as the app's rows do. */
@@ -709,7 +715,7 @@ function drawSnow(
 }
 
 /**
- * One 30 fps tick for the scene and the fish: on two loops of their own they could fall on alternate frames, and the
+ * One 30 fps tick for everything the sea draws: on loops of their own they could fall on alternate frames, and the
  * TV then recomposited the screen 60 times a second instead of 30.
  */
 const seaTicks = new Set<(now: number) => void>();
@@ -876,227 +882,32 @@ function SeaScene() {
   return <canvas ref={ref} className="tv-sea-scene" width={SW} height={SH} />;
 }
 
-// The TV launcher's school of small fish (jinbeistudio.com's boids), at full size so they stay sharp: in their own
-// canvas, drawn 30 times a second, following a slow figure-eight in the open water.
-const FISH = 46;
-
-type Fish = { x: number; y: number; vx: number; vy: number; phase: number };
-
-/** One step of the school, tuned for 60 a second: keep together, match neighbours, keep room, follow the path. */
-// The part of the sea's 1920 width on screen: all of it on a TV, its middle on a phone held upright.
-const fishView = { x: 0, w: 1920 };
-
-function swim(fish: Fish[], tick: number) {
-  // The figure-eight stays in view, however much of the sea's width shows.
-  // Slower round the figure-eight, and every speed below at about 60%: a calm school, as the sea at night.
-  const tx = fishView.x + fishView.w * (0.55 + Math.sin(tick / 400) * 0.3);
-  const ty = 1080 * 0.36 + Math.sin(tick / 200) * 1080 * 0.16;
-  let gx = 0;
-  let gy = 0;
-  for (const f of fish) {
-    gx += f.x;
-    gy += f.y;
-  }
-  gx /= fish.length;
-  gy /= fish.length;
-  for (let i = 0; i < fish.length; i++) {
-    const f = fish[i];
-    let ax = 0,
-      ay = 0,
-      cx = 0,
-      cy = 0,
-      sx = 0,
-      sy = 0,
-      n = 0;
-    for (let j = 0; j < fish.length; j++) {
-      if (j === i) continue;
-      const o = fish[j];
-      const dx = o.x - f.x;
-      const dy = o.y - f.y;
-      if (dx > 70 || dx < -70 || dy > 70 || dy < -70) continue;
-      const d = Math.sqrt(dx * dx + dy * dy);
-      if (d > 70) continue;
-      n++;
-      ax += o.vx;
-      ay += o.vy;
-      cx += o.x;
-      cy += o.y;
-      // Room around each fish, firmer the closer they are, so the school never stacks them.
-      if (d < 24) {
-        const push = (24 - d) / 24 + 0.5;
-        sx -= (dx / (d || 1)) * push;
-        sy -= (dy / (d || 1)) * push;
-      }
-    }
-    if (n) {
-      f.vx += (ax / n - f.vx) * 0.05 + (cx / n - f.x) * 0.0008;
-      f.vy += (ay / n - f.vy) * 0.05 + (cy / n - f.y) * 0.0008;
-    }
-    f.vx += sx * 0.12 + (tx - f.x) * 0.0006;
-    f.vy += sy * 0.12 + (ty - f.y) * 0.0006;
-    let top = 1.15;
-    // Few neighbours: it swims for the school's middle, as scattered fish rejoin in a few seconds.
-    if (n < 4) {
-      const dx = gx - f.x;
-      const dy = gy - f.y;
-      const d = Math.max(Math.sqrt(dx * dx + dy * dy), 1);
-      f.vx += (dx / d) * 0.18;
-      f.vy += (dy / d) * 0.18;
-      top = 1.8;
-    }
-    const speed = Math.sqrt(f.vx * f.vx + f.vy * f.vy);
-    if (speed > top) {
-      f.vx = (f.vx / speed) * top;
-      f.vy = (f.vy / speed) * top;
-    }
-    f.x += f.vx;
-    f.y += f.vy;
-    f.phase += 0.15;
-  }
-}
-
-/**
- * Draws the school in a canvas only as big as the school, moved with it (scaled from 1920x1080 to the layer by k): a
- * full-screen one was sent whole to the TV's compositor each frame. Remade, with room to spare, only when the school
- * outgrows it or shrinks well inside.
- */
-function drawFish(
-  g: CanvasRenderingContext2D,
-  fish: Fish[],
-  k: { s: number; x: number; y: number }
-) {
-  let x0 = 1e9,
-    y0 = 1e9,
-    x1 = -1e9,
-    y1 = -1e9;
-  for (const f of fish) {
-    x0 = Math.min(x0, f.x);
-    y0 = Math.min(y0, f.y);
-    x1 = Math.max(x1, f.x);
-    y1 = Math.max(y1, f.y);
-  }
-  // A fish reaches 11 px from its centre; 14 leaves room for smoothing.
-  const bw = x1 - x0 + 28;
-  const bh = y1 - y0 + 28;
-  const c = g.canvas;
-  if (bw > c.width || bh > c.height || bw * bh < (c.width * c.height) / 4) {
-    c.width = Math.ceil((bw + 128) / 64) * 64;
-    c.height = Math.ceil((bh + 128) / 64) * 64;
-  } else {
-    g.setTransform(1, 0, 0, 1, 0, 0);
-    g.clearRect(0, 0, c.width, c.height);
-  }
-  const ox = Math.round((x0 + x1 - c.width) / 2);
-  const oy = Math.round((y0 + y1 - c.height) / 2);
-  c.style.transform = `translate(${k.x}px, ${k.y}px) scale(${k.s}) translate(${ox}px, ${oy}px)`;
-  g.fillStyle = 'rgba(190, 240, 248, 0.32)';
-  for (const f of fish) {
-    g.setTransform(1, 0, 0, 1, f.x - ox, f.y - oy);
-    g.rotate(Math.atan2(f.vy, f.vx));
-    g.beginPath();
-    g.ellipse(0, 0, 7, 2.2, 0, 0, Math.PI * 2);
-    g.fill();
-    g.rotate(Math.sin(f.phase) * 0.35);
-    g.beginPath();
-    g.moveTo(-6, 0);
-    g.lineTo(-11, -3);
-    g.lineTo(-11, 3);
-    g.fill();
-  }
-}
-
-/** The school, fading in once the page has settled; still under a page's artwork (data-art) and with reduced motion. */
-function SeaFish() {
-  const ref = React.useRef<HTMLCanvasElement>(null);
-  React.useEffect(() => {
-    const canvas = ref.current;
-    const g = canvas?.getContext('2d');
-    if (!canvas || !g) return;
-    const fish: Fish[] = Array.from({ length: FISH }, () => ({
-      x: Math.random() * 1920,
-      y: Math.random() * 1080 * 0.7,
-      vx: Math.random() * 2 - 1,
-      vy: Math.random() * 2 - 1,
-      phase: Math.random() * Math.PI * 2,
-    }));
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let tick = 0;
-    let last = 0;
-    let stopTick = () => {};
-    // From the school's 1920x1080 to the layer, covering it as the scene does (object-fit: cover): a tall phone
-    // shows the middle of the sea at its own proportions instead of squeezed.
-    const k = { s: 1, x: 0, y: 0 };
-    const measure = () => {
-      const layer = canvas.parentElement;
-      if (!layer) return;
-      const w = layer.clientWidth;
-      const h = layer.clientHeight;
-      k.s = Math.max(w / 1920, h / 1080);
-      k.x = (w - 1920 * k.s) / 2;
-      k.y = (h - 1080 * k.s) / 2;
-      fishView.x = -k.x / k.s;
-      fishView.w = w / k.s;
-    };
-    measure();
-    window.addEventListener('resize', measure);
-    const step = (now: number) => {
-      if (document.documentElement.hasAttribute('data-art')) {
-        last = now;
-        return;
-      }
-      // Tuned for 60 steps a second; catch up after a stall without exploding.
-      let steps = Math.min(Math.round((now - last) / 16.7), 4);
-      last = now;
-      while (steps-- > 0) swim(fish, ++tick);
-      drawFish(g, fish, k);
-    };
-    const start = window.setTimeout(() => {
-      // A few seconds of swimming first, so they come in as a school, not scattered.
-      for (let n = 0; n < 240; n++) swim(fish, ++tick);
-      drawFish(g, fish, k);
-      canvas.classList.add('is-drawn');
-      if (!still) {
-        last = performance.now();
-        stopTick = onSeaTick(step);
-      }
-    }, 2000);
-    return () => {
-      window.clearTimeout(start);
-      window.removeEventListener('resize', measure);
-      stopTick();
-    };
-  }, []);
-  return (
-    <canvas ref={ref} className="tv-sea-fish" width={1920} height={1080} />
-  );
-}
-
-// Set by the layout while the player fills the screen, so the TV stops compositing a sea nobody sees.
-let seaHidden = false;
+// Set by the frame on the style's own pages: the app's pages have their artwork's colours, and the player covers it.
+let seaShown = false;
 const seaListeners = new Set<() => void>();
-export function useHideSea(hide: boolean) {
-  React.useEffect(() => {
+export function useShowSea(show: boolean) {
+  React.useLayoutEffect(() => {
     const set = (value: boolean) => {
-      seaHidden = value;
+      seaShown = value;
       seaListeners.forEach((l) => l());
     };
-    set(hide);
+    set(show);
     return () => set(false);
-  }, [hide]);
+  }, [show]);
 }
 
-/** Jinbei's sea, mounted once at the app's root (app.tsx) under every screen of the tvOS style: sign-in, loading, who's watching and each page. */
+/** Jinbei's sea, mounted once at the app's root (app.tsx), under home and title pages. */
 export function Sea() {
   const tvos = useTvosStyle();
-  const hidden = React.useSyncExternalStore(
+  const shown = React.useSyncExternalStore(
     (l) => {
       seaListeners.add(l);
       return () => seaListeners.delete(l);
     },
-    () => seaHidden
+    () => seaShown
   );
   const [theme] = useSetting(settings.theme.seaTheme);
-  if (!tvos || hidden) return null;
+  if (!tvos || !shown) return null;
   if (theme === 'cinema') return <CinemaLayer />;
   return theme === 'ocean' ? (
     <SeaLayer />
@@ -1269,7 +1080,7 @@ function AmbientLayer({ kind }: { kind: 'particles' | 'halo' }) {
   );
 }
 
-/** The water, light, ripples and snow in one canvas, the school of small fish over it, and the depth shade on top. */
+/** The water, light, ripples and snow in one canvas, and the depth shade on top. */
 function SeaLayer() {
   const ref = React.useRef<HTMLDivElement>(null);
   return (
@@ -1277,10 +1088,9 @@ function SeaLayer() {
       {canvasPaints() ? (
         <>
           <SeaScene />
-          <SeaFish />
         </>
       ) : (
-        <SeaLayers swim={swim} />
+        <SeaLayers />
       )}
       {/* Over the light, so going deeper dims it too. */}
       <div className="tv-sea-abyss" />
@@ -1312,7 +1122,8 @@ export function Backdrop({
     if (none) onReady?.();
   }, [none, onReady]);
   // Marks the page while artwork covers the sea (ambient.css): the currents rest, the glass keeps its blur.
-  const art = !!ambient && !lowered && !waiting && !!url;
+  const shown = usePageShown();
+  const art = shown && !!ambient && !lowered && !waiting && !!url;
   React.useEffect(() => {
     if (!art) return;
     document.documentElement.setAttribute('data-art', '');

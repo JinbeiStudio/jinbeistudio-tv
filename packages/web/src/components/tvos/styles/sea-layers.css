@@ -91,49 +91,7 @@
     transform: translateX(-67.1875vw);
   }
 }
-/* The school, each fish on the way it swam beforehand (laps in sea-layers.tsx). */
-.tv-fish {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 0;
-  height: 0;
-}
 /* Shares of drawFish's shapes, whose middle is the fish's place. */
-.tv-fish img {
-  position: absolute;
-  max-width: none;
-  opacity: 0;
-  transition: opacity 1.2s ease;
-}
-.tv-school.is-in .tv-fish img {
-  opacity: 0.32;
-}
-.tv-fish-body {
-  top: -0.1563vw;
-  left: -0.4167vw;
-  width: 0.8333vw;
-  height: 0.3125vw;
-}
-.tv-fish-tail {
-  top: -0.2083vw;
-  left: -0.625vw;
-  width: 0.3125vw;
-  height: 0.4167vw;
-  transform-origin: 100% 50%;
-  animation: tv-fish-tail 0.35s ease-in-out infinite alternate;
-}
-@keyframes tv-fish-tail {
-  from {
-    transform: rotate(-24deg);
-  }
-  to {
-    transform: rotate(24deg);
-  }
-}
-html[data-art] .tv-school {
-  visibility: hidden;
-}
 /* Behind a page's artwork nothing of it shows: it waits. */
 html[data-art] .tv-sea-layers :is(div, img) {
   animation-play-state: paused;

@@ -9,7 +9,7 @@ import {
   BiGroup,
   BiHistory,
   BiHomeAlt2,
-  BiLibrary,
+  BiHeart,
   BiListUl,
   BiSearch,
   BiTv,
@@ -57,8 +57,8 @@ const SECTIONS: Record<string, Section> = {
     match: (p) => p.startsWith('/search'),
   },
   library: {
-    name: 'Library',
-    icon: BiLibrary,
+    name: 'Favourites',
+    icon: BiHeart,
     path: to.favourites(),
     match: (p) => p.startsWith('/favourites'),
   },
@@ -75,7 +75,7 @@ const SECTIONS: Record<string, Section> = {
     match: (p) => p.startsWith('/calendar'),
   },
   history: {
-    name: 'History',
+    name: 'Activity',
     icon: BiHistory,
     path: to.history,
     match: (p) => p.startsWith('/history'),
@@ -231,10 +231,10 @@ export function Sidebar({
 }
 
 const THEMES: { id: SeaTheme; name: string }[] = [
-  { id: 'ocean', name: 'Ocean' },
-  { id: 'cinema', name: 'Cinema' },
-  { id: 'halo', name: 'Halo' },
   { id: 'particles', name: 'Particles' },
+  { id: 'halo', name: 'Halo' },
+  { id: 'cinema', name: 'Cinema' },
+  { id: 'ocean', name: 'Ocean' },
 ];
 
 /**

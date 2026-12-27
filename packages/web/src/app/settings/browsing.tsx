@@ -18,7 +18,6 @@ import {
   type PosterSize,
 } from '@/lib/settings';
 import { SettingsCard } from './_components/settings-card';
-import { useTvosStyle } from '@/lib/tvos-style';
 import { seconds, deviceOnly, DeviceOnly } from './_components/common';
 
 const NOTHING = 'none';
@@ -157,8 +156,6 @@ export function BrowsingSection() {
   );
   const [markUnaired, setMarkUnaired] = useSetting(settings.next.markUnaired);
   const touch = touchScreen();
-  // The tvOS style lays out posters, episodes and card trailers itself, so those options would change nothing.
-  const tvos = useTvosStyle();
 
   return (
     <>
@@ -168,31 +165,27 @@ export function BrowsingSection() {
         title={t`Posters and grids`}
         holds="profile"
       >
-        {!tvos && (
-          <Select
-            label={t`Poster size`}
-            help={t`How large cards are in a grid.`}
-            options={[
-              { value: 'small', label: t`Small` },
-              { value: 'medium', label: t`Medium` },
-              { value: 'large', label: t`Large` },
-            ]}
-            value={posterSize}
-            onValueChange={(value) => setPosterSize(value as PosterSize)}
-          />
-        )}
-        {!tvos && (
-          <Combobox
-            multiple
-            label={t`Under posters`}
-            help={t`Left empty, posters stand alone. A poster without artwork still shows its title.`}
-            placeholder={t`Nothing`}
-            emptyMessage={t`Nothing matches.`}
-            options={[option('title', t`Title`), option('year', t`Year`)]}
-            value={posterLines}
-            onValueChange={(value) => setPosterLines(value as PosterLine[])}
-          />
-        )}
+        <Select
+          label={t`Poster size`}
+          help={t`How large cards are in a grid.`}
+          options={[
+            { value: 'small', label: t`Small` },
+            { value: 'medium', label: t`Medium` },
+            { value: 'large', label: t`Large` },
+          ]}
+          value={posterSize}
+          onValueChange={(value) => setPosterSize(value as PosterSize)}
+        />
+        <Combobox
+          multiple
+          label={t`Under posters`}
+          help={t`Left empty, posters stand alone. A poster without artwork still shows its title.`}
+          placeholder={t`Nothing`}
+          emptyMessage={t`Nothing matches.`}
+          options={[option('title', t`Title`), option('year', t`Year`)]}
+          value={posterLines}
+          onValueChange={(value) => setPosterLines(value as PosterLine[])}
+        />
         <Switch
           side="right"
           label={t`Combine movie and show results`}
@@ -200,7 +193,7 @@ export function BrowsingSection() {
           value={combineSearch}
           onValueChange={setCombineSearch}
         />
-        {!touch && !tvos && (
+        {!touch && (
           <DeviceOnly>
             <Switch
               side="right"
@@ -222,7 +215,7 @@ export function BrowsingSection() {
           placeholder={t`Nowhere`}
           emptyMessage={t`Nothing matches.`}
           options={[
-            ...(touch || tvos ? [] : [option('cards', t`Cards`)]),
+            ...(touch ? [] : [option('cards', t`Cards`)]),
             option('hero', t`Hero`),
             option('item', t`Title pages`),
           ]}
@@ -244,34 +237,28 @@ export function BrowsingSection() {
         />
       </SettingsCard>
       <SettingsCard name="episodes" title={t`Episodes`} holds="profile">
-        {!tvos && (
-          <DeviceOnly>
-            <Select
-              label={t`Episode layout`}
-              help={deviceOnly(
-                t`Automatic lists episodes on narrow screens and puts them in a row on wide ones.`
-              )}
-              options={[
-                { value: 'auto', label: t`Automatic` },
-                { value: 'row', label: t`Row` },
-                { value: 'list', label: t`List` },
-              ]}
-              value={episodeLayout}
-              onValueChange={(value) =>
-                setEpisodeLayout(value as EpisodeLayout)
-              }
-            />
-          </DeviceOnly>
-        )}
-        {!tvos && (
-          <Switch
-            side="right"
-            label={t`Blur episodes you haven't started`}
-            help={t`Blurs their pictures, titles and descriptions until the pointer, keyboard or remote is on one.`}
-            value={blurSpoilers}
-            onValueChange={setBlurSpoilers}
+        <DeviceOnly>
+          <Select
+            label={t`Episode layout`}
+            help={deviceOnly(
+              t`Automatic lists episodes on narrow screens and puts them in a row on wide ones.`
+            )}
+            options={[
+              { value: 'auto', label: t`Automatic` },
+              { value: 'row', label: t`Row` },
+              { value: 'list', label: t`List` },
+            ]}
+            value={episodeLayout}
+            onValueChange={(value) => setEpisodeLayout(value as EpisodeLayout)}
           />
-        )}
+        </DeviceOnly>
+        <Switch
+          side="right"
+          label={t`Blur episodes you haven't started`}
+          help={t`Blurs their pictures, titles and descriptions until the pointer, keyboard or remote is on one.`}
+          value={blurSpoilers}
+          onValueChange={setBlurSpoilers}
+        />
         <Switch
           side="right"
           label={t`Mark unaired episodes`}

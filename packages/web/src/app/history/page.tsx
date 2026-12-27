@@ -706,7 +706,7 @@ function HeldEntryMenu({
   );
 }
 
-export function ResetButton({ owner }: { owner: WebUser }) {
+function ResetButton({ owner }: { owner: WebUser }) {
   const clear = useClearHistory();
   const name = owner.user.Name ?? '';
   const confirm = useConfirmationDialog({
@@ -743,7 +743,7 @@ export function ResetButton({ owner }: { owner: WebUser }) {
   );
 }
 
-export function ExportButton() {
+function ExportButton() {
   const { client } = useSession();
   const [busy, setBusy] = React.useState(false);
   const run = async () => {

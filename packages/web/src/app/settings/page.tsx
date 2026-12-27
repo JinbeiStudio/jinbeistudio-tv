@@ -586,7 +586,7 @@ function WideSettings({
   }, [shown]);
 
   return (
-    <div data-ui="settings-page" className={WIDE_PAGE}>
+    <div className={WIDE_PAGE}>
       <h1 data-ui="page-title" className="text-3xl font-bold">
         <Trans>Settings</Trans>
       </h1>

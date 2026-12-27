@@ -97,23 +97,6 @@
 }
 
 /* Search: recent terms as glass pills, results as rows. */
-.tv-recent {
-  padding-top: 2.4vw;
-}
-.tv-recent h2 {
-  font-size: 1.5vw;
-  margin: 0 0 0.6vw;
-}
-.tv-tabs-flush {
-  padding-left: 0;
-  padding-right: 0;
-  flex-wrap: wrap;
-}
-.tv-tabs-flush .tv-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5vw;
-}
 .tv-search .tv-row h2,
 .tv-search .tv-scroller {
   margin-left: 0;
@@ -122,22 +105,6 @@
 .tv-search .tv-scroller {
   padding-left: 0;
   padding-right: 0;
-}
-.tv-results {
-  padding-top: 1vw;
-}
-
-/* The search field marks focus by its glass brightening, not the browser's or app's blue ring. */
-.tv-field input:focus,
-.tv-field input:focus-visible {
-  outline: none !important;
-  box-shadow: none !important;
-  --tw-ring-shadow: 0 0 #0000 !important;
-  --tw-ring-offset-shadow: 0 0 #0000 !important;
-  border: 0 !important;
-}
-.tv-field:focus-within {
-  background: rgba(255, 255, 255, 0.18);
 }
 
 /* A round button's name, in a small capsule above it (below, in the top bar) on hover and on focus, as the app's own buttons show theirs. */
@@ -225,67 +192,6 @@
   color: #000 !important;
   transform: scale(1.06);
   outline: none !important;
-}
-
-/* History's totals, as small glass capsules under the title. */
-.tv-stats {
-  display: flex;
-  gap: 0.5vw;
-  padding: 0.8vw var(--tv-gutter) 0;
-}
-.tv-stats .tv-tag {
-  margin: 0;
-  font-size: 1vw;
-  gap: 0.4em;
-}
-.tv-stats .tv-tag svg {
-  flex: none;
-  font-size: 1.15em;
-  opacity: 0.85;
-}
-/* The app's microphone, beside the search field. */
-.tv-voice {
-  position: absolute;
-  top: 4.7vw;
-  right: calc(var(--tv-gutter) + 1vw);
-}
-.tv-voice button {
-  width: 3.4vw !important;
-  height: 3.4vw !important;
-  border-radius: 999px !important;
-  color: #fff !important;
-  background: var(--tv-glass) !important;
-}
-.tv-voice button:focus {
-  background: #fff !important;
-  color: #000 !important;
-  outline: none !important;
-}
-
-/* History's export and reset beside the title: smaller than the page's action buttons, spaced from it and each other. */
-.tv-title-actions {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.8vw;
-  margin-left: 2vw;
-  vertical-align: middle;
-}
-.tv-title-actions button {
-  height: 2.9vw !important;
-  padding: 0 1.5vw !important;
-  font-size: 1.1vw !important;
-}
-/* A page with nothing to show yet: its loader in the middle of the screen, as the title page's. */
-.tv-loading {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 70vh;
-}
-/* More of a list loading: under it, in the middle. */
-.tv-more {
-  display: flex;
-  justify-content: center;
 }
 /* The home's hero loading: in the middle of the screen, not at the foot of its text. */
 .tv-hero > .tv-spinner {

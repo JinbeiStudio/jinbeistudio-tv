@@ -1,6 +1,7 @@
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import React from 'react';
+import { OwnHome, OwnItem } from '@/components/tvos/routes';
 import {
   createHashHistory,
   createRootRoute,
@@ -49,7 +50,13 @@ const shellRoute = createRoute({
 const homeRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/',
-  staticData: { page: () => <HomePage /> },
+  staticData: {
+    page: () => (
+      <OwnHome>
+        <HomePage />
+      </OwnHome>
+    ),
+  },
 });
 
 const historyRoute = createRoute({
@@ -178,13 +185,21 @@ const itemRoute = createRoute({
   }),
   staticData: {
     page: ({ params, search }) => (
-      <ItemPage
+      <OwnItem
         itemId={params.itemId}
         seasonId={search.season}
         episodeId={search.episode}
         pickId={search.pick}
         playlistId={search.playlist}
-      />
+      >
+        <ItemPage
+          itemId={params.itemId}
+          seasonId={search.season}
+          episodeId={search.episode}
+          pickId={search.pick}
+          playlistId={search.playlist}
+        />
+      </OwnItem>
     ),
   },
 });

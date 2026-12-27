@@ -10,7 +10,7 @@ import {
   signedOut,
 } from './credentials';
 import { storage } from '@/lib/storage';
-import { syncPreferences } from '@/lib/settings';
+import { settings, syncPreferences } from '@/lib/settings';
 import { useLatest } from '@/hooks/use-latest';
 import { forgetSavedUser, forgetUser, savedUser, saveUser } from '@/lib/cache';
 import { watchServer } from './connection';
@@ -23,7 +23,6 @@ import type {
   PickableUser,
   UserDto,
 } from './types';
-import { asksWho as tvosAsksWho } from '@/lib/tvos-style';
 
 interface SessionValue {
   client: JellyfinClient;
@@ -74,7 +73,10 @@ export function asksWho(base: string): boolean {
   const stored = readCredentials(base);
   if (!stored || storage.get<string>(pickedKey(base)) === stored.userId)
     return false;
-  return storage.get<string>(leftKey(base)) === stored.userId || tvosAsksWho();
+  return (
+    storage.get<string>(leftKey(base)) === stored.userId ||
+    settings.account.askWho.read()
+  );
 }
 
 /** Who carries on without their PIN: the last user, unless they left for the picker. */
@@ -220,7 +222,7 @@ export function useSessionPhase(base: string, askAll?: () => void) {
   /** Who to pick from as the app opens, or null to carry on as before. */
   const askWho = React.useCallback(
     async (proof: JellyfinClient, left: boolean) => {
-      if (!left && !tvosAsksWho()) return null;
+      if (!left && !settings.account.askWho.read()) return null;
       const users = await proof
         .get<PickableUser[]>('/AIOStreams/Users')
         .catch(() => null);
@@ -248,7 +250,7 @@ export function useSessionPhase(base: string, askAll?: () => void) {
       } else if (
         !target ||
         target.needs ||
-        (tvosAsksWho() && users.length > 1)
+        (settings.account.askWho.read() && users.length > 1)
       ) {
         pick(proof, users);
       } else {
@@ -412,7 +414,7 @@ export function useSessionPhase(base: string, askAll?: () => void) {
       )
         return;
       if (askAll) {
-        if (tvosAsksWho()) void askShared();
+        if (settings.account.askWho.read()) void askShared();
         return;
       }
       void askWho(phase.client, false).then(

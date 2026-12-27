@@ -1,53 +1,15 @@
 /* eslint-disable lingui/no-unlocalized-strings -- the tvOS style's words go through tr() (./i18n), which this rule doesn't know */
 import React from 'react';
-import {
-  Outlet,
-  useChildMatches,
-  useRouter,
-  useRouterState,
-} from '@tanstack/react-router';
-import { cn } from '@aiostreams/ui/core/styling';
+import { useRouter } from '@tanstack/react-router';
+import { BiChevronLeft, BiChevronRight } from 'react-icons/bi';
 import { currentHost } from '../../lib/hosts';
 import { navigate, to } from '../../lib/paths';
-import { toast } from '@/lib/toast';
-import { watchForNewPage } from '../../lib/web-update';
 import { isTextField, runAction, useAction } from '../../lib/input';
-import { useServerEvents } from '@/features/remote/server-events';
-import { PageShown } from '../../lib/page-shown';
-import { markTvosStyle } from '../../lib/tvos-style';
-import { ConnectionNote } from '@/components/shell/unreachable';
-import { PageScroll } from '@/components/shell/page-scroll';
-import { pageName } from '@/components/shell/page-stack';
-import { PagesWork, usePlayerLeaving } from '@/components/shell/layout';
-import {
-  closePlayback,
-  playbackKey,
-  usePlayback,
-} from '../../lib/playback/session';
-import { useSession } from '@/lib/jellyfin/session';
-import { PlayerPage } from '@/app/player/page';
-import { LinkPage } from '@/app/link/page';
-import { ItemMenuHost } from '@/components/media/item-menu';
-import { PartyHost } from '@/features/party/party-host';
-import { PlaylistsHost } from '@/features/playlists/playlists';
-import { RandomPick } from '@/components/media/random-pick';
-import { RemoteSheet } from '@/features/remote/remote-sheet';
-import { RemoteTarget } from '@/features/remote/remote-target';
-import { ReminderHost } from '@/features/live-tv/live-reminders';
-import { VersionPickerProvider } from '@/features/versions/version-picker';
-import { WatchNextSync } from '@/components/shell/watch-next';
-import { GlideLayers } from '@/components/shell/glide-layers';
-import { PinnedTargets } from './parts';
-import { BiChevronLeft, BiChevronRight } from 'react-icons/bi';
-import { MenuOpener, Pinned, useHideSea } from './parts';
-import { tr } from './i18n';
+import { MenuOpener, PinnedTargets, useShowSea } from './parts';
+import { ownPage } from './routes';
 import { Sidebar } from './sidebar';
-import { TabBar, isTabRoot, useSwipeBack } from './tabbar';
-import { TvosOutlet } from './routes';
+import { tr } from './i18n';
 
-const TvosHome = React.lazy(() =>
-  import('./home').then((m) => ({ default: m.TvosHome }))
-);
 const TvosPlayerInfo = React.lazy(() =>
   import('./player-info').then((m) => ({ default: m.PlayerInfo }))
 );
@@ -80,12 +42,8 @@ function somethingLeftOf(el: HTMLElement): boolean {
   return false;
 }
 
-/**
- * A slim glass capsule down the left edge, always there: the menu is that way. Under the pointer it widens and shows
- * an arrow; a click opens the menu. Not focusable, so the remote's Left keeps its own way of opening it.
- */
 // A page's first line: its title, search field or tabs.
-const PAGE_HEADER = '.tv-page-title, .tv-field, .tv-tab, h1';
+const PAGE_HEADER = 'h1';
 
 function pageHeader(): DOMRect | undefined {
   let found: DOMRect | undefined;
@@ -146,7 +104,6 @@ function BackButton({
       data-label={tr('Back')}
       data-tip="below"
       className="tv-glass tv-menu-button tv-back"
-      data-tab-root={isTabRoot(pathname) ? '' : undefined}
       onClick={onBack}
     >
       <BiChevronLeft />
@@ -154,6 +111,7 @@ function BackButton({
   );
 }
 
+/** A slim glass capsule down the left edge: the menu is that way. Not focusable, so the remote's Left keeps its own way of opening it. */
 function EdgeCapsule({ onOpen }: { onOpen: () => void }) {
   return (
     <button
@@ -247,10 +205,6 @@ function usePlayerUpHides() {
 }
 
 /**
- * The tvOS style's frame: Apple TV's sidebar instead of the app's, its own
- * home, and every other page (settings, the player…) as the app has it.
- */
-/**
  * A mouse wheel turns sideways over a row of tabs (genres, seasons) that runs off the screen:
  * their scrollbar is hidden, and only trackpads scroll sideways on their own (Windows mice don't).
  */
@@ -281,37 +235,46 @@ function useWheelSideways() {
   }, []);
 }
 
-export function TvosLayout() {
-  const pathname = useRouterState({ select: (s) => s.location.pathname });
+/** Beside the player rather than in the pages, which it hides. */
+export function TvosPlayerParts({ playing }: { playing: boolean }) {
+  usePlayerUpHides();
+  return (
+    <React.Suspense fallback={null}>
+      {playing && <TvosPlayerInfo />}
+      <TvosScreensaver playing={playing} />
+    </React.Suspense>
+  );
+}
+
+/** Apple TV's menu around the app's own page stack, in place of the app's navigation. */
+export function TvosFrame({
+  pathname,
+  playing,
+  children,
+}: {
+  pathname: string;
+  playing: boolean;
+  children: React.ReactNode;
+}) {
   const onHome = pathname === '/';
-  const entry = useRouterState({
-    select: (s) => s.location.state.__TSR_key ?? s.location.href,
-  });
-  // Kept per visit: going back to its entry shows it again, any other visit starts afresh.
-  const [kept, setKept] = React.useState<string>();
-  if (onHome && kept !== entry) setKept(entry);
-  const playing = useChildMatches({
-    select: (matches) => !!matches[0]?.pathname.startsWith('/play/'),
-  });
-  useServerEvents(playing);
-  useHideSea(playing);
+  const own = ownPage(pathname);
+  useShowSea(own && !playing);
   useWheelSideways();
-  // As upstream's layout: the player is drawn here, and plays on in the mini player where the device allows it.
-  const { user } = useSession();
-  const playback = usePlayback();
-  usePlayerLeaving();
-  React.useEffect(() => closePlayback, [user.Id]);
-  // Menus and dialogs open outside the page, so the whole document says the tvOS style is on.
-  // Left as the setting says when the layout goes (sign-out, who's watching), so those screens keep the look.
-  React.useEffect(() => {
+  React.useLayoutEffect(() => {
     document.documentElement.dataset.tvosBuild = '';
-    return markTvosStyle;
+    return () => {
+      delete document.documentElement.dataset.tvosBuild;
+    };
   }, []);
+  // The app's artwork colours rest under the sea.
+  React.useLayoutEffect(() => {
+    document.documentElement.toggleAttribute('data-tvos-page', own);
+    return () => document.documentElement.removeAttribute('data-tvos-page');
+  }, [own]);
   // The sidebar, as the Apple TV app's: Back at the home (or with nowhere to go back to) opens it, Back again closes it.
   const [sidebar, setSidebar] = React.useState(false);
   const closeSidebar = React.useCallback(() => setSidebar(false), []);
   const openSidebar = React.useCallback(() => setSidebar(true), []);
-  const toggleSidebar = React.useCallback(() => setSidebar((o) => !o), []);
   React.useEffect(() => setSidebar(false), [pathname, playing]);
   // Marks the page while the sidebar is open: the glass behind it goes flat on TVs (ambient.css), redone each frame otherwise.
   React.useEffect(() => {
@@ -409,18 +372,6 @@ export function TvosLayout() {
       window.removeEventListener('pointermove', onMove);
     };
   }, [playing, sidebar]);
-  // A server that hosts the app offers its new release to the tab left open on the old one.
-  React.useEffect(
-    () =>
-      watchForNewPage(() =>
-        toast(tr('A new version is available'), {
-          id: 'new-page',
-          duration: Infinity,
-          action: { label: tr('Reload'), onClick: () => location.reload() },
-        })
-      ),
-    []
-  );
   // The sidebar closes when the mouse leaves it; on Right it closes itself.
   React.useEffect(() => {
     if (!sidebar) return;
@@ -438,7 +389,7 @@ export function TvosLayout() {
     const away = (e: PointerEvent) => {
       if (
         !(e.target as Element | null)?.closest(
-          '.tv-sidebar, .tv-menu-button, .tv-edge-capsule, .tv-tabbar-more'
+          '.tv-sidebar, .tv-menu-button, .tv-edge-capsule'
         )
       )
         setSidebar(false);
@@ -451,32 +402,6 @@ export function TvosLayout() {
     };
   }, [sidebar]);
   useRowMoveMark();
-  usePlayerUpHides();
-  const swipeBack = React.useCallback(() => {
-    if (router.history.canGoBack()) router.history.back();
-  }, [router]);
-  useSwipeBack(swipeBack, !onHome && !playing && !sidebar);
-  // The other pages' code fetched while idle, so a slow TV doesn't fetch it as one opens or playback starts.
-  React.useEffect(() => {
-    const warm = () => {
-      void import('./item');
-      void import('./player-info');
-      void import('./screensaver');
-      void import('./search');
-      void import('./person');
-      void import('./catalog');
-      void import('./library');
-      void import('./history');
-      void import('./calendar');
-    };
-    const idle = window.requestIdleCallback
-      ? window.requestIdleCallback(warm, { timeout: 5000 })
-      : window.setTimeout(warm, 3000);
-    return () => {
-      if (window.cancelIdleCallback) window.cancelIdleCallback(idle);
-      else window.clearTimeout(idle);
-    };
-  }, []);
   // The desktop app's Back leaves full screen before anything else, the player's too; a TV interface stays full screen.
   React.useEffect(() => {
     const host = currentHost();
@@ -502,122 +427,37 @@ export function TvosLayout() {
   }, []);
   return (
     <>
-      {!playing && <PagesWork pathname={pathname} playing={!!playback} />}
-      <div
-        data-ui="shell"
-        data-tvos=""
-        inert={playing}
-        className={cn(playing && 'invisible [content-visibility:hidden]')}
-      >
-        <VersionPickerProvider>
-          <RemoteTarget />
-          <ReminderHost />
-          <RandomPick />
-          <PlaylistsHost />
-          {currentHost().watchNext && <WatchNextSync />}
-          <ItemMenuHost>
-            {!playing && !currentHost().tv && (
-              <TabBar
-                pathname={pathname}
-                moreOpen={sidebar}
-                onMore={toggleSidebar}
-              />
+      {!playing && (
+        <div data-tvos="" className="contents">
+          <Sidebar open={sidebar} pathname={pathname} onClose={closeSidebar} />
+        </div>
+      )}
+      {/* While the sidebar is open the page underneath can't take the focus, as on Apple TV. */}
+      <div inert={sidebar} className="contents">
+        <MenuOpener.Provider value={openSidebar}>
+          <PinnedTargets.Provider value={pinned}>
+            <div ref={setUnder} data-tvos="" className="contents" />
+            {/* Drawn once the places for fixed things exist, so none starts a frame inside the moving page. */}
+            {under && over && children}
+            {!playing && !sidebar && (
+              <div data-tvos="" className="contents">
+                <EdgeCapsule onOpen={openSidebar} />
+                {!onHome && !currentHost().tv && (
+                  <BackButton
+                    pathname={pathname}
+                    onBack={() =>
+                      router.history.canGoBack()
+                        ? router.history.back()
+                        : navigate(to.home, { replace: true })
+                    }
+                  />
+                )}
+              </div>
             )}
-            {!playing && (
-              <Sidebar
-                open={sidebar}
-                pathname={pathname}
-                onClose={closeSidebar}
-              />
-            )}
-            {/* While the sidebar is open the page underneath can't take the focus, as on Apple TV. */}
-            <div inert={sidebar} className="contents">
-              {/* As the app's layout: on TVs the page moves in glide layers, fixed things beside them. */}
-              <MenuOpener.Provider value={openSidebar}>
-                <PinnedTargets.Provider value={pinned}>
-                  <div ref={setUnder} className="contents" />
-                  {/* Drawn once the places for fixed things exist, so none starts a frame inside the moving page. */}
-                  {under && over && (
-                    <GlideLayers name="page">
-                      {/* As the app's: home stays, hidden, under other pages, so going back shows it as it was. */}
-                      {/* Each in its own boundary: a page loading must not hide and redraw the kept home. */}
-                      {kept && (
-                        <div
-                          key={kept}
-                          data-page="home"
-                          inert={!onHome}
-                          className={cn(
-                            !onHome &&
-                              'invisible absolute inset-x-0 top-0 [content-visibility:hidden]'
-                          )}
-                        >
-                          <React.Suspense fallback={null}>
-                            <PageShown.Provider value={onHome}>
-                              <TvosHome />
-                            </PageShown.Provider>
-                          </React.Suspense>
-                          {onHome && <PageScroll />}
-                        </div>
-                      )}
-                      {!onHome && !playing && (
-                        <div key={pathname} data-page={pageName(pathname)}>
-                          <React.Suspense fallback={null}>
-                            <TvosOutlet />
-                          </React.Suspense>
-                          <PageScroll />
-                        </div>
-                      )}
-                    </GlideLayers>
-                  )}
-                  {over && !playing && !sidebar && (
-                    <Pinned>
-                      <EdgeCapsule onOpen={openSidebar} />
-                      {!onHome && !currentHost().tv && (
-                        <BackButton
-                          pathname={pathname}
-                          onBack={() =>
-                            router.history.canGoBack()
-                              ? router.history.back()
-                              : navigate(to.home, { replace: true })
-                          }
-                        />
-                      )}
-                    </Pinned>
-                  )}
-                  <div ref={setOver} className="contents" />
-                </PinnedTargets.Provider>
-              </MenuOpener.Provider>
-            </div>
-          </ItemMenuHost>
-        </VersionPickerProvider>
-        <ConnectionNote />
+            <div ref={setOver} data-tvos="" className="contents" />
+          </PinnedTargets.Provider>
+        </MenuOpener.Provider>
       </div>
-      {playing && <Outlet />}
-      {playback &&
-        ('link' in playback ? (
-          <LinkPage
-            key={playbackKey(playback)}
-            text={playback.link}
-            name={playback.name}
-            startMs={playback.startMs}
-            mini={playback.mini}
-          />
-        ) : (
-          <PlayerPage
-            key={playbackKey(playback)}
-            itemId={playback.itemId}
-            sourceId={playback.sourceId}
-            startMs={playback.startMs}
-            playlist={playback.playlist}
-            mini={playback.mini}
-          />
-        ))}
-      <React.Suspense fallback={null}>
-        {playing && <TvosPlayerInfo />}
-        <TvosScreensaver playing={playing} />
-      </React.Suspense>
-      <PartyHost />
-      <RemoteSheet />
     </>
   );
 }

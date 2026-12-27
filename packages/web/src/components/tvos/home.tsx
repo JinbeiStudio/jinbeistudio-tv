@@ -14,6 +14,7 @@ import {
 import { useFeature } from '@/lib/jellyfin/server-info';
 import { autoSources, interleave } from '@/app/home/page';
 import { cardShape } from '@/lib/artwork/urls';
+import { useArtBackground } from '@/lib/artwork/background';
 import { useNear } from '@/hooks/use-in-view';
 import { useTvosTrailer } from './trailer';
 import { usePageShown } from '../../lib/page-shown';
@@ -229,6 +230,8 @@ const Hero = React.memo(function Hero({
     return () => window.clearInterval(timer);
   }, [held, lowered, shown, saverOn, hero.length, heroSeconds]);
   const current = hero[index % Math.max(hero.length, 1)];
+  // Gives the app's own pages their colours, and its glass panels what they sit on.
+  useArtBackground(followed ?? current);
   // The title's trailer once it rests with the focus on it; the one the page opened on waits longer, untouched.
   const [chosen, setChosen] = React.useState(false);
   const trailer = useTvosTrailer(

@@ -80,7 +80,7 @@ const LIBRARY_SORTS: SortKey[] = [
 
 export type Kind = 'Movie' | 'Series' | 'BoxSet';
 
-export const KINDS: { kind: Kind; label: string; collectionType: string }[] = [
+const KINDS: { kind: Kind; label: string; collectionType: string }[] = [
   {
     kind: 'Movie',
     collectionType: 'movies',
@@ -107,7 +107,7 @@ export const KINDS: { kind: Kind; label: string; collectionType: string }[] = [
 /** Stands for "no filter" in the picker, which has no empty option. */
 const ALL = '\u0000all';
 
-export function kindOf(view: BaseItemDto | undefined): Kind | undefined {
+function kindOf(view: BaseItemDto | undefined): Kind | undefined {
   return KINDS.find((k) => k.collectionType === view?.CollectionType)?.kind;
 }
 

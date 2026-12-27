@@ -23,11 +23,11 @@ const FR: Record<string, string> = {
   Reload: 'Recharger',
   Discover: 'Découvrir',
   Search: 'Rechercher',
-  Library: 'Bibliothèque',
+  Favourites: 'Favoris',
   'Live TV': 'TV en direct',
   Channels: 'Chaînes',
   Calendar: 'Calendrier',
-  History: 'Historique',
+  Activity: 'Activité',
   Settings: 'Réglages',
   Theme: 'Thème',
   Ocean: 'Océan',
@@ -141,8 +141,8 @@ const FR: Record<string, string> = {
   'No results for “{term}”': 'Aucun résultat pour « {term} »',
   // Theme setting
   Interface: 'Interface',
-  "Apple TV's look, or the app's own pages. Kept on this device.":
-    "L'apparence de l'Apple TV, ou les pages de l'app. Gardé sur cet appareil.",
+  "Apple TV's look for home, title pages, the menu and the player, or the app's own.":
+    "L'apparence de l'Apple TV pour l'accueil, les fiches, le menu et le lecteur, ou celle de l'app.",
 };
 
 /*

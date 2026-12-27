@@ -443,7 +443,7 @@ export const INTERFACE_STYLES = ['tvos', 'aiostreams'] as const;
 export type InterfaceStyle = (typeof INTERFACE_STYLES)[number];
 
 /** The tvOS style's backdrop: Jinbei's sea, plain near-black (Cinema), or Glasshouse Home's glows or lights. */
-export const SEA_THEMES = ['ocean', 'cinema', 'halo', 'particles'] as const;
+export const SEA_THEMES = ['particles', 'halo', 'cinema', 'ocean'] as const;
 export type SeaTheme = (typeof SEA_THEMES)[number];
 
 /*
@@ -600,7 +600,7 @@ export const settings = {
     /** The tvOS style's backdrop, picked at the bottom of its sidebar; kept per device. */
     seaTheme: device<SeaTheme>(
       'aiostreams-web-theme-sea',
-      'ocean',
+      'particles',
       SEA_THEMES
     ),
     cssItems: synced<CssItem[]>(
@@ -637,7 +637,7 @@ export const settings = {
         return pages.length ? pages.join(',') : 'none';
       }
     ),
-    artGlass: device<boolean>('aiostreams-web-theme-art-glass', false),
+    artGlass: device<boolean>('aiostreams-web-theme-art-glass', true),
   },
   playback: {
     autoPlayFirst: syncedFlag('autoPlayFirst', true, [
@@ -913,12 +913,9 @@ export const settings = {
   },
   account: {
     /** Opens on who's watching rather than straight in as the last user. */
-    askWho: device<boolean>(
-      'aiostreams-web-account-ask-who',
-      false,
-      undefined,
-      ['aiostreams-web-ask-who']
-    ),
+    askWho: device<boolean>('aiostreams-web-account-ask-who', true, undefined, [
+      'aiostreams-web-ask-who',
+    ]),
   },
   app: {
     updateChannel: local(

@@ -1,192 +1,6 @@
-/* The app's pop-ups, side sheets, dialogs, toasts and tooltips in tvOS glass, sized in vw like the rest of the style. */
-
-/*
- * Every pop-up as a tvOS menu: the player's subtitle, audio, speed… menus and
- * other dropdowns, popovers and side sheets become frosted glass panels with
- * large rows, the focused row white, the chosen one marked with its check.
- */
-html[data-tvos-build] .UI-DropdownMenu__root,
-html[data-tvos-build] .UI-DropdownMenu__subContent,
-html[data-tvos-build] .UI-Popover__root {
-  min-width: 19.5vw;
-  padding: 0.6vw !important;
-  border: 0 !important;
-  border-radius: 1.73vw !important;
-  color: #fff;
-  background: rgba(118, 120, 130, 0.36) !important;
-  backdrop-filter: blur(40px) saturate(1.8) brightness(1.18);
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.12),
-    inset 0 1px 0 rgba(255, 255, 255, 0.3),
-    0 1.73vw 3.47vw rgba(0, 0, 0, 0.5) !important;
-}
-html[data-tvos-build] .UI-DropdownMenu__label {
-  padding: 0.43vw 0.87vw 0.6vw;
-  font-size: 0.92vw;
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.55);
-}
-html[data-tvos-build] .UI-DropdownMenu__item,
-html[data-tvos-build] .UI-DropdownMenu__subTrigger {
-  gap: 0.76vw;
-  padding: 0.76vw 0.92vw;
-  border-radius: 1.03vw;
-  font-size: 1.1vw;
-  font-weight: 500;
-  transition:
-    transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1.2),
-    background 0.15s ease,
-    color 0.15s ease;
-}
-html[data-tvos-build] .UI-DropdownMenu__item > svg {
-  font-size: 1.25vw;
-}
-html[data-tvos-build] .UI-DropdownMenu__item:focus,
-html[data-tvos-build] .UI-DropdownMenu__item[data-highlighted],
-html[data-tvos-build] .UI-DropdownMenu__subTrigger:focus,
-html[data-tvos-build] .UI-DropdownMenu__subTrigger[data-state='open'] {
-  background: rgba(255, 255, 255, 0.95) !important;
-  color: #000 !important;
-  transform: scale(1.02);
-}
-html[data-tvos-build] .UI-DropdownMenu__item:focus *,
-html[data-tvos-build] .UI-DropdownMenu__item[data-highlighted] * {
-  color: inherit !important;
-}
-html[data-tvos-build] .UI-DropdownMenu__separator,
+/* The player's own cards and notices; the pop-ups are the app's frosted glass (styles.css). */
 html[data-tvos-build] [data-ui='player-menu-pages'] {
   border-color: rgba(255, 255, 255, 0.12) !important;
-}
-html[data-tvos-build] .UI-DropdownMenu__root:focus-visible:not(#_),
-html[data-tvos-build] .UI-DropdownMenu__item:focus-visible:not(#_),
-html[data-tvos-build] .UI-Popover__root:focus-visible:not(#_) {
-  outline: none !important;
-}
-/* Side sheets (episodes, playlist, details…) as tvOS's glass panels. */
-html[data-tvos-build] .UI-Drawer__content {
-  border: 0 !important;
-  color: #fff;
-  background: rgba(118, 120, 130, 0.36) !important;
-  backdrop-filter: blur(48px) saturate(1.8) brightness(1.18);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.25),
-    0 0 4.33vw rgba(0, 0, 0, 0.45) !important;
-}
-/* The drawer's side is a class: end-0 (right), start-0 (left), bottom-0. */
-html[data-tvos-build] .UI-Drawer__content.end-0,
-html[data-tvos-build] .UI-Drawer__content.start-0 {
-  top: 1.08vw !important;
-  bottom: 1.08vw !important;
-  height: auto !important;
-  border-radius: 1.95vw !important;
-}
-html[data-tvos-build] .UI-Drawer__content.end-0 {
-  inset-inline-end: 1.08vw !important;
-}
-html[data-tvos-build] .UI-Drawer__content.start-0 {
-  inset-inline-start: 1.08vw !important;
-}
-html[data-tvos-build] .UI-Drawer__content.bottom-0 {
-  left: 1.08vw !important;
-  right: 1.08vw !important;
-  bottom: 1.08vw !important;
-  width: auto !important;
-  border-radius: 1.95vw !important;
-}
-html[data-tvos-build] .UI-Drawer__title {
-  font-size: 1.62vw;
-  font-weight: 700;
-}
-
-/*
- * Dialogs, toasts and tooltips as tvOS's glass: centred dialogs (confirmations,
- * details, watch together, play on another device, random pick, playlists,
- * rating…) become frosted panels; the versions list and player Info keep their
- * own placement above, these rules only set the look.
- */
-html[data-tvos-build] .UI-Modal__overlay {
-  background: rgba(0, 0, 0, 0.45) !important;
-  backdrop-filter: none !important;
-}
-/* Chromium blurs only up to a will-change: opacity ancestor, so the open panels blurred the dark overlay, not the page; kept for the closing fade. */
-html[data-tvos-build] .UI-Modal__overlay[data-state='open'] {
-  will-change: auto;
-}
-html[data-tvos-build] .UI-Modal__content {
-  border: 0 !important;
-  border-radius: 2.17vw !important;
-  color: #fff;
-  background: rgba(118, 120, 130, 0.36) !important;
-  backdrop-filter: blur(48px) saturate(1.8) brightness(1.18);
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.1),
-    inset 0 1px 0 rgba(255, 255, 255, 0.3),
-    0 2.17vw 4.33vw rgba(0, 0, 0, 0.5) !important;
-}
-html[data-tvos-build] .UI-Modal__title {
-  font-size: 1.62vw;
-  font-weight: 700;
-}
-html[data-tvos-build] .UI-Modal__content:focus-visible:not(#_) {
-  outline: none !important;
-}
-/* Their buttons: glass pills, white when focused. */
-html[data-tvos-build]
-  .UI-Modal__content
-  button:not([role='switch']):not([role='tab']):not([data-ui='version-play']) {
-  border-radius: 999px;
-}
-html[data-tvos-build] .UI-Modal__close {
-  width: 2.6vw;
-  height: 2.6vw;
-  border-radius: 999px !important;
-  background: rgba(255, 255, 255, 0.1) !important;
-}
-html[data-tvos-build] .UI-Modal__content button:focus-visible:not(#_),
-html[data-tvos-build] .UI-Modal__close:focus-visible:not(#_) {
-  outline: none !important;
-  background: rgba(255, 255, 255, 0.95) !important;
-  color: #000 !important;
-}
-
-/* Toasts: a small glass capsule; its kind (done, warning, error) only a faint tint. */
-html[data-tvos-build] [data-sonner-toast] {
-  border: 0 !important;
-  border-radius: 1.52vw !important;
-  color: #fff !important;
-  background-image: none !important;
-  background-color: rgba(118, 120, 130, 0.38) !important;
-  backdrop-filter: blur(36px) saturate(1.8) brightness(1.18);
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.12),
-    inset 0 1px 0 rgba(255, 255, 255, 0.3),
-    0 1.08vw 2.6vw rgba(0, 0, 0, 0.45) !important;
-}
-html[data-tvos-build] [data-sonner-toast][data-type='success'] {
-  background-color: rgba(52, 140, 92, 0.42) !important;
-}
-html[data-tvos-build] [data-sonner-toast][data-type='warning'] {
-  background-color: rgba(176, 134, 40, 0.42) !important;
-}
-html[data-tvos-build] [data-sonner-toast][data-type='error'] {
-  background-color: rgba(186, 62, 66, 0.42) !important;
-}
-html[data-tvos-build] [data-sonner-toast] [data-button] {
-  border-radius: 999px !important;
-  background: rgba(255, 255, 255, 0.95) !important;
-  color: #000 !important;
-}
-
-/* Tooltips: a small glass label. */
-html[data-tvos-build] .UI-Tooltip__root {
-  border: 0 !important;
-  border-radius: 0.87vw !important;
-  color: #fff !important;
-  background: rgba(118, 120, 130, 0.41) !important;
-  backdrop-filter: blur(24px) saturate(1.8) brightness(1.18);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.25),
-    0 0.65vw 1.52vw rgba(0, 0, 0, 0.4) !important;
 }
 
 /*
@@ -198,8 +12,8 @@ html[data-tvos-build] [data-ui='next-episode-card'] {
   border: 0 !important;
   border-radius: 1.73vw !important;
   color: #fff;
-  background: rgba(118, 120, 130, 0.36) !important;
-  backdrop-filter: blur(40px) saturate(1.8) brightness(1.18);
+  background: rgb(14 14 18 / 0.55) !important;
+  backdrop-filter: blur(24px) saturate(1.8);
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.12),
     inset 0 1px 0 rgba(255, 255, 255, 0.3),
@@ -222,7 +36,7 @@ html[data-tvos-build] [data-ui='still-watching'] {
 html[data-tvos-build] [data-ui='still-watching'] > div {
   padding: 1.73vw;
   border-radius: 2.17vw;
-  background: rgba(118, 120, 130, 0.32);
+  background: rgb(14 14 18 / 0.55);
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.1),
     inset 0 1px 0 rgba(255, 255, 255, 0.28);
@@ -256,8 +70,8 @@ html[data-tvos-build]
   > span,
 html[data-tvos-build] [data-ui='player-scrub'] > div {
   color: #fff;
-  background: rgba(118, 120, 130, 0.32) !important;
-  backdrop-filter: blur(30px) saturate(1.8) brightness(1.18);
+  background: rgb(14 14 18 / 0.55) !important;
+  backdrop-filter: blur(24px) saturate(1.8);
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.12),
     inset 0 1px 0 rgba(255, 255, 255, 0.3);
@@ -270,4 +84,9 @@ html[data-tvos-build] [data-ui='player-scrub'] > div {
 html[data-tvos-build] [data-ui='playlist-action'][data-active] {
   background: rgba(255, 255, 255, 0.92) !important;
   color: #000 !important;
+}
+
+/* Over the film, the app's dimming would leave its glass panels nothing but black to frost. */
+html[data-tvos-build].playing :is(.UI-Drawer__overlay, .UI-Modal__overlay) {
+  background: rgb(0 0 0 / 0.2);
 }

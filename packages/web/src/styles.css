@@ -453,7 +453,7 @@ html[data-pointer-focus] :focus-visible [data-focus-frame] {
   background-color: var(--background);
 }
 .glass-surface:not([data-surface='solid']),
-html[data-art-wash][data-art-glass]:not(.playing)
+html[data-art-glass]
   :is(
     .UI-Popover__root,
     .UI-DropdownMenu__root,

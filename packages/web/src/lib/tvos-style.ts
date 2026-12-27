@@ -1,21 +1,11 @@
+import { useMediaQuery } from '@aiostreams/ui/hooks/media-query';
+import { tvLayout, useTouchScreen } from './device';
 import { settings, useSetting } from './settings';
 
-/** Whether the pages take Apple TV's look, as chosen in the theme settings. */
+/** Whether home, title pages, the menu and the player take Apple TV's look: on computers and TVs, never on a phone or tablet. */
 export function useTvosStyle(): boolean {
-  return useSetting(settings.theme.interfaceStyle)[0] === 'tvos';
-}
-
-/** Marks the document before anything draws, so screens outside the session (who's watching) take the look too. */
-export function markTvosStyle(): void {
-  if (settings.theme.interfaceStyle.read() === 'tvos')
-    document.documentElement.dataset.tvosBuild = '';
-  else delete document.documentElement.dataset.tvosBuild;
-}
-
-/** tvOS asks who's watching each time it opens, as the app does when its own setting asks it to. */
-export function asksWho(): boolean {
-  return (
-    settings.account.askWho.read() ||
-    settings.theme.interfaceStyle.read() === 'tvos'
-  );
+  const [style] = useSetting(settings.theme.interfaceStyle);
+  const wide = useMediaQuery('(min-width: 1024px)');
+  const touch = useTouchScreen();
+  return style === 'tvos' && (tvLayout() || (wide && !touch));
 }

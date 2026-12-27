@@ -48,6 +48,8 @@ import { useFeature } from '@/lib/jellyfin/server-info';
 import { fullTitle } from '../../lib/format';
 import { useSession } from '@/lib/jellyfin/session';
 import { landscapeUrls } from '@/lib/artwork/urls';
+import { useArtBackground } from '@/lib/artwork/background';
+import { usePageShown } from '@/lib/page-shown';
 import { Artwork } from '@/components/media/cards';
 import { useExternalReturn } from '../../lib/playback/external-return';
 import {
@@ -60,7 +62,7 @@ import {
   unavailableLabel,
   untilLabel,
 } from '../../lib/format';
-import { itemPath, navigate, to } from '../../lib/paths';
+import { navigate, to } from '../../lib/paths';
 import { formatLocale } from '../../lib/i18n';
 import { airsLine } from '@/app/item/_components/details';
 import { linksFor } from '@/app/item/_components/header';
@@ -113,6 +115,7 @@ export function TvosItem({
 }) {
   const itemQuery = useItem(itemId, { page: true });
   const item = itemQuery.data;
+  useArtBackground(item);
   // As Apple TV: a spinner until the details and the artwork are both in, then the page shows whole.
   const [artReady, setArtReady] = React.useState(false);
   const onArtReady = React.useCallback(() => setArtReady(true), []);
@@ -497,11 +500,12 @@ function ItemBackdrop({
   onTrailer: (trailer: TvosTrailer) => void;
 }) {
   const focused = useFocusInside(lowerRef);
-  const scrolled = useScrolledDown();
+  const shown = usePageShown();
+  const scrolled = useScrolledDown(shown);
   const lowered = focused || scrolled;
   // As the app's title page: the trailer once the page sits untouched at its top.
   const trailer = useTvosTrailer(
-    !lowered && !props.waiting ? props.item : null,
+    shown && !lowered && !props.waiting ? props.item : null,
     'item',
     { restMs: ITEM_REST_MS, untouched: true }
   );
@@ -515,7 +519,7 @@ function ItemBackdrop({
       <Backdrop {...props} lowered={lowered} ambient />
       <CollectionVideo
         item={props.item}
-        shown={!lowered && !props.waiting && !playing && !loading}
+        shown={shown && !lowered && !props.waiting && !playing && !loading}
       />
       {trailer.preview}
     </>

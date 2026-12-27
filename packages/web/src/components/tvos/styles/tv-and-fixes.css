@@ -93,13 +93,6 @@ html[data-tvos-build][data-tv] :is(.tv-tag, .tv-watched) {
   flex: none;
 }
 
-/* Discover's catalogs: on as many lines as they need, so none scrolls off and every line starts at the gutter. */
-.tv-tabs-wrap {
-  flex-wrap: wrap;
-  overflow: visible;
-  row-gap: 0.7vw;
-}
-
 /* A long row's places for cards not drawn, as wide as the cards until one is measured. */
 .tv-card-hold[data-shape='poster'] {
   width: 12vw;
@@ -139,9 +132,6 @@ html[data-tvos-build][data-tv]
   [data-ui='player-controls']:not([data-paused])
   [data-ui='player-button']:not(:focus-visible) {
   background: rgba(118, 120, 130, 0.42) !important;
-}
-html[data-tvos-build][data-tv].playing .UI-Tooltip__root {
-  backdrop-filter: none !important;
 }
 /* TVs: focus changes colour and shadow at once; only lifts and fades ease, which the GPU does. An eased background, colour or shadow made the TV restyle, repaint and commit on every frame (calendar presses paused 80–130 ms; the player's buttons cost ~100 ms of main thread a press). */
 html[data-tvos-build][data-tv]

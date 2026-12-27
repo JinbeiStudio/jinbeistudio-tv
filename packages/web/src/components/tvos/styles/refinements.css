@@ -1,56 +1,5 @@
 /* Grids and person pages, then the player, hero and top bar matched to Apple's tvOS 27 screenshots. */
 
-/* Full pages of posters (a catalog, a person's work), and a person's header. */
-.tv-gutter-grid {
-  padding: 1.8vw var(--tv-gutter) 0;
-}
-.tv-flush {
-  margin-left: 0 !important;
-  padding-left: 0 !important;
-}
-.tv-person-head {
-  display: flex;
-  gap: 3vw;
-  align-items: flex-start;
-  padding: 0 var(--tv-gutter) 1vw;
-}
-.tv-person-photo {
-  flex: none;
-  width: 13vw;
-  height: 13vw;
-  border-radius: 50%;
-  overflow: hidden;
-  background: rgba(255, 255, 255, 0.08);
-  box-shadow:
-    0 1.2vw 2.4vw rgba(0, 0, 0, 0.5),
-    inset 0 1px 0 rgba(255, 255, 255, 0.3);
-}
-.tv-person-photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.tv-person-text {
-  display: flex;
-  flex-direction: column;
-  gap: 0.8vw;
-  max-width: 60vw;
-  padding-top: 1vw;
-}
-.tv-person-bio {
-  margin: 0;
-  font-size: 1.1vw;
-  line-height: 1.55;
-  color: rgba(255, 255, 255, 0.8);
-  display: -webkit-box;
-  -webkit-line-clamp: 5;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-.tv-page-title .tv-tag {
-  vertical-align: 0.6vw;
-}
-
 /* External links: the link itself is one round glass button; the app's icon button inside it draws nothing of its own. */
 .tv-links [data-ui='external-links'] {
   gap: 0.7vw !important;
@@ -77,15 +26,6 @@
 }
 .tv-links a[data-ui='external-link'] svg {
   font-size: 1.5vw;
-}
-
-/* A tab that opens something (Playlists, Downloads) rather than filtering. */
-.tv-tab-action {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5vw;
-  margin-left: 0.6vw;
-  background: rgba(255, 255, 255, 0.08);
 }
 
 /*
@@ -179,7 +119,6 @@ html[data-tvos-build] {
 /* The hero's buttons, the top bar, tabs that open something and See all: the same dark glass, as Apple's. */
 .tv-top .tv-glass,
 .tv-hero .tv-button,
-.tv-tab-action,
 .tv-see-all .tv-art {
   background: var(--tv-glass);
 }

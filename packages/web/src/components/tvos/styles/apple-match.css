@@ -51,13 +51,11 @@
 }
 
 /* The tag centred on the title's line. */
-.tv-row h2,
-.tv-page-title {
+.tv-row h2 {
   display: flex;
   align-items: center;
 }
-.tv-row h2 .tv-tag,
-.tv-page-title .tv-tag {
+.tv-row h2 .tv-tag {
   vertical-align: baseline;
   margin-left: 0.8vw;
   /* Centred on the letters, not the line box, which leaves room above them for accents. */
@@ -104,7 +102,7 @@ html[data-tvos-build] .tv-person:hover .tv-art {
 html[data-tvos-build] {
   --tv-activity: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20x%3D%2246%22%20y%3D%226%22%20width%3D%228%22%20height%3D%2226%22%20rx%3D%224%22%20fill%3D%22white%22%20opacity%3D%220.08%22%20transform%3D%22rotate%280%2050%2050%29%22%2F%3E%3Crect%20x%3D%2246%22%20y%3D%226%22%20width%3D%228%22%20height%3D%2226%22%20rx%3D%224%22%20fill%3D%22white%22%20opacity%3D%220.17%22%20transform%3D%22rotate%2830%2050%2050%29%22%2F%3E%3Crect%20x%3D%2246%22%20y%3D%226%22%20width%3D%228%22%20height%3D%2226%22%20rx%3D%224%22%20fill%3D%22white%22%20opacity%3D%220.25%22%20transform%3D%22rotate%2860%2050%2050%29%22%2F%3E%3Crect%20x%3D%2246%22%20y%3D%226%22%20width%3D%228%22%20height%3D%2226%22%20rx%3D%224%22%20fill%3D%22white%22%20opacity%3D%220.33%22%20transform%3D%22rotate%2890%2050%2050%29%22%2F%3E%3Crect%20x%3D%2246%22%20y%3D%226%22%20width%3D%228%22%20height%3D%2226%22%20rx%3D%224%22%20fill%3D%22white%22%20opacity%3D%220.42%22%20transform%3D%22rotate%28120%2050%2050%29%22%2F%3E%3Crect%20x%3D%2246%22%20y%3D%226%22%20width%3D%228%22%20height%3D%2226%22%20rx%3D%224%22%20fill%3D%22white%22%20opacity%3D%220.50%22%20transform%3D%22rotate%28150%2050%2050%29%22%2F%3E%3Crect%20x%3D%2246%22%20y%3D%226%22%20width%3D%228%22%20height%3D%2226%22%20rx%3D%224%22%20fill%3D%22white%22%20opacity%3D%220.58%22%20transform%3D%22rotate%28180%2050%2050%29%22%2F%3E%3Crect%20x%3D%2246%22%20y%3D%226%22%20width%3D%228%22%20height%3D%2226%22%20rx%3D%224%22%20fill%3D%22white%22%20opacity%3D%220.67%22%20transform%3D%22rotate%28210%2050%2050%29%22%2F%3E%3Crect%20x%3D%2246%22%20y%3D%226%22%20width%3D%228%22%20height%3D%2226%22%20rx%3D%224%22%20fill%3D%22white%22%20opacity%3D%220.75%22%20transform%3D%22rotate%28240%2050%2050%29%22%2F%3E%3Crect%20x%3D%2246%22%20y%3D%226%22%20width%3D%228%22%20height%3D%2226%22%20rx%3D%224%22%20fill%3D%22white%22%20opacity%3D%220.83%22%20transform%3D%22rotate%28270%2050%2050%29%22%2F%3E%3Crect%20x%3D%2246%22%20y%3D%226%22%20width%3D%228%22%20height%3D%2226%22%20rx%3D%224%22%20fill%3D%22white%22%20opacity%3D%220.92%22%20transform%3D%22rotate%28300%2050%2050%29%22%2F%3E%3Crect%20x%3D%2246%22%20y%3D%226%22%20width%3D%228%22%20height%3D%2226%22%20rx%3D%224%22%20fill%3D%22white%22%20opacity%3D%221.00%22%20transform%3D%22rotate%28330%2050%2050%29%22%2F%3E%3C%2Fsvg%3E');
 }
-html[data-tvos-build] .UI-LoadingSpinner__icon,
+:is([data-tvos], html[data-tvos-build].playing) .UI-LoadingSpinner__icon,
 html[data-tvos-build] [data-ui='player-cover-bar'] {
   width: 2.6vw;
   min-width: 28px;
@@ -118,7 +116,7 @@ html[data-tvos-build] [data-ui='player-cover-bar'] {
   overflow: visible;
   animation: tv-activity 1s steps(12) infinite !important;
 }
-html[data-tvos-build] .UI-LoadingSpinner__icon > *,
+:is([data-tvos], html[data-tvos-build].playing) .UI-LoadingSpinner__icon > *,
 html[data-tvos-build] [data-ui='player-cover-bar'] > * {
   display: none;
 }

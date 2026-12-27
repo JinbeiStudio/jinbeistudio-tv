@@ -4,16 +4,7 @@
  * ripples and snow are one canvas, so a TV composites it and the depth shade, not nine layers; it holds still under a page's
  * artwork (data-art) and with reduced motion (SeaScene in parts.tsx).
  */
-
-/* Screens that paint their own background would cover the sea: sign-in and who's watching. */
-html[data-tvos-build] [data-page='sign-in'] {
-  background: transparent !important;
-}
 /* One sea under every screen, its water and light drawn once into canvases a TV only moves. */
-/* The shell's own grey (base.css) would cover it. */
-html[data-tvos-build] [data-tvos][data-ui='shell'] {
-  background: transparent;
-}
 html[data-tvos-build] .tv-sea-layer {
   position: fixed;
   inset: 0;
@@ -30,20 +21,6 @@ html[data-tvos-build] .tv-sea-layer .tv-sea-scene {
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-/* The school of small fish, at full size so they stay sharp, fading in once the page has settled; sized
-   to the school and moved with it each frame (drawFish in parts.tsx). */
-html[data-tvos-build] .tv-sea-layer .tv-sea-fish {
-  position: absolute;
-  left: 0;
-  top: 0;
-  transform-origin: 0 0;
-  will-change: transform;
-  opacity: 0;
-  transition: opacity 1.2s ease;
-}
-html[data-tvos-build] .tv-sea-layer .tv-sea-fish.is-drawn {
-  opacity: 1;
 }
 
 /* Glasshouse Home's Particles or Halo in place of the sea (AmbientLayer in parts.tsx), fading in when picked. */
@@ -113,12 +90,6 @@ html[data-tvos-build] .tv-backdrop[data-ambient][data-lowered]::after {
   opacity: 0 !important;
   transform: scale(1.06);
 }
-/* The spinner shown while the app opens (app.tsx's loading screen, right under #root): over the sea, not the plain grey. */
-html[data-tvos-build] #root > div > div > .UI-LoadingOverlay__overlay {
-  position: fixed;
-  background: transparent;
-  backdrop-filter: none;
-}
 /* On TVs the page's glass behind an open sidebar shows its tint only: each change in the menu made the TV redo every blur under it. */
 html[data-tvos-build][data-tv][data-sidebar]
   :is(
@@ -134,12 +105,17 @@ html[data-tvos-build][data-tv][data-sidebar]
   ) {
   backdrop-filter: none !important;
 }
-/* A settings tab comes in by its slide only: while it fades, its glass can't see the sea and shows grey, then turns blue once the fade ends. */
-html[data-tvos-build] [data-ui='settings-panel'] {
-  opacity: 1 !important;
-}
 
 /* Cinema: plain near-black, nothing moving and nothing drawn; the app's own dark background (ui/theme.css). */
 html[data-tvos-build] .tv-sea-layer.tv-cinema {
   background: #070707;
+}
+
+/* The app's artwork colours, unseen under the sea, aren't drawn. */
+html[data-tvos-page] [data-ui='page-background'] > [data-ui='art-wash'] {
+  display: none;
+}
+/* The app's own pages keep clear of the menu's edge and the back button. */
+html[data-tvos-build] [data-page]:not([data-page='home'], [data-page='item']) {
+  padding-inline-start: 4.5rem;
 }

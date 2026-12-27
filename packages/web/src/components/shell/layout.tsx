@@ -57,7 +57,9 @@ import { ReminderHost } from '@/features/live-tv/live-reminders';
 import { RandomPick } from '@/components/media/random-pick';
 import { ItemMenuHost } from '@/components/media/item-menu';
 import { PlayerPage } from '@/app/player/page';
+import { useNewPageNotice } from '@/lib/web-update';
 import { useTvosStyle } from '@/lib/tvos-style';
+import { TvosFrame, TvosPlayerParts } from '@/components/tvos/frame';
 import { LinkPage } from '@/app/link/page';
 import { GlideLayers } from './glide-layers';
 import { NewAppNotice, packagedTv } from './new-app-notice';
@@ -142,23 +144,8 @@ const go = (path: string) => () => {
   navigate(path);
 };
 
-/** The frame every page sits in: the usual one, or with the tvOS style its own full-screen one. */
 export function WebLayout() {
-  return useTvosStyle() ? (
-    <React.Suspense fallback={null}>
-      <TvosLayout />
-    </React.Suspense>
-  ) : (
-    <DefaultLayout />
-  );
-}
-
-// The tvOS style's frame, in its own file, loaded only when that style is chosen.
-const TvosLayout = React.lazy(() =>
-  import('@/components/tvos/layout').then((m) => ({ default: m.TvosLayout }))
-);
-
-function DefaultLayout() {
+  const tvos = useTvosStyle();
   const { switchUser, user } = useSession();
   const several = useCanSwitch();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -197,11 +184,13 @@ function DefaultLayout() {
   const [railShape] = useSetting(settings.interface.railShape);
   const [railNames] = useSetting(settings.interface.railNames);
   // What wide screens show; narrow ones always have the bar.
-  const nav = tvLayout()
-    ? (`tv-${tvNavigation}` as const)
-    : touch
-      ? touchNavigation
-      : desktopNavigation;
+  const nav = tvos
+    ? 'tvos'
+    : tvLayout()
+      ? (`tv-${tvNavigation}` as const)
+      : touch
+        ? touchNavigation
+        : desktopNavigation;
   const top = nav === 'tv-top' || nav === 'top';
   const shape = nav === 'rail' || nav === 'tv-rail' ? railShape : undefined;
   const side = nav === 'sidebar' || shape === 'docked';
@@ -306,6 +295,12 @@ function DefaultLayout() {
       'lg:ps-[calc(2.5rem+env(safe-area-inset-left))]',
     shape === 'floating' &&
       'lg:ps-[calc(var(--side-bar)+env(safe-area-inset-left))]'
+  );
+
+  const pages = (
+    <GlideLayers name="page">
+      <PageStack className={page} covered={playing} />
+    </GlideLayers>
   );
 
   return (
@@ -426,15 +421,19 @@ function DefaultLayout() {
                   <PlaylistsHost />
                   {currentHost().watchNext && <WatchNextSync />}
                   <ItemMenuHost>
-                    <GlideLayers name="page">
-                      <PageStack className={page} covered={playing} />
-                    </GlideLayers>
+                    {tvos ? (
+                      <TvosFrame pathname={pathname} playing={playing}>
+                        {pages}
+                      </TvosFrame>
+                    ) : (
+                      pages
+                    )}
                   </ItemMenuHost>
                 </VersionPickerProvider>
               </AppLayoutContent>
             </AppLayout>
           </AppLayout>
-          {!tvLayout() && (
+          {!tvLayout() && !tvos && (
             <MobileNav
               items={items}
               places={[
@@ -474,6 +473,7 @@ function DefaultLayout() {
             mini={playback.mini}
           />
         ))}
+      {tvos && <TvosPlayerParts playing={playing} />}
       <PartyHost />
       <RemoteSheet />
     </>
@@ -484,7 +484,7 @@ function DefaultLayout() {
  * Tells the playback which way its page closed, by the history entry it left
  * for: an earlier one is Back.
  */
-export function usePlayerLeaving() {
+function usePlayerLeaving() {
   const onPlayer = useChildMatches({
     select: (matches) =>
       /^\/play\/(?!trailer\/)/.test(matches[0]?.pathname ?? ''),
@@ -508,7 +508,7 @@ export function usePlayerLeaving() {
 }
 
 /** What runs while pages are open, and stops while the player is; downloads start nothing new while the mini player plays. */
-export function PagesWork({
+function PagesWork({
   pathname,
   playing,
 }: {
@@ -517,6 +517,7 @@ export function PagesWork({
 }) {
   useDiscordBrowsing(pathname);
   usePendingStops();
+  useNewPageNotice();
   useWebGpuWarmUp();
   useAction('search', () => navigate(to.search()));
   useAction('home', () => navigate(to.home));

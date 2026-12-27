@@ -52,7 +52,7 @@ import { PeopleRow } from '@/components/media/people';
 const SUGGESTIONS = 5;
 const SEARCH_AFTER_MS = 1000;
 
-export function nameWords(text: string): string[] {
+function nameWords(text: string): string[] {
   return (
     text
       .normalize('NFD')
@@ -403,7 +403,7 @@ function LinkRow({ link, text }: { link: PlayLink; text: string }) {
 }
 
 /** Offers the suggestions on the on-screen keyboard too, where a remote can reach them while typing. */
-export function useKeyboardCompletions(names: string[]) {
+function useKeyboardCompletions(names: string[]) {
   const show = currentHost().keyboardCompletions;
   const key = names.join('\n');
   React.useEffect(() => {
@@ -493,7 +493,7 @@ function ResultRow({
   );
 }
 
-export function useVoice(
+function useVoice(
   onHeard: (heard: string) => void,
   onWords: (words: string) => void
 ) {

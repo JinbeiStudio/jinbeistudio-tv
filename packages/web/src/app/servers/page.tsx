@@ -31,8 +31,6 @@ import { tvLayout } from '@/lib/device';
 import { JellyfinClient } from '@/lib/jellyfin/client';
 import { readCredentials } from '@/lib/jellyfin/credentials';
 import { endSession } from '@/lib/jellyfin/session';
-import { tr } from '@/components/tvos/i18n';
-import { useTvosStyle } from '@/lib/tvos-style';
 import {
   checkServer,
   findServer,
@@ -65,7 +63,6 @@ function AddServer({
   onAdded(server: SavedServer): void;
   onBack?: () => void;
 }) {
-  const tvos = useTvosStyle();
   const [address, setAddress] = React.useState(initial ?? '');
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
@@ -93,21 +90,17 @@ function AddServer({
     >
       <div className="space-y-1 text-center">
         <h1 data-ui="page-title" className="text-xl font-semibold">
-          {tvos ? tr('Add your profile') : <Trans>Add a server</Trans>}
+          <Trans>Add a server</Trans>
         </h1>
         <p className="text-sm text-[--muted]">
-          {tvos ? (
-            tr('Type the address you were given to open your profile.')
-          ) : (
-            <Trans>
-              The address of the AIOStreams instance where you set up your
-              addon. Other Jellyfin servers work too.
-            </Trans>
-          )}
+          <Trans>
+            The address of the AIOStreams instance where you set up your addon.
+            Other Jellyfin servers work too.
+          </Trans>
         </p>
       </div>
       <TextInput
-        label={tvos ? tr('Profile address') : t`Server address`}
+        label={t`Server address`}
         placeholder="https://aiostreams.example.com"
         value={address}
         onValueChange={setAddress}
