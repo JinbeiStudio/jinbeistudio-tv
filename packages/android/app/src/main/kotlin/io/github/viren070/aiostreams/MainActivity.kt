@@ -85,7 +85,8 @@ class MainActivity : ComponentActivity() {
     private val youtube = YouTube { message -> runOnUiThread { page.send(message) } }
     private lateinit var controller: ListenableFuture<MediaController>
     private val screen = PlayerWindow(this)
-    private val renderer by lazy { RendererChoice(this, byDefault = onTv()) { webViewUsable(this) } }
+    // The tvOS style is untested in upstream's renderer, so TVs keep the web view unless the user switches.
+    private val renderer by lazy { RendererChoice(this, byDefault = false) { webViewUsable(this) } }
     private val levels by lazy { Levels(this) }
     private val watchNext by lazy { WatchNext(this) }
     private val trustedRoots by lazy { MpvEngine.trustedRoots(this).toByteArray() }
