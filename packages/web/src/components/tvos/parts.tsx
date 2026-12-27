@@ -1280,7 +1280,7 @@ function SeaLayer() {
           <SeaFish />
         </>
       ) : (
-        <SeaLayers />
+        <SeaLayers swim={swim} />
       )}
       {/* Over the light, so going deeper dims it too. */}
       <div className="tv-sea-abyss" />
