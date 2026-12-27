@@ -522,7 +522,7 @@ html[data-tvos-build] [data-ui='skip-segment'] button {
       rgba(255, 255, 255, 0) 60%
     ),
     rgba(40, 40, 44, 0.55) !important;
-  backdrop-filter: blur(24px) saturate(1.8) brightness(1.18);
+  backdrop-filter: var(--tv-blur);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.45),
     0 0.6rem 1.6rem rgba(0, 0, 0, 0.4);
@@ -563,8 +563,8 @@ html[data-tvos-build] .UI-Modal__content[data-name='player-info'] {
   border: 0 !important;
   border-radius: 2vw !important;
   color: #fff;
-  background: rgb(14 14 18 / 0.55) !important;
-  backdrop-filter: blur(24px) saturate(1.8);
+  background: var(--tv-panel) !important;
+  backdrop-filter: var(--tv-blur);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.28),
     0 -1vw 4vw rgba(0, 0, 0, 0.45) !important;
@@ -730,8 +730,8 @@ html[data-tvos-build] [data-ui='player-chapter']:focus-visible:not(#_) * {
 html[data-tvos-build] [data-ui='mini-player'] {
   border-radius: 1.1rem;
   color: #fff;
-  background: rgb(14 14 18 / 0.55);
-  backdrop-filter: blur(24px) saturate(1.8);
+  background: var(--tv-panel);
+  backdrop-filter: var(--tv-blur);
   --tw-ring-shadow: 0 0 #0000 !important;
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.1),

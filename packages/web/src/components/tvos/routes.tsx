@@ -8,10 +8,7 @@ const TvosItem = React.lazy(() =>
   import('./item').then((m) => ({ default: m.TvosItem }))
 );
 
-/** The pages the tvOS style draws itself; every other one is the app's. */
-export const ownPage = (pathname: string) =>
-  pathname === '/' || pathname.startsWith('/item/');
-
+/** The tvOS style's own page in place of the app's. */
 function Own({
   page,
   children,

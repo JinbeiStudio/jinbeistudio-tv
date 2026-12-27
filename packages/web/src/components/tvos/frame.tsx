@@ -5,8 +5,7 @@ import { BiChevronLeft, BiChevronRight } from 'react-icons/bi';
 import { currentHost } from '../../lib/hosts';
 import { navigate, to } from '../../lib/paths';
 import { isTextField, runAction, useAction } from '../../lib/input';
-import { MenuOpener, PinnedTargets, useShowSea } from './parts';
-import { ownPage } from './routes';
+import { MenuOpener, PinnedTargets, useHideSea } from './parts';
 import { Sidebar } from './sidebar';
 import { tr } from './i18n';
 
@@ -257,20 +256,8 @@ export function TvosFrame({
   children: React.ReactNode;
 }) {
   const onHome = pathname === '/';
-  const own = ownPage(pathname);
-  useShowSea(own && !playing);
+  useHideSea(playing);
   useWheelSideways();
-  React.useLayoutEffect(() => {
-    document.documentElement.dataset.tvosBuild = '';
-    return () => {
-      delete document.documentElement.dataset.tvosBuild;
-    };
-  }, []);
-  // The app's artwork colours rest under the sea.
-  React.useLayoutEffect(() => {
-    document.documentElement.toggleAttribute('data-tvos-page', own);
-    return () => document.documentElement.removeAttribute('data-tvos-page');
-  }, [own]);
   // The sidebar, as the Apple TV app's: Back at the home (or with nowhere to go back to) opens it, Back again closes it.
   const [sidebar, setSidebar] = React.useState(false);
   const closeSidebar = React.useCallback(() => setSidebar(false), []);

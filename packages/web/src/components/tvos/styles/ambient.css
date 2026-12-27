@@ -106,16 +106,12 @@ html[data-tvos-build][data-tv][data-sidebar]
   backdrop-filter: none !important;
 }
 
-/* Cinema: plain near-black, nothing moving and nothing drawn; the app's own dark background (ui/theme.css). */
+/* Cinema: the theme's background colour alone, nothing moving and nothing drawn. */
 html[data-tvos-build] .tv-sea-layer.tv-cinema {
-  background: #070707;
+  background: var(--background);
 }
 
-/* The app's artwork colours, unseen under the sea, aren't drawn. */
-html[data-tvos-page] [data-ui='page-background'] > [data-ui='art-wash'] {
-  display: none;
-}
 /* The app's own pages keep clear of the menu's edge and the back button. */
-html[data-tvos-build] [data-page]:not([data-page='home'], [data-page='item']) {
+html[data-nav='tvos'] [data-page]:not([data-page='home'], [data-page='item']) {
   padding-inline-start: 4.5rem;
 }

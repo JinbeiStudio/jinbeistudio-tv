@@ -102,8 +102,16 @@ export function PageBackground({ router }: { router: AnyRouter }) {
   });
   const shown = pages.includes(artPageOf(pathname));
   const playing = !!usePlayback();
-  React.useEffect(() => setWashPaused(playing), [playing]);
-  React.useLayoutEffect(() => setWashVisible(shown), [shown]);
+  const tvos = useTvosStyle();
+  // The tvOS backdrop takes the artwork colours' place: none are made, but the glass drawn over them stays.
+  React.useEffect(() => setWashPaused(playing || tvos), [playing, tvos]);
+  React.useLayoutEffect(() => {
+    setWashVisible(shown);
+    if (!tvos) return;
+    const root = document.documentElement;
+    root.setAttribute('data-art-wash', '');
+    return () => root.removeAttribute('data-art-wash');
+  }, [shown, tvos]);
   React.useEffect(() => {
     const root = document.documentElement;
     if (glass && surface !== 'solid') root.dataset.artGlass = surface;
@@ -116,7 +124,9 @@ export function PageBackground({ router }: { router: AnyRouter }) {
       // The tallest the viewport gets: a browser's bars slide away mid-scroll before it grows to match.
       className="page-background pointer-events-none fixed inset-x-0 top-0 -z-10 h-screen bg-[--background]"
     >
-      {pages.length > 0 && <ArtWash className={cn(!shown && 'hidden')} />}
+      {pages.length > 0 && !tvos && (
+        <ArtWash className={cn(!shown && 'hidden')} />
+      )}
     </div>
   );
 }

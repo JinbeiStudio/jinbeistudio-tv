@@ -4,7 +4,6 @@ import { BiMenu, BiSearch } from 'react-icons/bi';
 import { createPortal, flushSync } from 'react-dom';
 import { currentHost } from '../../lib/hosts';
 import { easeLayers, GLIDE_LAYERS } from '../../lib/input/glide';
-import { formatLocale } from '../../lib/i18n';
 import { useSession } from '@/lib/jellyfin/session';
 import { useOwnAvatar } from '@/lib/jellyfin/history';
 import { usePageShown } from '../../lib/page-shown';
@@ -17,7 +16,12 @@ import {
   personImageUrl,
   posterUrl,
 } from '@/lib/artwork/urls';
-import { itemSubtitle, itemTitle, progressOf } from '../../lib/format';
+import {
+  itemSubtitle,
+  itemTitle,
+  progressOf,
+  clockTime,
+} from '../../lib/format';
 import { itemPath, navigate, to } from '../../lib/paths';
 import type { BaseItemDto, BaseItemPerson } from '@/lib/jellyfin/types';
 import { RowScroller, useNear, watch } from '@/hooks/use-in-view';
@@ -115,10 +119,7 @@ export const TopBar = React.memo(function TopBar({
           <BiSearch />
         </button>
         <div className="tv-glass tv-pill">
-          {now.toLocaleTimeString(formatLocale(), {
-            hour: '2-digit',
-            minute: '2-digit',
-          })}
+          {clockTime(now)}
           <span className="tv-avatar">
             {avatar ? (
               <img src={avatar} alt="" />
@@ -882,32 +883,41 @@ function SeaScene() {
   return <canvas ref={ref} className="tv-sea-scene" width={SW} height={SH} />;
 }
 
-// Set by the frame on the style's own pages: the app's pages have their artwork's colours, and the player covers it.
-let seaShown = false;
+// Set by the frame while the player covers the page.
+let seaHidden = false;
 const seaListeners = new Set<() => void>();
-export function useShowSea(show: boolean) {
+export function useHideSea(hide: boolean) {
   React.useLayoutEffect(() => {
     const set = (value: boolean) => {
-      seaShown = value;
+      seaHidden = value;
       seaListeners.forEach((l) => l());
     };
-    set(show);
+    set(hide);
     return () => set(false);
-  }, [show]);
+  }, [hide]);
 }
 
-/** Jinbei's sea, mounted once at the app's root (app.tsx), under home and title pages. */
+/** Jinbei's sea, mounted once at the app's root (app.tsx), under every page, the app's own and sign-in included. */
 export function Sea() {
   const tvos = useTvosStyle();
-  const shown = React.useSyncExternalStore(
+  const hidden = React.useSyncExternalStore(
     (l) => {
       seaListeners.add(l);
       return () => seaListeners.delete(l);
     },
-    () => seaShown
+    () => seaHidden
   );
   const [theme] = useSetting(settings.theme.seaTheme);
-  if (!tvos || !shown) return null;
+  const [surface] = useSetting(settings.theme.glassSurface);
+  // Turns the style's CSS on, with the app's glass surface for its own.
+  React.useLayoutEffect(() => {
+    if (!tvos) return;
+    document.documentElement.dataset.tvosBuild = surface;
+    return () => {
+      delete document.documentElement.dataset.tvosBuild;
+    };
+  }, [tvos, surface]);
+  if (!tvos || hidden) return null;
   if (theme === 'cinema') return <CinemaLayer />;
   return theme === 'ocean' ? (
     <SeaLayer />
@@ -1465,6 +1475,7 @@ export const PosterCard = React.memo(function PosterCard({
 }) {
   const follow = React.useContext(FollowCard);
   const { client } = useSession();
+  const [lines] = useSetting(settings.interface.posterLines);
   return (
     <ItemMenu item={item}>
       <button
@@ -1486,7 +1497,14 @@ export const PosterCard = React.memo(function PosterCard({
             </span>
           )}
         </ArtTile>
-        <span className="tv-caption">{itemTitle(item)}</span>
+        {lines.includes('title') && (
+          <span className="tv-caption">{itemTitle(item)}</span>
+        )}
+        {lines.includes('year') && !!item.ProductionYear && (
+          <span className="tv-caption tv-caption-year">
+            {item.ProductionYear}
+          </span>
+        )}
       </button>
     </ItemMenu>
   );
@@ -1519,6 +1537,10 @@ export function WideCard({
     <button
       type="button"
       className="tv-card tv-wide"
+      data-episode={item.Type === 'Episode' ? '' : undefined}
+      data-started={
+        item.UserData?.Played || (progress ?? 0) > 0 ? '' : undefined
+      }
       onFocus={follow ? () => follow(item) : undefined}
       data-focus="own"
       onClick={onClick}

@@ -35,8 +35,8 @@
  */
 /* Buttons: small, dark and translucent, round; white when focused. */
 html[data-tvos-build] [data-ui='player-button'] {
-  background: rgba(118, 120, 130, 0.32) !important;
-  backdrop-filter: blur(16px) brightness(1.18) !important;
+  background: var(--tv-glass) !important;
+  backdrop-filter: var(--tv-blur) !important;
   margin-left: 0.35rem;
 }
 html[data-tvos-build] [data-ui='player-button']:hover {
@@ -74,8 +74,8 @@ html[data-tvos-build] [data-ui='player-controls'] {
   margin: 0;
   padding: 0.45vw 0.7vw;
   border-radius: 99px;
-  background: rgba(118, 120, 130, 0.3);
-  backdrop-filter: blur(16px) brightness(1.18);
+  background: var(--tv-glass);
+  backdrop-filter: var(--tv-blur);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
 .tv-home .tv-hero .tv-dots i {
@@ -106,15 +106,31 @@ html[data-tvos-build] [data-ui='player-controls'] {
   color: #000;
 }
 
-/* Outside the page's root (menus, sheets, the player), the same glass as in it. */
+/* Our layout's glass is the app's, by its Glass surface setting: panels as its .glass-surface (styles.css), buttons as its own light ones. */
 html[data-tvos-build] {
-  --tv-glass: rgba(255, 255, 255, 0.16);
+  --tv-sheen: linear-gradient(
+    to bottom,
+    rgb(255 255 255 / 0.09),
+    rgb(255 255 255 / 0.02)
+  );
+  --tv-panel: var(--tv-sheen), rgb(14 14 18 / 0.55);
+  --tv-glass: rgb(255 255 255 / 0.14);
+  --tv-blur: blur(24px) saturate(1.8);
+}
+html[data-tvos-build='liquid'] {
+  --tv-panel: var(--tv-sheen), rgb(14 14 18 / 0.12);
+  --tv-glass: rgb(255 255 255 / 0.08);
+}
+html[data-tvos-build='solid'] {
+  --tv-panel: var(--background);
+  --tv-glass: color-mix(in srgb, var(--background) 86%, white);
+  --tv-blur: none;
 }
 .tv-glass,
 .tv-top .tv-glass,
 .tv-app-action button,
 .tv-links a {
-  backdrop-filter: blur(28px) saturate(1.9) brightness(1.05) !important;
+  backdrop-filter: var(--tv-blur) !important;
 }
 /* The hero's buttons, the top bar, tabs that open something and See all: the same dark glass, as Apple's. */
 .tv-top .tv-glass,

@@ -1,21 +1,4 @@
-/* The accent on our pages and in the player, the hero's buttons, and the player on a TV. */
-
-/* No purple in the tvOS style: the app's brand colour becomes Apple's neutral system grays, light enough to read on, dark enough for white text. */
-[data-tvos],
-html[data-tvos-build].playing {
-  --color-brand-50: 242 242 247;
-  --color-brand-100: 229 229 234;
-  --color-brand-200: 209 209 214;
-  --color-brand-300: 199 199 204;
-  --color-brand-400: 174 174 178;
-  --color-brand-500: 118 118 128;
-  --color-brand-600: 99 99 102;
-  --color-brand-700: 72 72 74;
-  --color-brand-800: 58 58 60;
-  --color-brand-900: 44 44 46;
-  --color-brand-950: 28 28 30;
-  --color-brand-default: 118 118 128;
-}
+/* The hero's buttons, and the player on a TV. */
 
 /* The hero's buttons all one height, as Apple's: the app's trailer, rating and download controls match Play, and those with only an icon are round. */
 html[data-tvos-build] .tv-hero .tv-app-action :is(button, a) {

@@ -48,7 +48,8 @@ import { useFeature } from '@/lib/jellyfin/server-info';
 import { fullTitle } from '../../lib/format';
 import { useSession } from '@/lib/jellyfin/session';
 import { landscapeUrls } from '@/lib/artwork/urls';
-import { useArtBackground } from '@/lib/artwork/background';
+import { EpisodeList } from '@/components/media/episodes';
+import { settings, useSetting } from '@/lib/settings';
 import { usePageShown } from '@/lib/page-shown';
 import { Artwork } from '@/components/media/cards';
 import { useExternalReturn } from '../../lib/playback/external-return';
@@ -115,7 +116,6 @@ export function TvosItem({
 }) {
   const itemQuery = useItem(itemId, { page: true });
   const item = itemQuery.data;
-  useArtBackground(item);
   // As Apple TV: a spinner until the details and the artwork are both in, then the page shows whole.
   const [artReady, setArtReady] = React.useState(false);
   const onArtReady = React.useCallback(() => setArtReady(true), []);
@@ -133,6 +133,7 @@ export function TvosItem({
   const seasons = useSeasons(itemId, series).data?.Items ?? [];
   const next = useNextUpFor(itemId, series).data?.Items?.[0];
   const [picked, setPicked] = React.useState(seasonId);
+  const [layout] = useSetting(settings.interface.episodeLayout);
   // Passing over tabs doesn't load each season, only the one the focus rests on.
   const resting = React.useRef(0);
   // As the app's: the season goes in the address, so coming back from the player finds it.
@@ -432,7 +433,16 @@ export function TvosItem({
               ))}
             </div>
           )}
-          {series && episodes.length > 0 && (
+          {series && episodes.length > 0 && layout === 'list' && (
+            <div style={{ padding: '0 var(--tv-gutter)' }}>
+              <EpisodeList
+                episodes={episodes}
+                highlightId={episodeId}
+                columns
+              />
+            </div>
+          )}
+          {series && episodes.length > 0 && layout !== 'list' && (
             <Scroller
               // A season opens its own window of cards.
               key={season}
@@ -578,6 +588,8 @@ function EpisodeCard({
         className="tv-card tv-wide tv-episode"
         data-focus="own"
         data-unavailable={unavailable ?? undefined}
+        data-episode=""
+        data-started={watched || (progress ?? 0) > 0 ? '' : undefined}
         // An episode not out yet, or missing, has nothing to play.
         onClick={unavailable ? undefined : onClick}
       >

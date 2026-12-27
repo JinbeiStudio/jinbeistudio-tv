@@ -42,6 +42,7 @@ function startPageName(page: StartPage): string {
 
 /** How the navigation looks, with only what this device shows. */
 function NavigationCard() {
+  const tvos = useTvosStyle();
   const tv = tvLayout();
   const touch = touchScreen();
   const [touchNavigation, setTouchNavigation] = useSetting(
@@ -90,113 +91,118 @@ function NavigationCard() {
         value={startPage}
         onValueChange={(value) => setStartPage(value as StartPage)}
       />
-      {tv && (
-        <Select
-          label={t`Style`}
-          help={t`Side rail runs down the side of the screen; Top tabs sit along the top of each page.`}
-          options={[
-            { value: 'rail', label: t`Side rail` },
-            { value: 'top', label: t`Top tabs` },
-          ]}
-          value={tvNavigation}
-          onValueChange={(value) => setTvNavigation(value as TvNavigation)}
-        />
-      )}
-      {!tv && touch && (
-        <Select
-          label={t`On wide screens`}
-          help={t`Where the navigation goes when the screen is wide enough for a sidebar, such as a tablet held sideways.`}
-          options={[
-            { value: 'rail', label: t`Side rail` },
-            { value: 'bar', label: t`Bottom bar` },
-            { value: 'top', label: t`Top tabs` },
-          ]}
-          value={touchNavigation}
-          onValueChange={(value) =>
-            setTouchNavigation(value as TouchNavigation)
-          }
-        />
-      )}
-      {!tv && !touch && (
-        <Select
-          label={t`On wide screens`}
-          help={t`Where the navigation goes when the window is wide enough for a sidebar.`}
-          options={[
-            { value: 'sidebar', label: t`Sidebar` },
-            { value: 'top', label: t`Top tabs` },
-          ]}
-          value={desktopNavigation}
-          onValueChange={(value) =>
-            setDesktopNavigation(value as DesktopNavigation)
-          }
-        />
-      )}
-      {rail && (
-        <Select
-          label={t`Rail`}
-          help={t`Docked keeps it in a column of its own. Floating hovers it over the page, a little in from the edge. Corner button shrinks it to the current page's button in the top corner, which opens into the whole menu.`}
-          options={[
-            { value: 'docked', label: t`Docked` },
-            { value: 'floating', label: t`Floating` },
-            { value: 'corner', label: t`Corner button` },
-          ]}
-          value={railShape}
-          onValueChange={(value) => setRailShape(value as RailShape)}
-        />
-      )}
-      {rail && railShape !== 'corner' && (
-        <Select
-          label={t`Page names`}
-          help={
-            tv
-              ? t`Whether the rail names each page only while you're in it, all the time, or never.`
-              : t`Whether the rail names each page under its icon.`
-          }
-          options={
-            tv
-              ? [
-                  { value: 'auto', label: t`While you're in it` },
-                  { value: 'always', label: t`Always` },
-                  { value: 'never', label: t`Hidden` },
-                ]
-              : [
-                  { value: 'auto', label: t`Shown` },
-                  { value: 'never', label: t`Hidden` },
-                ]
-          }
-          value={railNames}
-          onValueChange={(value) => setRailNames(value as RailNames)}
-        />
-      )}
-      {topTabs && (
-        <Select
-          label={t`Top bar`}
-          help={t`How the tabs sit over the page: as floating pills, on a bar across the top, or on nothing but a fade down from the top edge.`}
-          options={[
-            { value: 'pill', label: t`Floating pills` },
-            { value: 'bar', label: t`Bar` },
-            { value: 'fade', label: t`Fade` },
-          ]}
-          value={topBar}
-          onValueChange={(value) => setTopBar(value as TopBar)}
-        />
-      )}
-      {/* Narrow screens other than a TV always have the bottom bar. */}
-      {(!tv || topTabs) && (
-        <Select
-          label={t`Tab names`}
-          help={
-            tv
-              ? t`Whether the tabs name each page beside its icon.`
-              : t`Whether the bar at the bottom, and tabs along the top, name each page.`
-          }
-          options={[
-            { value: 'shown', label: t`Shown` },
-            { value: 'hidden', label: t`Hidden` },
-          ]}
-          value={tabNames}
-          onValueChange={(value) => setTabNames(value as TabNames)}
-        />
+      {/* The rest style the app's own navigation, which the tvOS menu replaces. */}
+      {!tvos && (
+        <>
+          {tv && (
+            <Select
+              label={t`Style`}
+              help={t`Side rail runs down the side of the screen; Top tabs sit along the top of each page.`}
+              options={[
+                { value: 'rail', label: t`Side rail` },
+                { value: 'top', label: t`Top tabs` },
+              ]}
+              value={tvNavigation}
+              onValueChange={(value) => setTvNavigation(value as TvNavigation)}
+            />
+          )}
+          {!tv && touch && (
+            <Select
+              label={t`On wide screens`}
+              help={t`Where the navigation goes when the screen is wide enough for a sidebar, such as a tablet held sideways.`}
+              options={[
+                { value: 'rail', label: t`Side rail` },
+                { value: 'bar', label: t`Bottom bar` },
+                { value: 'top', label: t`Top tabs` },
+              ]}
+              value={touchNavigation}
+              onValueChange={(value) =>
+                setTouchNavigation(value as TouchNavigation)
+              }
+            />
+          )}
+          {!tv && !touch && (
+            <Select
+              label={t`On wide screens`}
+              help={t`Where the navigation goes when the window is wide enough for a sidebar.`}
+              options={[
+                { value: 'sidebar', label: t`Sidebar` },
+                { value: 'top', label: t`Top tabs` },
+              ]}
+              value={desktopNavigation}
+              onValueChange={(value) =>
+                setDesktopNavigation(value as DesktopNavigation)
+              }
+            />
+          )}
+          {rail && (
+            <Select
+              label={t`Rail`}
+              help={t`Docked keeps it in a column of its own. Floating hovers it over the page, a little in from the edge. Corner button shrinks it to the current page's button in the top corner, which opens into the whole menu.`}
+              options={[
+                { value: 'docked', label: t`Docked` },
+                { value: 'floating', label: t`Floating` },
+                { value: 'corner', label: t`Corner button` },
+              ]}
+              value={railShape}
+              onValueChange={(value) => setRailShape(value as RailShape)}
+            />
+          )}
+          {rail && railShape !== 'corner' && (
+            <Select
+              label={t`Page names`}
+              help={
+                tv
+                  ? t`Whether the rail names each page only while you're in it, all the time, or never.`
+                  : t`Whether the rail names each page under its icon.`
+              }
+              options={
+                tv
+                  ? [
+                      { value: 'auto', label: t`While you're in it` },
+                      { value: 'always', label: t`Always` },
+                      { value: 'never', label: t`Hidden` },
+                    ]
+                  : [
+                      { value: 'auto', label: t`Shown` },
+                      { value: 'never', label: t`Hidden` },
+                    ]
+              }
+              value={railNames}
+              onValueChange={(value) => setRailNames(value as RailNames)}
+            />
+          )}
+          {topTabs && (
+            <Select
+              label={t`Top bar`}
+              help={t`How the tabs sit over the page: as floating pills, on a bar across the top, or on nothing but a fade down from the top edge.`}
+              options={[
+                { value: 'pill', label: t`Floating pills` },
+                { value: 'bar', label: t`Bar` },
+                { value: 'fade', label: t`Fade` },
+              ]}
+              value={topBar}
+              onValueChange={(value) => setTopBar(value as TopBar)}
+            />
+          )}
+          {/* Narrow screens other than a TV always have the bottom bar. */}
+          {(!tv || topTabs) && (
+            <Select
+              label={t`Tab names`}
+              help={
+                tv
+                  ? t`Whether the tabs name each page beside its icon.`
+                  : t`Whether the bar at the bottom, and tabs along the top, name each page.`
+              }
+              options={[
+                { value: 'shown', label: t`Shown` },
+                { value: 'hidden', label: t`Hidden` },
+              ]}
+              value={tabNames}
+              onValueChange={(value) => setTabNames(value as TabNames)}
+            />
+          )}
+        </>
       )}
     </SettingsCard>
   );
@@ -250,12 +256,10 @@ function LanguageCard() {
 }
 
 export function InterfaceSection() {
-  // The tvOS style has its own sidebar, so the navigation options would change nothing.
-  const tvos = useTvosStyle();
   return (
     <>
       <LanguageCard />
-      {!tvos && <NavigationCard />}
+      <NavigationCard />
     </>
   );
 }

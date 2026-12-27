@@ -55,7 +55,7 @@
   font-weight: 600 !important;
   color: #fff !important;
   background: var(--tv-glass) !important;
-  backdrop-filter: blur(24px) saturate(1.6) brightness(1.18);
+  backdrop-filter: var(--tv-blur);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
   transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1.2);
 }
@@ -154,7 +154,7 @@
   font-size: 1.35vw !important;
   color: #fff !important;
   background: var(--tv-glass) !important;
-  backdrop-filter: blur(24px) saturate(1.6) brightness(1.18);
+  backdrop-filter: var(--tv-blur);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
   transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1.2);
 }

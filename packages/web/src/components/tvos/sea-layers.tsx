@@ -1,4 +1,3 @@
-import React from 'react';
 import baseUrl from './sea/base.webp';
 import coverUrl from './sea/cover.webp';
 import fanAUrl from './sea/fan-a.webp';

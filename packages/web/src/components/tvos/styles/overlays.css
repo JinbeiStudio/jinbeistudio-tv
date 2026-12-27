@@ -12,8 +12,8 @@ html[data-tvos-build] [data-ui='next-episode-card'] {
   border: 0 !important;
   border-radius: 1.73vw !important;
   color: #fff;
-  background: rgb(14 14 18 / 0.55) !important;
-  backdrop-filter: blur(24px) saturate(1.8);
+  background: var(--tv-panel) !important;
+  backdrop-filter: var(--tv-blur);
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.12),
     inset 0 1px 0 rgba(255, 255, 255, 0.3),
@@ -31,12 +31,12 @@ html[data-tvos-build] [data-ui='next-episode-countdown'] {
 }
 html[data-tvos-build] [data-ui='still-watching'] {
   background: rgba(0, 0, 0, 0.4) !important;
-  backdrop-filter: blur(30px) brightness(1.18);
+  backdrop-filter: var(--tv-blur);
 }
 html[data-tvos-build] [data-ui='still-watching'] > div {
   padding: 1.73vw;
   border-radius: 2.17vw;
-  background: rgb(14 14 18 / 0.55);
+  background: var(--tv-panel);
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.1),
     inset 0 1px 0 rgba(255, 255, 255, 0.28);
@@ -70,8 +70,8 @@ html[data-tvos-build]
   > span,
 html[data-tvos-build] [data-ui='player-scrub'] > div {
   color: #fff;
-  background: rgb(14 14 18 / 0.55) !important;
-  backdrop-filter: blur(24px) saturate(1.8);
+  background: var(--tv-panel) !important;
+  backdrop-filter: var(--tv-blur);
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.12),
     inset 0 1px 0 rgba(255, 255, 255, 0.3);

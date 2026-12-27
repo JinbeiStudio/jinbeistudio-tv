@@ -1,6 +1,6 @@
 /* eslint-disable lingui/no-unlocalized-strings -- the tvOS style's words go through tr() (./i18n), which this rule doesn't know */
 import React from 'react';
-import { formatLocale } from '../../lib/i18n';
+import { clockTime } from '@/lib/format';
 import { useSession } from '@/lib/jellyfin/session';
 import { useLibraryHeads, useViews } from '@/lib/jellyfin/queries';
 import { backdropUrl, logoUrl } from '@/lib/artwork/urls';
@@ -105,12 +105,7 @@ function Slides() {
           alt=""
         />
       )}
-      <div className="tv-saver-time">
-        {now.toLocaleTimeString(formatLocale(), {
-          hour: '2-digit',
-          minute: '2-digit',
-        })}
-      </div>
+      <div className="tv-saver-time">{clockTime(now)}</div>
     </div>
   );
 }

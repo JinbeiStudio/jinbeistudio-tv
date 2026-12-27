@@ -30,6 +30,9 @@ const FR: Record<string, string> = {
   Activity: 'Activité',
   Settings: 'Réglages',
   Theme: 'Thème',
+  Background: 'Arrière-plan',
+  'Behind every page. Cinema is plain, in the background colour below.':
+    'Derrière toutes les pages. Cinéma est uni, de la couleur de fond choisie plus bas.',
   Ocean: 'Océan',
   Particles: 'Particules',
   Halo: 'Halo',
