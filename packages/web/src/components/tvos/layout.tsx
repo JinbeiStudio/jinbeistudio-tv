@@ -9,7 +9,7 @@ import {
 import { cn } from '@aiostreams/ui/core/styling';
 import { currentHost } from '../../lib/hosts';
 import { navigate, to } from '../../lib/paths';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { watchForNewPage } from '../../lib/web-update';
 import { isTextField, runAction, useAction } from '../../lib/input';
 import { useServerEvents } from '@/features/remote/server-events';
@@ -18,10 +18,7 @@ import { markTvosStyle } from '../../lib/tvos-style';
 import { ConnectionNote } from '@/components/shell/unreachable';
 import { PageScroll } from '@/components/shell/page-scroll';
 import { pageName } from '@/components/shell/page-stack';
-import {
-  PagesWork,
-  usePlayerLeaving,
-} from '@/components/shell/layout';
+import { PagesWork, usePlayerLeaving } from '@/components/shell/layout';
 import {
   closePlayback,
   playbackKey,

@@ -4,7 +4,7 @@ import { BiHeart, BiMoviePlay, BiTimeFive, BiTv } from 'react-icons/bi';
 import { useInView } from '@/hooks/use-in-view';
 import { useSession } from '@/lib/jellyfin/session';
 import { useFeature } from '@/lib/jellyfin/server-info';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { ContextMenuItem } from '@aiostreams/ui/context-menu';
 import {
   useActivity,

@@ -6,12 +6,12 @@
   padding: 4.2vw var(--tv-gutter) 0;
   gap: 1.6vw;
 }
-.tv-live [data-ui='page-title'] {
+.tv-live :is([data-ui='page-title'], [data-ui='title-picker']) {
   font-size: 2.5vw;
   font-weight: 700;
   letter-spacing: -0.01em;
 }
-.tv-live [data-ui='live-controls'] {
+.tv-live [data-ui='filter-bar'] {
   gap: 1vw;
 }
 
@@ -32,7 +32,21 @@
 .tv-live [data-ui='pill-tab'][data-selected] {
   background: rgba(255, 255, 255, 0.28);
 }
-.tv-live [data-ui='pill-tab']:is(:focus-visible, :hover) {
+/* The bar's drop-downs and buttons, and the title that opens the groups: the same pills. */
+.tv-live :is([data-ui='filter-chip'], [data-ui='bar-button']) {
+  height: auto;
+  padding: 0.85vw 1.4vw;
+  font-size: 1.05vw;
+  font-weight: 600;
+  background: var(--tv-glass);
+}
+.tv-live
+  :is(
+    [data-ui='pill-tab'],
+    [data-ui='filter-chip'],
+    [data-ui='bar-button'],
+    [data-ui='title-picker']
+  ):is(:focus-visible, :hover) {
   background: #fff;
   color: #000;
 }

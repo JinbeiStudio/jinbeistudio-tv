@@ -1,6 +1,5 @@
 import { t } from '@lingui/core/macro';
 import React from 'react';
-import { toast } from 'sonner';
 import { BiLinkExternal } from 'react-icons/bi';
 import { LuArrowLeft, LuSkipBack, LuSkipForward } from 'react-icons/lu';
 import { IconButton } from '@aiostreams/ui/button';

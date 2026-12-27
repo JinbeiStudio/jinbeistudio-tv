@@ -680,17 +680,21 @@
       calc(var(--tv-phone-bar) + 16px);
     gap: 14px;
   }
-  html[data-tvos-build]:not([data-tv]) .tv-live [data-ui='page-title'] {
+  html[data-tvos-build]:not([data-tv])
+    .tv-live
+    :is([data-ui='page-title'], [data-ui='title-picker']) {
     font-size: 32px;
   }
-  html[data-tvos-build]:not([data-tv]) .tv-live [data-ui='live-controls'] {
+  html[data-tvos-build]:not([data-tv]) .tv-live [data-ui='filter-bar'] {
     gap: 10px;
   }
   html[data-tvos-build]:not([data-tv]) .tv-live [data-ui='pill-tabs'] {
     gap: 4px;
     padding: 3px;
   }
-  html[data-tvos-build]:not([data-tv]) .tv-live [data-ui='pill-tab'] {
+  html[data-tvos-build]:not([data-tv])
+    .tv-live
+    :is([data-ui='pill-tab'], [data-ui='filter-chip'], [data-ui='bar-button']) {
     padding: 7px 14px;
     font-size: 15px;
   }
