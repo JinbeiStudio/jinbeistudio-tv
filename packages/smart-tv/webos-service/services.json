@@ -1,9 +1,9 @@
 {
-  "id": "com.jinbeistudio.aiostreams.webos.service",
+  "id": "io.github.viren070.aiostreams.service",
   "description": "Fetches byte ranges for the AIOStreams app",
   "services": [
     {
-      "name": "com.jinbeistudio.aiostreams.webos.service"
+      "name": "io.github.viren070.aiostreams.service"
     }
   ]
 }

@@ -15,8 +15,6 @@ import { zipSync } from 'fflate';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const platform = process.argv[2];
-// The package is 1080p only when asked, so the build can name its own folder; the manifest says 1080p always.
-const fullHd = process.argv.includes('--1080p');
 // The tvOS style's releases name their own version for the TV apps.
 const version =
   process.env.TV_VERSION ||
@@ -51,11 +49,9 @@ function stageApp(manifest, withVersion, scripts = []) {
   const file = join(stage, manifest);
   writeFileSync(file, withVersion(readFileSync(file, 'utf8')));
   const index = join(stage, 'index.html');
-  const tags = [
-    'boot.js',
-    ...(platform === 'webos' ? ['loader.js'] : []),
-    ...scripts,
-  ].map((src) => `<script src="${src}"></script>`);
+  const tags = ['boot.js', ...scripts].map(
+    (src) => `<script src="${src}"></script>`
+  );
   writeFileSync(
     index,
     readFileSync(index, 'utf8').replace('<head>', `<head>${tags.join('')}`)
@@ -96,7 +92,7 @@ if (platform === 'webos') {
     stage,
     join(root, 'webos-service'),
     '--outdir',
-    fullHd ? join(out, '1080p') : out,
+    out,
     '--no-minify',
   ]);
 } else if (platform === 'tizen') {
@@ -109,6 +105,6 @@ if (platform === 'webos') {
   if (profile) sign(stage, profile);
   else writeUnsigned(stage, join(out, 'AIOStreams.wgt'));
 } else {
-  console.error('Usage: node scripts/build.mjs <webos [--1080p]|tizen>');
+  console.error('Usage: node scripts/build.mjs <webos|tizen>');
   process.exit(1);
 }

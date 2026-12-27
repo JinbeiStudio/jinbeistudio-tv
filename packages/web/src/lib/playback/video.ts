@@ -19,11 +19,6 @@ import {
   subtitleScale,
 } from '@/lib/subtitles/style';
 import { videoSurface, type SubtitleLayer } from '@/lib/subtitles/surface';
-import {
-  embeddedSubtitles as webosSubtitles,
-  isEmbedded,
-  webosMedia,
-} from '@/lib/hosts/webos-media';
 import type {
   EngineFactory,
   EngineFile,
@@ -31,7 +26,7 @@ import type {
   EngineTrack,
   ServerSubtitle,
 } from './engine';
-import { ofType, ownTrackLabel } from './controller';
+import { ownTrackLabel } from './controller';
 import {
   canFullscreen,
   isFullscreen,
@@ -53,13 +48,9 @@ async function openHls(
   el: HTMLVideoElement,
   file: EngineFile,
   current: () => boolean,
-  failed: (error: string) => void,
-  quick = false
+  failed: (error: string) => void
 ): Promise<{ destroy(): void } | null> {
-  // YouTube's trailers carry their sound as a separate track, which the light build drops.
-  const { default: Hls } = await (quick
-    ? import('hls.js')
-    : import('hls.js/light'));
+  const { default: Hls } = await import('hls.js/light');
   if (!current()) return null;
   if (!Hls.isSupported()) {
     failed(browserCannot());
@@ -67,12 +58,6 @@ async function openHls(
   }
   const hls = new Hls({
     startPosition: file.source.IsInfiniteStream ? -1 : file.startMs / 1000,
-    // A short trailer would be over before the default guess climbed past its lowest picture.
-    // YouTube's VP9 group stops at 360p, and hls.js would stay in it; its H.264 one goes to 1080p.
-    ...(quick && {
-      abrEwmaDefaultEstimate: 5_000_000,
-      videoPreference: { videoCodec: 'avc1' },
-    }),
   });
   hls.on(Hls.Events.ERROR, (_, data) => {
     if (data.fatal)
@@ -188,7 +173,6 @@ export function videoEngine(
     let ownText: { el: HTMLVideoElement; track: TextTrack } | null = null;
     let stopOwnText = () => {};
     let detach = () => {};
-    const native = webosMedia(() => listTracks());
     let hls: { destroy(): void } | null = null;
     const dropHls = () => {
       hls?.destroy();
@@ -246,7 +230,7 @@ export function videoEngine(
       let raise = 0;
       for (const cue of active.sort((a, b) => a.startTime - b.startTime)) {
         const want = line - raise;
-        // Chromium 120 (webOS) only redraws a shown cue moved by taking it out and back in.
+        // Older Chromium (TVs) only redraws a shown cue moved by taking it out and back in.
         if (cue.line !== want) {
           track.removeCue(cue);
           cue.line = want;
@@ -315,11 +299,9 @@ export function videoEngine(
       track.mode = 'showing';
       return true;
     };
-    /** Publishes the file's tracks, with the audio this TV can't decode marked. */
     const listTracks = () => {
       const audio = video.current && audioTracksOf(video.current);
       const audioTracks = audio ? listed(audio) : [];
-      const streams = file ? ofType(file.source, 'Audio') : [];
       const tracks: EngineTrack[] = [
         ...audioTracks.map((t, i) => ({
           id: String(i),
@@ -327,13 +309,7 @@ export function videoEngine(
           label: ownTrackLabel(t.label, t.language, i + 1),
           lang: t.language,
           title: t.label,
-          // Marked from the server's codec, as the TV can't say what it fails to decode.
-          unplayable: native ? !native.decodes(streams[i]?.Codec) : undefined,
         })),
-        // The TV's renderer shows `{\an8}`-style tags as text, so it only draws what the page can't read.
-        ...(native && file && !ownTracks.length
-          ? webosSubtitles(file.source)
-          : []),
         ...ownTracks.map(ownSubtitleTrack),
         ...files.map(({ id, label }) => ({
           id,
@@ -376,8 +352,7 @@ export function videoEngine(
         el && videoSurface(el),
         { delayMs, height, scale: sizeScale },
         {
-          // webOS's video never reports its frames, which libass draws on, so its ASS shows as text.
-          assFailed: assFailed || !!native,
+          assFailed,
           onAssFail() {
             assFailed = true;
             setSubtitle(id);
@@ -397,7 +372,6 @@ export function videoEngine(
         elements[at] = fresh;
       }
       showPicked();
-      native?.selectSubtitle(isEmbedded(id) ? id : null);
       shiftCues();
       set({ subtitle: id });
     };
@@ -525,31 +499,24 @@ export function videoEngine(
         onFullscreen();
         el.autoplay = !next.paused;
         if (next.paused) set({ paused: true });
-        // webOS's own HLS player keeps a YouTube trailer on its lowest, 144p, variant.
-        const trailerOnTv =
-          !!window.PalmServiceBridge &&
-          !!next.source.Id?.startsWith('trailer:');
-        if (linkType(next.url) === HLS && (!el.canPlayType(HLS) || trailerOnTv))
+        if (linkType(next.url) === HLS && !el.canPlayType(HLS))
           void openHls(
             el,
             next,
             () => file === next,
             // One that never loaded, as from a site without CORS, is the link's fault.
             (error) =>
-              emit({ type: 'failed', error, unsupported: !el.readyState }),
-            trailerOnTv
+              emit({ type: 'failed', error, unsupported: !el.readyState })
           ).then((opened) => {
             if (file === next) hls = opened;
             else opened?.destroy();
           });
         else el.src = next.url;
-        native?.load(el);
       },
       // Browsers keep a closed player in their media controls until its video drops the stream.
       close() {
         detach();
         detach = () => {};
-        native?.close();
         dropHls();
         removeElements();
         file = null;
@@ -582,7 +549,6 @@ export function videoEngine(
         const audio = video.current && audioTracksOf(video.current);
         if (!audio) return;
         listed(audio).forEach((t, i) => (t.enabled = String(i) === id));
-        native?.selectAudio(Number(id));
         set({ audio: id });
       },
       setSubtitle,
@@ -606,7 +572,6 @@ export function videoEngine(
         height = next;
         sizeScale = subtitleScale(subtitleStyle);
         line = subtitleLine(subtitleStyle, next);
-        native?.setStyle(subtitleStyle);
         placeCues();
         layer?.setHeight(next);
         layer?.setScale(sizeScale);
