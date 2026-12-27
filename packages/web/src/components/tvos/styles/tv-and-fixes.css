@@ -52,6 +52,26 @@ html[data-tvos-build][data-tv] :is(.tv-tag, .tv-watched) {
   flex: none;
 }
 
+/*
+ * TVs: the page brings a row between a quarter and three quarters of the screen. These edges make each row fill
+ * that with its cards at the centre, level with the menu's tab, both ways; they let the pointer through.
+ */
+html[data-tvos-build][data-tv] .tv-home .tv-row {
+  margin-top: 1.6vw;
+  padding-top: 0;
+}
+html[data-tvos-build][data-tv] .tv-home .tv-row[data-shape='poster'] h2 {
+  margin-bottom: 0;
+}
+html[data-tvos-build][data-tv] .tv-home .tv-row[data-shape='wide'] {
+  margin: -0.6vw 0 -4.8vw;
+  padding: 2.2vw 0 4.8vw;
+  pointer-events: none;
+}
+html[data-tvos-build][data-tv] .tv-home .tv-row[data-shape='wide'] > * {
+  pointer-events: auto;
+}
+
 /* A long row's places for cards not drawn, as wide as the cards until one is measured. */
 .tv-card-hold[data-shape='poster'] {
   width: 13.54vw;

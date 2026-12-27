@@ -641,7 +641,13 @@ export function Row({
   children: React.ReactNode;
 }) {
   return (
-    <section className="tv-row" data-nav-group data-nav-box data-nav-resume>
+    <section
+      className="tv-row"
+      data-shape={shape}
+      data-nav-group
+      data-nav-box
+      data-nav-resume
+    >
       <h2>
         {title}
         {tag && (

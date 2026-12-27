@@ -323,7 +323,7 @@ function EpisodeRow({
   const picker = useVersionPicker();
   if (!items.length) return null;
   return (
-    <Row title={title}>
+    <Row title={title} shape="wide">
       {items.map((item) => (
         <WideCard
           key={item.Id}
@@ -348,7 +348,7 @@ function UpcomingRow() {
   const items = upcoming.data?.Items ?? [];
   if (!items.length) return null;
   return (
-    <Row title={tr('Upcoming')}>
+    <Row title={tr('Upcoming')} shape="wide">
       {items.map((item) => (
         <WideCard
           key={item.Id}
