@@ -237,7 +237,7 @@ export function ThemeSection() {
           value={surface === 'liquid' && !canRefract ? 'frosted' : surface}
           onValueChange={(value) => setSurface(value as GlassSurface)}
         />
-        {artBackground.length > 0 && surface !== 'solid' && (
+        {(tvos || artBackground.length > 0) && surface !== 'solid' && (
           <Switch
             side="right"
             label={t`Glass panels`}
