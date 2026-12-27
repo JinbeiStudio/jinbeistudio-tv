@@ -118,19 +118,19 @@
 /* A slim glass capsule down the left edge, always there: the menu is that way. */
 .tv-glass.tv-edge-capsule {
   position: fixed;
-  left: 0;
+  /* A whole pill, half of it past the screen's edge: the TV's renderer rounds a corner by half the width at most. */
+  --edge: 1.3vw;
+  left: calc(var(--edge) * -1);
   top: 50%;
   z-index: 5;
   display: flex;
   align-items: center;
   justify-content: center;
-  /* As the hero's dots capsule: 1.3vw thick, fully rounded, the same glass. */
-  width: 1.3vw;
+  width: calc(var(--edge) * 2);
   height: 9vw;
-  padding: 0;
+  padding: 0 0 0 var(--edge);
   border: 0;
-  /* As round as it is wide: the TV's renderer doesn't trim a larger radius to fit. */
-  border-radius: 0 1.3vw 1.3vw 0;
+  border-radius: 99px;
   background: var(--tv-glass);
   backdrop-filter: var(--tv-blur);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
@@ -139,7 +139,9 @@
   outline: none;
   transform: translateY(-50%);
   transition:
+    left 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
     width 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    padding 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
     opacity 0.3s ease,
     background 0.25s ease;
 }
@@ -155,8 +157,7 @@
 }
 /* TVs crop a sliver of the screen's edge: a wider capsule keeps the line clear of it, still flat on the edge. */
 html[data-tv] .tv-glass.tv-edge-capsule {
-  width: 1.9vw;
-  border-radius: 0 1.9vw 1.9vw 0;
+  --edge: 1.9vw;
 }
 .tv-edge-capsule svg {
   position: absolute;
@@ -166,7 +167,7 @@ html[data-tv] .tv-glass.tv-edge-capsule {
 }
 /* Under the pointer only: wider and brighter, the line becomes an arrow. The focus never widens it. */
 .tv-glass.tv-edge-capsule:hover {
-  width: 2vw;
+  --edge: 2vw;
   background: rgba(150, 152, 162, 0.42);
 }
 .tv-edge-capsule:hover .tv-edge-grab {
