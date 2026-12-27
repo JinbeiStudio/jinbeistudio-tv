@@ -162,3 +162,16 @@ html[data-tvos-build][data-tv]
   ) {
   transition-property: transform, opacity !important;
 }
+
+/* Where a canvas can't blur (upstream's TV renderer), the lowered artwork is blurred by the page, its shade laid over. */
+.tv-backdrop-live-blur {
+  object-fit: cover;
+  transform: scale(1.12);
+  filter: blur(24px) saturate(1.5);
+}
+html[data-tvos-build][data-tv]
+  .tv-backdrop[data-lowered]:has(.tv-backdrop-live-blur)::after {
+  visibility: visible;
+  z-index: 2;
+  background: rgba(0, 0, 0, 0.6);
+}

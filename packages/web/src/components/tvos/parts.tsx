@@ -32,6 +32,7 @@ import {
 import './tvos.css';
 import { tr } from './i18n';
 import causticsUrl from './sea-caustics.png';
+import seaStillUrl from './sea-still.jpg';
 
 /** How long after the page opens its later parts draw anyway, once it is idle. */
 const LATER_IDLE_MS = 1500;
@@ -432,6 +433,16 @@ function seeded(seed: number) {
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
+}
+
+let canvasPaint: boolean | undefined;
+
+/** Whether a canvas draws shapes and gradients: upstream's TV renderer only copies pictures and pixels. */
+function canvasPaints() {
+  canvasPaint ??=
+    'createLinearGradient' in
+    (document.createElement('canvas').getContext('2d') ?? {});
+  return canvasPaint;
 }
 
 let canvasFilters: boolean | undefined;
@@ -1219,6 +1230,7 @@ function AmbientLayer({ kind }: { kind: 'particles' | 'halo' }) {
     if (!c || !g) return;
     const pal = kind === 'particles' ? SKY_BLUE : BLUE;
     c.style.background = `linear-gradient(${pal.top}, ${pal.bottom})`;
+    if (!canvasPaints()) return;
     const scene = (kind === 'particles' ? particlesScene : haloScene)(pal);
     let last = performance.now();
     const draw = (now: number) => {
@@ -1255,8 +1267,14 @@ function SeaLayer() {
   const ref = React.useRef<HTMLDivElement>(null);
   return (
     <div ref={ref} className="tv-sea-layer tv-ocean" aria-hidden>
-      <SeaScene />
-      <SeaFish />
+      {canvasPaints() ? (
+        <>
+          <SeaScene />
+          <SeaFish />
+        </>
+      ) : (
+        <img className="tv-sea-scene" src={seaStillUrl} alt="" />
+      )}
       {/* Over the light, so going deeper dims it too. */}
       <div className="tv-sea-abyss" />
     </div>
@@ -1385,7 +1403,8 @@ function BlurredCopy({ src, active }: { src: string | null; active: boolean }) {
   const drawn = React.useRef<string | null>(null);
   React.useEffect(() => {
     const canvas = ref.current;
-    if (!src || !canvas || !active || drawn.current === src) return;
+    if (!canvasPaints() || !src || !canvas || !active || drawn.current === src)
+      return;
     const image = new Image();
     image.onload = () => {
       const ctx = canvas.getContext('2d');
@@ -1422,6 +1441,14 @@ function BlurredCopy({ src, active }: { src: string | null; active: boolean }) {
       image.onload = null;
     };
   }, [src, active]);
+  if (!canvasPaints())
+    return src && active ? (
+      <img
+        className="tv-backdrop-blur tv-backdrop-live-blur"
+        src={src}
+        alt=""
+      />
+    ) : null;
   return (
     <canvas ref={ref} className="tv-backdrop-blur" width={480} height={270} />
   );
