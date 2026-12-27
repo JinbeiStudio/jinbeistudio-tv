@@ -163,13 +163,15 @@ html[data-tv] .tv-glass.tv-edge-capsule {
   display: flex;
   align-items: center;
   gap: 0.8vw;
-  padding: 0.5vw 0.6vw 0.5vw 1.4vw;
+  height: 3.45vw;
+  /* The picture nearly fills the pill, as on Apple's home screen. */
+  padding: 0 0.175vw 0 1.4vw;
   font-size: 1.45vw;
   font-weight: 600;
 }
 .tv-avatar {
-  width: 2.4vw;
-  height: 2.4vw;
+  width: 3.1vw;
+  height: 3.1vw;
   border-radius: 50%;
   display: grid;
   place-items: center;
