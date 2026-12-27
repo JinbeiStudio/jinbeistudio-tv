@@ -60,6 +60,7 @@ import {
   Failed,
   Later,
   ArtTile,
+  FOCUS_ART,
   Pinned,
   Scroller,
 } from './parts';
@@ -425,7 +426,7 @@ function EpisodeCard({
     <ItemMenu item={episode} onPage>
       <button
         type="button"
-        className="tv-card tv-wide tv-episode"
+        className="tv-card tv-wide tv-episode group/poster"
         data-focus="own"
         data-unavailable={unavailable ?? undefined}
         data-episode=""
@@ -437,6 +438,7 @@ function EpisodeCard({
           <Artwork
             src={(width) => landscapeUrls(client, episode, { maxWidth: width })}
             alt=""
+            className={FOCUS_ART}
           />
           {/* Over the show's own art, which several episodes may share, its number tells them apart. */}
           {!own && episode.IndexNumber != null && (

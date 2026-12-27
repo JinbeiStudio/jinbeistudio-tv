@@ -65,26 +65,12 @@
     visibility 0s linear 0.35s;
 }
 
-/* TVs keep the Mac's frosted glass; only the focus shadows stay still. */
+/* TVs: the backdrop stays still, and its logo has no shadow to redraw. */
 html[data-tvos-build][data-tv] .tv-backdrop img {
   animation: none;
 }
-html[data-tvos-build][data-tv] .tv-card:focus .tv-art,
-html[data-tvos-build][data-tv] .tv-card:hover .tv-art {
-  box-shadow: 0 0.8vw 1.2vw rgba(0, 0, 0, 0.6);
-}
-html[data-tvos-build][data-tv] .tv-art {
-  box-shadow: none;
-  /* A shadow repaints every frame it animates; only the lift moves. */
-  transition: transform 0.25s ease-out;
-}
 html[data-tvos-build][data-tv] :is(.tv-logo, .tv-title) {
   filter: none;
-}
-/* A focused card's shadow only hints at the lift: small, close and light, not a dark smear under it. */
-html[data-tvos-build] .tv-card:focus .tv-art,
-html[data-tvos-build] .tv-card:hover .tv-art {
-  box-shadow: 0 0.35vw 0.8vw rgba(0, 0, 0, 0.3);
 }
 /* Every loader as tvOS's activity indicator: twelve spokes fading round, turning a spoke at a time. */
 html[data-tvos-build] {
