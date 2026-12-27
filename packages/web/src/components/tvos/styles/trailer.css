@@ -23,12 +23,7 @@ html[data-tvos-build][data-trailer] .tv-backdrop > * {
 }
 /* On TVs, glass over moving video is blurred again every frame. */
 html[data-tvos-build][data-tv][data-trailer]
-  :is(
-    .tv-glass,
-    [data-ui='item-action'],
-    .tv-app-action .UI-Button__root,
-    .tv-dots
-  ) {
+  :is(.tv-glass, [data-ui='item-action'], .tv-app-action .UI-Button__root) {
   backdrop-filter: none !important;
 }
 /* The page's own `video { max-width: 100% }` would squeeze a trailer drawn wider than the window to one side. */

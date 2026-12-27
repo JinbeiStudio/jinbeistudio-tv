@@ -439,13 +439,6 @@ const discord = record(DISCORD_EVENTS, (event) =>
   )
 );
 
-export const INTERFACE_STYLES = ['tvos', 'aiostreams'] as const;
-export type InterfaceStyle = (typeof INTERFACE_STYLES)[number];
-
-/** The tvOS style's backdrop: Jinbei's sea, plain near-black (Cinema), or Glasshouse Home's glows or lights. */
-export const SEA_THEMES = ['particles', 'halo', 'cinema', 'ocean'] as const;
-export type SeaTheme = (typeof SEA_THEMES)[number];
-
 /*
  * How the user likes to watch follows their account; what suits this device's
  * screen, input, sound or hardware stays on it.
@@ -591,18 +584,6 @@ export const settings = {
       (value) => (value.trim() ? value.slice(0, MAX_CUSTOM_CSS) : undefined)
     ),
     serverCss: syncedFlag('serverCss', true),
-    /** The pages' look: Apple TV's (the default here) or the app's own; kept per device. */
-    interfaceStyle: device<InterfaceStyle>(
-      'aiostreams-web-theme-interface-style',
-      'tvos',
-      INTERFACE_STYLES
-    ),
-    /** The tvOS style's backdrop, picked at the bottom of its sidebar; kept per device. */
-    seaTheme: device<SeaTheme>(
-      'aiostreams-web-theme-sea',
-      'particles',
-      SEA_THEMES
-    ),
     cssItems: synced<CssItem[]>(
       'cssItems',
       (raw) => {
@@ -729,8 +710,6 @@ export const settings = {
     thumbnails: device<boolean>('aiostreams-web-controls-thumbnails', true),
     timeLeft: device<boolean>('aiostreams-web-controls-time-left', false),
     clock: device<boolean>('aiostreams-web-controls-clock', true),
-    /** A desktop app driven by a TV remote: the player's keys behave as on TVs (`remoteDriven`). */
-    tvRemote: device<boolean>('aiostreams-web-controls-tv-remote', false),
   },
   player: {
     /** `app`, a player's id, or `custom` for `link`. */

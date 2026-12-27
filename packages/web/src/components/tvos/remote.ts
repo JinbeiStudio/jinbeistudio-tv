@@ -1,6 +1,6 @@
 import { tvLayout } from '@/lib/device';
 import { currentHost } from '@/lib/hosts';
-import { settings } from '@/lib/settings';
+import { tvosSettings } from './settings';
 
 /** The Windows, macOS and Linux apps. */
 export const desktopApp = (): boolean => currentHost().name === 'desktop';
@@ -10,4 +10,4 @@ export const desktopApp = (): boolean => currentHost().name === 'desktop';
  * Only how keys behave follows that setting; the look stays the computer's.
  */
 export const remoteDriven = (): boolean =>
-  tvLayout() || (desktopApp() && settings.controls.tvRemote.read());
+  tvLayout() || (desktopApp() && tvosSettings.tvRemote.read());

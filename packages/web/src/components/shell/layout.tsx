@@ -57,11 +57,7 @@ import { ReminderHost } from '@/features/live-tv/live-reminders';
 import { RandomPick } from '@/components/media/random-pick';
 import { ItemMenuHost } from '@/components/media/item-menu';
 import { PlayerPage } from '@/app/player/page';
-import { useNewPageNotice } from '@/lib/web-update';
-import { useTvosStyle } from '@/lib/tvos-style';
-import { TvosFrame, TvosPlayerParts } from '@/components/tvos/frame';
 import { LinkPage } from '@/app/link/page';
-import { GlideLayers } from './glide-layers';
 import { NewAppNotice, packagedTv } from './new-app-notice';
 import { UpdatePrompt } from './update-prompt';
 import { UsageStats } from './usage-stats';
@@ -73,11 +69,7 @@ import { useParty } from '@/lib/party/party';
 import { useTrailerCovers } from '@/features/trailers/preview';
 import { PageStack } from './page-stack';
 import { ArtWash } from './art-wash';
-import {
-  artPageOf,
-  setWashPaused,
-  setWashVisible,
-} from '@/lib/artwork/background';
+import { artPageOf } from '@/lib/artwork/background';
 import { HistoryButtons } from './history-buttons';
 import { ConnectionNote } from './unreachable';
 import { Logo, onBar } from './nav/common';
@@ -87,6 +79,12 @@ import { TouchRail } from './nav/touch-rail';
 import { TvRail } from './nav/tv-rail';
 import { CornerMenu } from './nav/corner-menu';
 import { TOP_BAR_HEIGHT, TopTabs } from './nav/top-tabs';
+import {
+  TvosLayers as GlideLayers,
+  TvosPlayerParts,
+  useTvosWash,
+} from '@/components/tvos/frame';
+import { useTvosStyle } from '@/components/tvos/style';
 
 /**
  * The backdrop as one element that never fades with the screens, so a
@@ -102,16 +100,7 @@ export function PageBackground({ router }: { router: AnyRouter }) {
   });
   const shown = pages.includes(artPageOf(pathname));
   const playing = !!usePlayback();
-  const tvos = useTvosStyle();
-  // The tvOS backdrop takes the artwork colours' place: none are made, but the glass drawn over them stays.
-  React.useEffect(() => setWashPaused(playing || tvos), [playing, tvos]);
-  React.useLayoutEffect(() => {
-    setWashVisible(shown);
-    if (!tvos) return;
-    const root = document.documentElement;
-    root.setAttribute('data-art-wash', '');
-    return () => root.removeAttribute('data-art-wash');
-  }, [shown, tvos]);
+  useTvosWash(shown, playing);
   React.useEffect(() => {
     const root = document.documentElement;
     if (glass && surface !== 'solid') root.dataset.artGlass = surface;
@@ -124,9 +113,7 @@ export function PageBackground({ router }: { router: AnyRouter }) {
       // The tallest the viewport gets: a browser's bars slide away mid-scroll before it grows to match.
       className="page-background pointer-events-none fixed inset-x-0 top-0 -z-10 h-screen bg-[--background]"
     >
-      {pages.length > 0 && !tvos && (
-        <ArtWash className={cn(!shown && 'hidden')} />
-      )}
+      {pages.length > 0 && <ArtWash className={cn(!shown && 'hidden')} />}
     </div>
   );
 }
@@ -155,7 +142,6 @@ const go = (path: string) => () => {
 };
 
 export function WebLayout() {
-  const tvos = useTvosStyle();
   const { switchUser, user } = useSession();
   const several = useCanSwitch();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -194,13 +180,12 @@ export function WebLayout() {
   const [railShape] = useSetting(settings.interface.railShape);
   const [railNames] = useSetting(settings.interface.railNames);
   // What wide screens show; narrow ones always have the bar.
-  const nav = tvos
-    ? 'tvos'
-    : tvLayout()
-      ? (`tv-${tvNavigation}` as const)
-      : touch
-        ? touchNavigation
-        : desktopNavigation;
+  // prettier-ignore
+  const nav = useTvosStyle() ? 'tvos' : tvLayout()
+    ? (`tv-${tvNavigation}` as const)
+    : touch
+      ? touchNavigation
+      : desktopNavigation;
   const top = nav === 'tv-top' || nav === 'top';
   const shape = nav === 'rail' || nav === 'tv-rail' ? railShape : undefined;
   const side = nav === 'sidebar' || shape === 'docked';
@@ -305,12 +290,6 @@ export function WebLayout() {
       'lg:ps-[calc(2.5rem+env(safe-area-inset-left))]',
     shape === 'floating' &&
       'lg:ps-[calc(var(--side-bar)+env(safe-area-inset-left))]'
-  );
-
-  const pages = (
-    <GlideLayers name="page">
-      <PageStack className={page} covered={playing} />
-    </GlideLayers>
   );
 
   return (
@@ -431,19 +410,15 @@ export function WebLayout() {
                   <PlaylistsHost />
                   {currentHost().watchNext && <WatchNextSync />}
                   <ItemMenuHost>
-                    {tvos ? (
-                      <TvosFrame pathname={pathname} playing={playing}>
-                        {pages}
-                      </TvosFrame>
-                    ) : (
-                      pages
-                    )}
+                    <GlideLayers name="page">
+                      <PageStack className={page} covered={playing} />
+                    </GlideLayers>
                   </ItemMenuHost>
                 </VersionPickerProvider>
               </AppLayoutContent>
             </AppLayout>
           </AppLayout>
-          {!tvLayout() && !tvos && (
+          {!tvLayout() && (
             <MobileNav
               items={items}
               places={[
@@ -483,7 +458,7 @@ export function WebLayout() {
             mini={playback.mini}
           />
         ))}
-      {tvos && <TvosPlayerParts playing={playing} />}
+      <TvosPlayerParts playing={playing} />
       <PartyHost />
       <RemoteSheet />
     </>
@@ -527,7 +502,6 @@ function PagesWork({
 }) {
   useDiscordBrowsing(pathname);
   usePendingStops();
-  useNewPageNotice();
   useWebGpuWarmUp();
   useAction('search', () => navigate(to.search()));
   useAction('home', () => navigate(to.home));
@@ -537,7 +511,6 @@ function PagesWork({
       <DownloadRunner paused={playing} />
       {updates && <UpdatePrompt updates={updates} />}
       {usageStatsOffered() && <UsageStats />}
-      {/* Points to upstream's TV apps, not Jinbei Studio's. */}
       {packagedTv() && !__JINBEI_VERSION__ && <NewAppNotice />}
     </>
   );

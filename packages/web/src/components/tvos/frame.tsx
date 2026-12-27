@@ -1,12 +1,20 @@
 /* eslint-disable lingui/no-unlocalized-strings -- the tvOS style's words go through tr() (./i18n), which this rule doesn't know */
 import React from 'react';
-import { useRouter } from '@tanstack/react-router';
+import {
+  useChildMatches,
+  useRouter,
+  useRouterState,
+} from '@tanstack/react-router';
+import { GlideLayers } from '@/components/shell/glide-layers';
 import { BiChevronRight } from 'react-icons/bi';
 import { currentHost } from '../../lib/hosts';
 import { isTextField, runAction, useAction } from '../../lib/input';
-import { MenuOpener, PinnedTargets, useHideSea } from './parts';
+import { setWashPaused, setWashVisible } from '@/lib/artwork/background';
+import { useHideSea } from './background';
+import { MenuOpener, PinnedTargets } from './parts';
 import { Sidebar } from './sidebar';
 import { tr } from './i18n';
+import { useTvosStyle } from './style';
 
 const TvosPlayerInfo = React.lazy(() =>
   import('./player-info').then((m) => ({ default: m.PlayerInfo }))
@@ -99,39 +107,12 @@ function usePlayerUpHides() {
   }, []);
 }
 
-/**
- * A mouse wheel turns sideways over a row of tabs (genres, seasons) that runs off the screen:
- * their scrollbar is hidden, and only trackpads scroll sideways on their own (Windows mice don't).
- */
-function useWheelSideways() {
-  React.useEffect(() => {
-    const onWheel = (e: WheelEvent) => {
-      if (e.ctrlKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
-      const row =
-        e.target instanceof Element
-          ? e.target.closest<HTMLElement>('.tv-tabs')
-          : null;
-      if (!row || row.scrollWidth <= row.clientWidth + 1) return;
-      const end = row.scrollWidth - row.clientWidth;
-      if (e.deltaY < 0 ? row.scrollLeft <= 0 : row.scrollLeft >= end - 1)
-        return;
-      const step = e.deltaMode === WheelEvent.DOM_DELTA_LINE ? 40 : 1;
-      row.scrollBy({ left: e.deltaY * step });
-      // Held here so neither the page nor the app's wheel steps move too.
-      e.preventDefault();
-      e.stopPropagation();
-    };
-    window.addEventListener('wheel', onWheel, {
-      capture: true,
-      passive: false,
-    });
-    return () =>
-      window.removeEventListener('wheel', onWheel, { capture: true });
-  }, []);
-}
-
 /** Beside the player rather than in the pages, which it hides. */
 export function TvosPlayerParts({ playing }: { playing: boolean }) {
+  return useTvosStyle() ? <PlayerParts playing={playing} /> : null;
+}
+
+function PlayerParts({ playing }: { playing: boolean }) {
   usePlayerUpHides();
   return (
     <React.Suspense fallback={null}>
@@ -141,19 +122,44 @@ export function TvosPlayerParts({ playing }: { playing: boolean }) {
   );
 }
 
-/** Apple TV's menu around the app's own page stack, in place of the app's navigation. */
-export function TvosFrame({
-  pathname,
-  playing,
-  children,
-}: {
+/** The artwork's colours behind the app's pages; our background takes their place, and the glass made for them stays. */
+export function useTvosWash(shown: boolean, playing: boolean) {
+  const tvos = useTvosStyle();
+  React.useEffect(() => setWashPaused(playing || tvos), [playing, tvos]);
+  React.useLayoutEffect(() => {
+    setWashVisible(shown);
+    if (!tvos) return;
+    const root = document.documentElement;
+    root.setAttribute('data-art-wash', '');
+    return () => root.removeAttribute('data-art-wash');
+  }, [shown, tvos]);
+}
+
+interface FrameProps {
   pathname: string;
   playing: boolean;
   children: React.ReactNode;
-}) {
+}
+
+/** The app's page layers, with Apple TV's menu around them in place of the app's navigation. */
+export function TvosLayers(props: React.ComponentProps<typeof GlideLayers>) {
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const playing = useChildMatches({
+    select: (matches) => !!matches[0]?.pathname.startsWith('/play/'),
+  });
+  const layers = <GlideLayers {...props} />;
+  return useTvosStyle() ? (
+    <Frame pathname={pathname} playing={playing}>
+      {layers}
+    </Frame>
+  ) : (
+    layers
+  );
+}
+
+function Frame({ pathname, playing, children }: FrameProps) {
   const onHome = pathname === '/';
   useHideSea(playing);
-  useWheelSideways();
   // The sidebar, as the Apple TV app's: Back at the home (or with nowhere to go back to) opens it, Back again closes it.
   const [sidebar, setSidebar] = React.useState(false);
   const closeSidebar = React.useCallback(() => setSidebar(false), []);

@@ -47,3 +47,23 @@ html[data-tvos-build][data-tv]
 html[data-tvos-build][data-tv] [data-ui='player-title'] {
   left: var(--tv-gutter, 5.7vw);
 }
+
+/* Our menu and background take the place of the app's bottom bar and artwork colours. */
+html[data-nav='tvos'] [data-ui='mobile-nav'],
+html[data-tvos-build] .page-background > * {
+  display: none;
+}
+
+/* Past the TV layout and start page, that card styles the app's own navigation, which our menu replaces. */
+html[data-nav='tvos']
+  [data-ui='settings-card'][data-name='navigation']
+  [data-ui='settings-card-item']:nth-child(n + 3) {
+  display: none;
+}
+
+/* Its last line picks the pages coloured by artwork, whose place our background takes. */
+html[data-nav='tvos']
+  [data-ui='settings-card'][data-name='colours']
+  [data-ui='settings-card-item']:last-child {
+  display: none;
+}

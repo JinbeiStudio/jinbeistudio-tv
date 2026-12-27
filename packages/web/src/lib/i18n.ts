@@ -26,17 +26,15 @@ const catalogs = import.meta.webpackContext('../locales', {
   chunkName: 'locale-[request]',
 });
 
-/** The only languages this build offers; the other catalogs stay unused. */
-const OFFERED = [SOURCE_LOCALE, 'fr'];
-
-/** Every language offered, the test ones included. */
+/** Every language with a catalog, the test ones included. */
 export const LOCALES = [
   ...new Set(
     catalogs
       .keys()
       .filter((key) => key.startsWith('./'))
       .map((key) => key.slice(2, -'.po'.length))
-      .filter((l) => OFFERED.includes(l) || PSEUDO_LOCALES.includes(l))
+      // Jinbei Studio offers English and French only.
+      .filter((l) => [SOURCE_LOCALE, 'fr', ...PSEUDO_LOCALES].includes(l))
   ),
 ];
 
@@ -189,18 +187,11 @@ function choice(): string {
   return mine;
 }
 
-let onSwitch: (() => void | Promise<void>) | undefined;
-
-/** Called after the language changes, so what was saved in the old one can go. */
-export function onLanguageSwitch(fn: () => void | Promise<void>): void {
-  onSwitch = fn;
-}
-
 /** Activates the chosen language, and follows changes to it or to the system's. */
 export async function startI18n(): Promise<void> {
   const follow = () => {
     const next = chosenLocale(choice());
-    if (next !== i18n.locale) void activate(next).then(() => onSwitch?.());
+    if (next !== i18n.locale) void activate(next);
   };
   await activate(chosenLocale(choice()));
   onSettingsChange(follow);

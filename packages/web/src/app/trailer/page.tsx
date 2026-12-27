@@ -6,7 +6,7 @@ import { IconButton } from '@aiostreams/ui/button';
 import { cn } from '@aiostreams/ui/core/styling';
 import { useSession } from '@/lib/jellyfin/session';
 import { useItem } from '@/lib/jellyfin/queries';
-import { currentHost, openExternal } from '@/lib/hosts';
+import { currentHost } from '@/lib/hosts';
 import { usePlayerFullscreen } from '@/lib/playback/fullscreen';
 import { usePlayer } from '@/lib/playback/use-player';
 import { videoEngine } from '@/lib/playback/video';
@@ -271,11 +271,7 @@ function TrailerFailure({
           ? {
               label: t`Open its page`,
               icon: <BiLinkExternal />,
-              // LG and Samsung open it in their own YouTube app; elsewhere, or without it, the link's own way.
-              run: () =>
-                void openExternal(external).then((opened) => {
-                  if (!opened) openLink(external);
-                }),
+              run: () => openLink(external),
             }
           : undefined
       }

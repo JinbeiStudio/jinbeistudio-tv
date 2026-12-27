@@ -51,28 +51,23 @@ html[data-tvos-build] .tv-sea-layer.tv-ocean .tv-sea-abyss {
 }
 
 /* Home and title pages below the hero: the artwork and its shade ease out together over the sea. */
-html[data-tvos-build] .tv-backdrop[data-ambient] {
+html[data-tvos-build] .tv-backdrop {
   overflow: hidden;
 }
-html[data-tvos-build] .tv-backdrop[data-ambient][data-lowered] {
-  opacity: 1;
-  filter: none;
-  transform: none;
-}
 /* On TVs the artwork and its shade are layers before they fade, or the TV draws them as it starts and the fade shows half done. */
-html[data-tvos-build][data-tv] .tv-backdrop[data-ambient] > img,
-html[data-tvos-build][data-tv] .tv-backdrop[data-ambient]::after {
+html[data-tvos-build][data-tv] .tv-backdrop > img,
+html[data-tvos-build][data-tv] .tv-backdrop::after {
   will-change: opacity, transform;
 }
-html[data-tvos-build] .tv-backdrop[data-ambient] > *,
-html[data-tvos-build] .tv-backdrop[data-ambient]::after {
+html[data-tvos-build] .tv-backdrop > *,
+html[data-tvos-build] .tv-backdrop::after {
   visibility: visible !important;
   transition:
     opacity 1.4s cubic-bezier(0.4, 0, 0.2, 1),
     transform 1.4s cubic-bezier(0.4, 0, 0.2, 1) !important;
 }
-html[data-tvos-build] .tv-backdrop[data-ambient][data-lowered] > *,
-html[data-tvos-build] .tv-backdrop[data-ambient][data-lowered]::after {
+html[data-tvos-build] .tv-backdrop[data-lowered] > *,
+html[data-tvos-build] .tv-backdrop[data-lowered]::after {
   opacity: 0 !important;
   transform: scale(1.06);
 }
@@ -83,8 +78,7 @@ html[data-tvos-build][data-tv][data-sidebar]
     .tv-top .tv-glass,
     .tv-edge-capsule,
     [data-ui='item-action'],
-    .tv-app-action .UI-Button__root,
-    .tv-dots
+    .tv-app-action .UI-Button__root
   ) {
   backdrop-filter: none !important;
 }

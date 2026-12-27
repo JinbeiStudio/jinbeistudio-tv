@@ -15,23 +15,25 @@ import { useServerInfo } from '@/lib/jellyfin/server-info';
 import { LicensesSetting } from './_components/licenses';
 import { SettingsCard, SettingsRow } from './_components/settings-card';
 import { DOCS_URL } from './_components/common';
+import {
+  JINBEI_REPO,
+  JINBEI_SITE,
+  jinbeiCredit,
+  jinbeiLink,
+  jinbeiVersions,
+} from '@/components/tvos/about';
 
-const REPO_URL = 'https://github.com/JinbeiStudio/jinbeistudio-tv';
-const SITE_URL = 'https://tv.jinbeistudio.com';
+const REPO_URL = JINBEI_REPO;
 
-/** The website's download page, with every device's file and install steps. */
-const DESKTOP_DOWNLOAD_URL = SITE_URL;
+/** The desktop app's stable release, whose notes link each download. */
+const DESKTOP_DOWNLOAD_URL = JINBEI_SITE;
 
 const links = () => [
+  jinbeiLink(),
   {
     name: t`Source code`,
     help: t`Where the app is made, and where to report a problem.`,
     url: REPO_URL,
-  },
-  {
-    name: t`Website`,
-    help: t`Downloads and install guides for every device.`,
-    url: SITE_URL,
   },
   {
     name: t`Documentation`,
@@ -53,13 +55,7 @@ export function AboutSection() {
     staleTime: 5 * 60_000,
   });
   const rows: [string, string | null | undefined][] = [
-    // This app's own release, then the AIOStreams release its code is built on.
-    ...(__JINBEI_VERSION__
-      ? ([['Jinbei Studio', __JINBEI_VERSION__]] as [string, string][])
-      : []),
-    // The commit of this repository the build comes from, under the release it belongs to.
-    ['Commit', __APP_COMMIT__],
-    ['AIOStreams', __AIOSTREAMS_VERSION__],
+    ...jinbeiVersions(),
     [
       t`Server`,
       info.data?.ServerName &&
@@ -69,6 +65,7 @@ export function AboutSection() {
     ],
     [t`Address`, serverAddress(client.base)],
     [t`Jellyfin API`, info.data?.Version],
+    [t`Web app`, __APP_COMMIT__],
     ...(shell
       ? ([
           [currentHost().app?.label ?? shell.platform, shell.app],
@@ -162,11 +159,7 @@ function credits(
   shell: ShellInfo | null
 ): { name: string; help: string; url: string }[] {
   return [
-    {
-      name: 'AIOStreams',
-      help: t`The server and the apps this one is a fork of.`,
-      url: 'https://github.com/Viren070/AIOStreams',
-    },
+    jinbeiCredit(),
     {
       name: 'Seanime',
       help: t`The interface is built on its components.`,

@@ -13,6 +13,7 @@ import {
 import { pluginReact } from '@rsbuild/plugin-react';
 import { pluginBridge } from './bridge-plugin';
 import { LICENSES_FILE, pluginLicenses } from './licenses-plugin';
+import { JINBEI_LOGO, jinbeiDefine, jinbeiIcon } from './jinbei-build';
 
 const { parsed } = loadEnv({ prefixes: ['PUBLIC_'] });
 
@@ -90,19 +91,12 @@ const ASSET_PREFIX = '/jellyfin-web/';
 const WEB_PAGE = /^\/jellyfin(\/.*)?\/web(\/(index\.html)?)?(\?|$)/i;
 
 /** The icons a server would otherwise serve from its root. */
-const BUNDLED_ICONS = ['logo.png', 'favicon.ico', 'icon0.svg', 'apple-icon.png']
-  .map((name) => ({
-    // The page that shows before any server is connected carries Jinbei Studio's own logo.
-    from:
-      name === 'logo.png'
-        ? './branding/logo.png'
-        : `../frontend/public/${name}`,
-    to: name,
-  }))
-  .concat([
-    // Under a new name, since the app keeps a saved copy of each image by its address.
-    { from: './branding/logo.png', to: 'jinbei-logo.png' },
-  ]);
+const BUNDLED_ICONS = [
+  'logo.png',
+  'favicon.ico',
+  'icon0.svg',
+  'apple-icon.png',
+].map((name) => ({ from: `../frontend/public/${name}`, to: name }));
 
 /** What a browser installs the page from; a server serves its own manifest. */
 const WEB_APP_FILES = [
@@ -174,17 +168,8 @@ export default defineConfig(async ({ envMode }) => {
     // Read by @aiostreams/ui components.
     'process.env.NEXT_PUBLIC_PLATFORM': JSON.stringify(''),
     __STANDALONE__: JSON.stringify(standalone),
+    ...jinbeiDefine,
     __APP_COMMIT__: JSON.stringify(buildCommit()),
-    // The Jinbei Studio release this build is for, set by its release workflow.
-    __JINBEI_VERSION__: JSON.stringify(process.env.JINBEI_VERSION ?? ''),
-    // The AIOStreams release this code is merged up to: the repository's own version.
-    __AIOSTREAMS_VERSION__: JSON.stringify(
-      (
-        JSON.parse(
-          readFileSync(new URL('../../package.json', import.meta.url), 'utf8')
-        ) as { version: string }
-      ).version
-    ),
     __UNFINISHED_LOCALES__: JSON.stringify(await unfinishedLocales()),
     __LICENSES_FILE__: JSON.stringify(LICENSES_FILE),
     __WEBGPU_PLAYER_MODULE__: JSON.stringify(engine.module),
@@ -244,7 +229,8 @@ export default defineConfig(async ({ envMode }) => {
         // Relative, since the TV apps load it from their package's files.
         assetPrefix: 'auto',
         copy: [
-          ...BUNDLED_ICONS,
+          ...BUNDLED_ICONS.map(jinbeiIcon),
+          JINBEI_LOGO,
           ...(pageIcons ? WEB_APP_FILES : []),
           ...(hasEngine ? [engine.copy] : []),
         ],

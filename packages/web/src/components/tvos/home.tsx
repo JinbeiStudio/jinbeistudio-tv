@@ -239,9 +239,7 @@ const Hero = React.memo(function Hero({
 
   return (
     <>
-      {shown && (
-        <Backdrop item={followed ?? current} lowered={lowered} ambient />
-      )}
+      {shown && <Backdrop item={followed ?? current} lowered={lowered} />}
       {trailer.preview}
       <div ref={heroRef} className="tv-hero">
         {!current && (views.isLoading || heads.some((h) => h.isLoading)) && (
@@ -376,14 +374,14 @@ function UpcomingRow() {
 /** Catalogs whose names say they are anime; the server only tells movies from shows. */
 const ANIME = /anime|anilist|crunchyroll|\bmal\b|anidb|kitsu/i;
 
-export function catalogTag(view: BaseItemDto): string | undefined {
+function catalogTag(view: BaseItemDto): string | undefined {
   // A name that says its kind is believed; the rest is read from the path, the id or the words in the name.
   const named = nameKind(view.Name);
   if (named) return named;
   if (isAnimeCatalog(view) || ANIME.test(view.Name ?? '')) return 'Anime';
   if (view.CollectionType === 'movies') return 'Movies';
   if (view.CollectionType === 'tvshows') return 'Series';
-  return nameKind(view.Name);
+  return undefined;
 }
 
 function leftOf(item: BaseItemDto): string | null {

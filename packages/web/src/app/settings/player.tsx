@@ -9,7 +9,6 @@ import { Textarea } from '@aiostreams/ui/textarea';
 import { Button } from '@aiostreams/ui/button';
 import { formatBytes } from '@aiostreams/ui/core/format';
 import { currentHost } from '@/lib/hosts';
-import { desktopApp } from '@/lib/input/remote';
 import {
   shellHost,
   chooseExternalPlayer,
@@ -60,6 +59,7 @@ import { GestureSettings } from './_components/gesture-settings';
 import { StreamingCard } from './streaming';
 import { StartingCard } from './starting';
 import { seconds, ShaderFilesRow } from './_components/common';
+import { TvRemoteSwitch } from '@/components/tvos/settings-cards';
 
 function usePlayerChoice() {
   const [saved, setPlayer] = useSetting(settings.player.choice);
@@ -376,7 +376,6 @@ function ControlsCard() {
   const [holdRate, setHoldRate] = useSetting(settings.controls.holdRate);
   const [thumbnails, setThumbnails] = useSetting(settings.controls.thumbnails);
   const [clock, setClock] = useSetting(settings.controls.clock);
-  const [tvRemote, setTvRemote] = useSetting(settings.controls.tvRemote);
   return (
     <SettingsCard name="controls" title={t`Controls`} holds="device">
       <Select
@@ -401,16 +400,7 @@ function ControlsCard() {
           onValueChange={(v) => setVolumeStep(Number(v))}
         />
       )}
-      {/* Desktop apps only: TVs already behave this way, and phones have no remote. */}
-      {desktopApp() && (
-        <Switch
-          side="right"
-          label={t`TV remote`}
-          help={t`For a TV remote driving this computer: in the player, Up and Down bring up the buttons instead of changing the volume, Back hides them first, holding Left or Right skips faster and faster, and Next episode takes focus, as on a TV.`}
-          value={tvRemote}
-          onValueChange={setTvRemote}
-        />
-      )}
+      <TvRemoteSwitch />
       <Select
         label={t`Held speed`}
         help={t`How fast playback runs while you press and hold the video, or hold Space or Select.`}

@@ -1,13 +1,11 @@
 import { t } from '@lingui/core/macro';
 import React from 'react';
-import { tvLayout } from '@/lib/device';
 import {
   CHAPTER_SNAP_MS,
   chapterAt,
   chapterSeekMs,
 } from '@/lib/playback/chapters';
 import { currentHost } from '@/lib/hosts';
-import { remoteDriven } from '@/lib/input/remote';
 import {
   focusOn,
   keyboardFocus,
@@ -27,6 +25,7 @@ import {
   stepSubtitleSize,
   subtitleSizeLabel,
 } from '@/lib/subtitles/style';
+import { remoteDriven as tvLayout } from '@/components/tvos/remote';
 
 export const RATES = [0.5, 0.75, 1, 1.25, 1.5, 2];
 
@@ -189,7 +188,7 @@ export function usePlayerKeys(keys: PlayerKeys): void {
     };
     // In the TV layout Up and Down change channel or bring the controls back, as a remote has its own volume keys.
     const upDown = (sign: number): Outcome => {
-      if (!remoteDriven()) return nudgeVolume(sign);
+      if (!tvLayout()) return nudgeVolume(sign);
       // Down moves down the list, to the next channel.
       if (!k().visible() && k().zap?.step) return zapStep(-sign);
       focusControls();
@@ -309,7 +308,7 @@ export function usePlayerKeys(keys: PlayerKeys): void {
       'player.normalSpeed': () => changeRate(1),
       'player.fullscreen': () => call(player().toggleFullscreen),
       'player.pictureInPicture': () =>
-        !remoteDriven() && call(player().togglePictureInPicture),
+        !currentHost().tv && call(player().togglePictureInPicture),
       'player.stats': () => {
         const { stats } = player();
         if (!stats) return false;
@@ -348,8 +347,8 @@ export function usePlayerKeys(keys: PlayerKeys): void {
           el.blur();
           k().hide();
         }
-        // Off a remote, a keyboard's Escape leaves at once: the controls come up with every move of the mouse.
-        else if ((remoteDriven() || input !== 'Escape') && k().woken()) k().hide();
+        // Off a TV, a keyboard's Escape leaves at once: the controls come up with every move of the mouse.
+        else if ((tvLayout() || input !== 'Escape') && k().woken()) k().hide();
         else if (!currentHost().back?.()) k().onBack();
       })
     );

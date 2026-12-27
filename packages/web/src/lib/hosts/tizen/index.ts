@@ -37,16 +37,7 @@ export interface AvPlay {
 }
 
 interface Tizen {
-  application: {
-    getCurrentApplication(): { exit(): void };
-    launchAppControl(
-      control: object,
-      appId: string | null,
-      onSuccess?: () => void,
-      onError?: (error: unknown) => void
-    ): void;
-  };
-  ApplicationControl: new (operation: string, uri: string) => object;
+  application: { getCurrentApplication(): { exit(): void } };
   systeminfo?: { getCapability(key: string): unknown };
   tvinputdevice?: {
     getSupportedKeys(): { name: string }[];
@@ -129,25 +120,6 @@ export function tizenHost(): Host | null {
       model: capability('http://tizen.org/system/model_name'),
     }),
     exit: () => window.tizen?.application.getCurrentApplication().exit(),
-    // The web view can't leave for another site; the TV picks its app for the address (YouTube, else the browser).
-    openExternal: (url) =>
-      new Promise((resolve) => {
-        const tizen = window.tizen;
-        if (!tizen) return resolve(false);
-        try {
-          tizen.application.launchAppControl(
-            new tizen.ApplicationControl(
-              'http://tizen.org/appcontrol/operation/view',
-              url
-            ),
-            null,
-            () => resolve(true),
-            () => resolve(false)
-          );
-        } catch {
-          resolve(false);
-        }
-      }),
     start: registerMediaKeys,
     // The packaged app may ask any host (`<access origin="*">` in config.xml).
     resolveYouTube: youTubeResolver((url, init) => fetch(url, init)),

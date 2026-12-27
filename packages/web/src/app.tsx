@@ -19,7 +19,6 @@ import { pickerServers, usePickerProfiles } from './lib/profiles';
 import { webRouter } from './router';
 import { SignInScreen, Unreachable, UserPicker } from './app/sign-in/page';
 import { PageBackground } from './components/shell/layout';
-import { Sea } from './components/tvos/parts';
 import { apiBase, JellyfinClient } from './lib/jellyfin/client';
 import { isShown, navigate, to } from './lib/paths';
 import {
@@ -56,6 +55,7 @@ import { InputSetup } from './components/shell/input-setup';
 import { LinkCode } from './components/shell/link-code';
 import { CrashReportDialog } from './components/shell/crash-report';
 import { SplashEnd } from './lib/splash';
+import { Sea } from './components/tvos/background';
 
 /** The web app served at the Jellyfin API's `/web`. */
 export default function JellyfinWebApp() {

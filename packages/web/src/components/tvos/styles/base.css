@@ -5,7 +5,6 @@
  * a 1920 canvas), focus lifts what it lands on, and controls are frosted glass.
  */
 [data-tvos] {
-  --tv-bg: #141416;
   --tv-gutter: 5.7vw;
   /* Apple's dark translucent glass, shared by every button, pill and field: light, the blur behind doing the work. */
   --tv-text-dim: rgba(255, 255, 255, 0.6);
@@ -23,10 +22,6 @@
   position: fixed;
   inset: 0;
   z-index: 0;
-  transition:
-    opacity 0.5s ease,
-    filter 0.6s ease,
-    transform 0.6s ease;
 }
 .tv-backdrop img {
   width: 100%;
@@ -53,9 +48,6 @@
       transparent 55%,
       rgba(0, 0, 0, 0.55) 100%
     );
-}
-.tv-backdrop[data-lowered] {
-  opacity: 0;
 }
 @keyframes tv-fade {
   from {
@@ -449,64 +441,6 @@ html[data-tv] .tv-glass.tv-edge-capsule {
   gap: 1.1vw;
   margin-top: 0.6vw;
 }
-.tv-dots {
-  display: flex;
-  gap: 0.5vw;
-  margin-left: 0.6vw;
-}
-.tv-dots i {
-  width: 0.5vw;
-  height: 0.5vw;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.35);
-}
-.tv-dots i[data-on] {
-  background: #fff;
-}
-
-/* Season tabs. */
-.tv-tabs {
-  display: flex;
-  gap: 0.7vw;
-  overflow-x: auto;
-  padding: 1.6vw var(--tv-gutter) 0.4vw;
-  scrollbar-width: none;
-}
-.tv-tab {
-  flex: none;
-  height: 2.8vw;
-  padding: 0 1.35vw;
-  border: 0;
-  border-radius: 99px;
-  background: transparent;
-  color: var(--tv-text-dim);
-  font-size: 1.12vw;
-  font-weight: 500;
-  outline: none;
-  transition:
-    transform 0.25s ease,
-    background 0.2s ease;
-}
-.tv-tab .tv-tag {
-  margin-left: 0.6vw;
-  font-size: 0.8vw;
-  vertical-align: middle;
-}
-.tv-tab:is(:focus, :hover) .tv-tag {
-  color: #000;
-  border-color: rgba(0, 0, 0, 0.35);
-}
-.tv-tab[data-on] {
-  background: rgba(255, 255, 255, 0.16);
-  color: #fff;
-  font-weight: 600;
-}
-.tv-tab:focus,
-.tv-tab:hover {
-  background: rgba(255, 255, 255, 0.95);
-  color: #000;
-  transform: scale(1.06);
-}
 
 /* An episode: its still, then its number, name and summary. */
 .tv-episode {
@@ -583,7 +517,6 @@ html[data-tv] .tv-glass.tv-edge-capsule {
 [data-tvos] .tv-card,
 [data-tvos] .tv-card:focus,
 [data-tvos] .tv-card:focus-visible,
-[data-tvos] .tv-tab:focus-visible,
 [data-tvos] .tv-button:focus-visible {
   outline: none !important;
   --tw-ring-shadow: 0 0 #0000 !important;

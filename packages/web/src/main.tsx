@@ -1,5 +1,4 @@
 import './styles.css';
-import './components/tvos/tvos.css';
 import '@fontsource/inter/400.css';
 import '@fontsource/inter/500.css';
 import '@fontsource/inter/600.css';
@@ -15,11 +14,11 @@ import {
   QueryClientProvider,
 } from '@tanstack/react-query';
 import JellyfinWebApp from './app';
-import { clearCategory } from './lib/cache';
 import { persister } from './lib/cache/persister';
 import { followReachable } from './lib/jellyfin/connection';
-import { onLanguageSwitch, startI18n } from './lib/i18n';
+import { startI18n } from './lib/i18n';
 import { setupTv } from './lib/tv';
+import { setupJinbei } from './components/tvos/setup';
 
 onlineManager.setEventListener(followReachable);
 setupTv();
@@ -28,8 +27,6 @@ const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       staleTime: 30_000,
-      // A TV coming back would refetch every list at once and freeze for seconds; lists refresh as they are opened.
-      refetchOnWindowFocus: false,
       retry: false,
       persister,
       // Runs even while the server is out of reach, so saved copies still load.
@@ -38,13 +35,7 @@ const queryClient = new QueryClient({
   },
 });
 
-// Titles and lists are the server's, written in the language it was asked for.
-onLanguageSwitch(async () => {
-  await Promise.all(
-    (['home', 'titles', 'history', 'search'] as const).map(clearCategory)
-  );
-  await queryClient.resetQueries();
-});
+setupJinbei(queryClient);
 
 const container = document.getElementById('root')!;
 // React listens at its root and at the body, where portals go, for every event

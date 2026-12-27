@@ -22,8 +22,7 @@ html[data-tvos-build][data-tv][data-row-move] :is(.tv-art, .tv-caption) {
 html[data-tvos-build][data-tv] .tv-episode :is(small, strong, p) {
   transition: none;
 }
-html[data-tvos-build][data-tv] .tv-art::after,
-html[data-tvos-build][data-tv] .tv-dots i {
+html[data-tvos-build][data-tv] .tv-art::after {
   transition: none;
 }
 html[data-tvos-build][data-tv] .tv-card:is(:focus, :hover) .tv-art {
@@ -31,35 +30,6 @@ html[data-tvos-build][data-tv] .tv-card:is(:focus, :hover) .tv-art {
 }
 html[data-tvos-build][data-tv] :is(.tv-saver *, .tv-logo) {
   filter: none;
-}
-
-/* TVs: lowered artwork is a copy blurred once, faded in over the sharp one, instead of a live blur. */
-.tv-backdrop-blur {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  transition: opacity 0.4s ease;
-}
-html[data-tvos-build][data-tv] .tv-backdrop[data-lowered] {
-  filter: none;
-  transform: none;
-  opacity: 1;
-}
-html[data-tvos-build][data-tv] .tv-backdrop[data-lowered] .tv-backdrop-blur {
-  opacity: 1;
-}
-/* The copy has the shade drawn in and covers the rest, so once it is in they stop being drawn each frame; back up, they show at once under it. */
-html[data-tvos-build][data-tv] .tv-backdrop-blur {
-  z-index: 1;
-}
-html[data-tvos-build][data-tv] .tv-backdrop[data-lowered] img.tv-backdrop-layer,
-html[data-tvos-build][data-tv] .tv-backdrop[data-lowered]::after {
-  visibility: hidden;
-  transition:
-    opacity 0.6s ease,
-    visibility 0s linear 0.4s;
 }
 
 /* TVs: small glass inside the rows is a flat tint, as each blur there is redone on every focus move. */
@@ -123,7 +93,6 @@ html[data-tvos-build][data-tv]
   :is(
     .tv-button,
     .tv-menu-button,
-    .tv-tab,
     .UI-Button__root,
     .UI-Input__root,
     .UI-Textarea__root,
@@ -133,19 +102,6 @@ html[data-tvos-build][data-tv]
     [data-ui='player-middle-button']
   ) {
   transition-property: transform, opacity !important;
-}
-
-/* Where a canvas can't blur (upstream's TV renderer), the lowered artwork is blurred by the page, its shade laid over. */
-.tv-backdrop-live-blur {
-  object-fit: cover;
-  transform: scale(1.12);
-  filter: blur(24px) saturate(1.5);
-}
-html[data-tvos-build][data-tv]
-  .tv-backdrop[data-lowered]:has(.tv-backdrop-live-blur)::after {
-  visibility: visible;
-  z-index: 2;
-  background: rgba(0, 0, 0, 0.6);
 }
 
 /* Said outright, or upstream's TV renderer draws the gliding page behind the artwork that fades with it. */

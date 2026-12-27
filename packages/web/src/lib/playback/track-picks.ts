@@ -19,6 +19,7 @@ import {
 } from '@/lib/jellyfin/user-config';
 import { audioTypes, betterAudioFor } from './audio-tracks';
 import type { EngineTrack, ServerSubtitle } from './engine';
+import { embeddedFirst } from '@/components/tvos/embedded-first';
 
 /**
  * The user's audio languages. Original language takes the language of the
@@ -162,25 +163,6 @@ export function chooseTracks(
       break;
     }
   }
-
-  // The file's own subtitle beats a server one of its language and kind, even one flagged default.
-  const offered = servers.find((s) => s.id === subtitleId);
-  if (offered) {
-    const embedded = subtitles.filter((t) => !t.external);
-    /** A language the file doesn't name. */
-    const unknown = (lang?: string) => !lang || lang === 'und';
-    /** The same kind too, so a forced or SDH pick doesn't become the full track. */
-    const same = (t: EngineTrack) =>
-      !!t.forced === !!offered.stream.IsForced &&
-      !!t.hearingImpaired === !!offered.stream.IsHearingImpaired;
-    const own = embedded.find(
-      (t) =>
-        same(t) &&
-        (unknown(offered.lang)
-          ? unknown(t.lang)
-          : sameLanguage(offered.lang, t.lang))
-    );
-    if (own) subtitleId = own.id;
-  }
+  subtitleId = embeddedFirst(subtitleId, servers, subtitles);
   return { audio: audioId, subtitle: subtitleId };
 }

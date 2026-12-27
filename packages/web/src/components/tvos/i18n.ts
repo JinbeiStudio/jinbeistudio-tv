@@ -7,21 +7,16 @@ import { i18n } from '@lingui/core';
  * A missing translation shows the English.
  */
 const FR: Record<string, string> = {
-  // Add a profile
   // Sidebar and pages
   Home: 'Accueil',
   Menu: 'Menu',
-  More: 'Plus',
-  Back: 'Retour',
   Discover: 'Découvrir',
   Search: 'Rechercher',
   Favourites: 'Favoris',
   'Live TV': 'TV en direct',
-  Channels: 'Chaînes',
   Calendar: 'Calendrier',
   Activity: 'Activité',
   Settings: 'Réglages',
-  Theme: 'Thème',
   Background: 'Arrière-plan',
   'Behind every page. Cinema is plain, in the background colour below.':
     'Derrière toutes les pages. Cinéma est uni, de la couleur de fond choisie plus bas.',
@@ -42,14 +37,22 @@ const FR: Record<string, string> = {
     'Aucun catalogue : ajoutez-en dans votre configuration AIOStreams.',
   '{time} left': 'Reste {time}',
   // Kinds and tags
-  All: 'Tout',
   Movies: 'Films',
-  Shows: 'Séries',
   Series: 'Séries',
   Anime: 'Anime',
   Movie: 'Film',
   'TV Show': 'Série',
-  Unwatched: 'Non vus',
+  // Settings
+  'TV remote': 'Télécommande de TV',
+  'For a TV remote driving this computer: in the player, Up and Down bring up the buttons instead of changing the volume, Back hides them first, holding Left or Right skips faster and faster, and Next episode takes focus, as on a TV.':
+    "Pour une télécommande de TV qui pilote cet ordinateur : dans le lecteur, Haut et Bas affichent les boutons au lieu de changer le volume, Retour les masque d'abord, maintenir Gauche ou Droite avance de plus en plus vite, et Épisode suivant prend le focus, comme sur une TV.",
+  Website: 'Site web',
+  'Downloads and install guides for every device.':
+    "Téléchargements et guides d'installation pour chaque appareil.",
+  'The server and the apps this one is a fork of.':
+    'Le serveur et les apps dont celle-ci est un fork.',
+  'A new version is available': 'Une nouvelle version est disponible',
+  Reload: 'Recharger',
   // Buttons
   Play: 'Lecture',
   Resume: 'Continuer',
@@ -63,18 +66,10 @@ const FR: Record<string, string> = {
   Favourite: 'Favori',
   'Play from the start': 'Lire depuis le début',
   'Play from beginning': 'Lire depuis le début',
-  'Mark watched': 'Marquer comme vu',
-  'Mark unwatched': 'Marquer comme non vu',
-  'Marked unwatched': 'Marqué comme non vu',
-  'Random episode': 'Épisode au hasard',
-  'Play on another device': 'Lire sur un autre appareil',
-  'Add to playlist': 'Ajouter à une playlist',
   'Drop show': 'Abandonner la série',
   Watched: 'Vu',
   Info: 'Infos',
   'Try again': 'Réessayer',
-  Remove: 'Retirer',
-  Open: 'Ouvrir',
   Loading: 'Chargement',
   // Detail page
   'In this collection': 'Dans cette collection',
@@ -93,18 +88,6 @@ const FR: Record<string, string> = {
   'Check the connection to your server, then try again.':
     'Vérifiez la connexion à votre serveur, puis réessayez.',
   "This title didn't load": "Ce titre n'a pas pu être chargé",
-  // History
-  Today: "Aujourd'hui",
-  Yesterday: 'Hier',
-  Everyone: 'Tout le monde',
-  'Now playing': 'En cours de lecture',
-  Paused: 'En pause',
-  'Removed from history': "Retiré de l'historique",
-  'Remove from history': "Retirer de l'historique",
-  // Person
-  // Search
-  People: 'Personnes',
-  'Listening…': 'Écoute…',
   // Theme setting
   Interface: 'Interface',
   "Apple TV's look for home, title pages, the menu and the player, or the app's own.":
@@ -336,9 +319,4 @@ export function tr(
     for (const [name, value] of Object.entries(vars))
       out = out.replaceAll(`{${name}}`, String(value));
   return out;
-}
-
-/** A count's words, singular or plural: `count(3, '{n} movie', '{n} movies')`. */
-export function count(n: number, one: string, other: string): string {
-  return tr(n === 1 ? one : other, { n });
 }

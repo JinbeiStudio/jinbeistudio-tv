@@ -17,222 +17,52 @@ html[data-tvos-build] [data-ui='player-middle-button'] {
 }
 /* The drawn icon replaces the app's: same box, coloured by the button (white, or black when focused). */
 html[data-tvos-build]
-  :is(
-    [data-ui='player-button'],
-    [data-ui='player-middle-button']
-  )[data-name='pause']
-  > svg,
-html[data-tvos-build]
-  :is(
-    [data-ui='player-button'],
-    [data-ui='player-middle-button']
-  )[data-name='back']
-  > svg,
-html[data-tvos-build]
-  :is(
-    [data-ui='player-button'],
-    [data-ui='player-middle-button']
-  )[data-name='forward']
-  > svg,
-html[data-tvos-build]
-  :is(
-    [data-ui='player-button'],
-    [data-ui='player-middle-button']
-  )[data-name='previous']
-  > svg,
-html[data-tvos-build]
-  :is(
-    [data-ui='player-button'],
-    [data-ui='player-middle-button']
-  )[data-name='next']
-  > svg,
-html[data-tvos-build]
-  :is(
-    [data-ui='player-button'],
-    [data-ui='player-middle-button']
-  )[data-name='exit']
-  > svg,
-html[data-tvos-build]
-  :is(
-    [data-ui='player-button'],
-    [data-ui='player-middle-button']
-  )[data-name='lock']
-  > svg,
-html[data-tvos-build]
-  :is(
-    [data-ui='player-button'],
-    [data-ui='player-middle-button']
-  )[data-name='subtitles']
-  > svg,
-html[data-tvos-build]
-  :is(
-    [data-ui='player-button'],
-    [data-ui='player-middle-button']
-  )[data-name='audio']
-  > svg,
-html[data-tvos-build]
-  :is(
-    [data-ui='player-button'],
-    [data-ui='player-middle-button']
-  )[data-name='mute']
-  > svg,
-html[data-tvos-build]
-  :is(
-    [data-ui='player-button'],
-    [data-ui='player-middle-button']
-  )[data-name='speed']
-  > svg,
-html[data-tvos-build]
-  :is(
-    [data-ui='player-button'],
-    [data-ui='player-middle-button']
-  )[data-name='episodes']
-  > svg,
-html[data-tvos-build]
-  :is(
-    [data-ui='player-button'],
-    [data-ui='player-middle-button']
-  )[data-name='playlist']
-  > svg,
-html[data-tvos-build]
-  :is(
-    [data-ui='player-button'],
-    [data-ui='player-middle-button']
-  )[data-name='chapters']
-  > svg,
-html[data-tvos-build]
-  :is(
-    [data-ui='player-button'],
-    [data-ui='player-middle-button']
-  )[data-name='versions']
-  > svg,
-html[data-tvos-build]
-  :is(
-    [data-ui='player-button'],
-    [data-ui='player-middle-button']
-  )[data-name='party']
-  > svg,
-html[data-tvos-build]
-  :is(
-    [data-ui='player-button'],
-    [data-ui='player-middle-button']
-  )[data-name='statistics']
-  > svg,
-html[data-tvos-build]
-  :is(
-    [data-ui='player-button'],
-    [data-ui='player-middle-button']
-  )[data-name='fullscreen']
-  > svg,
-html[data-tvos-build]
-  :is(
-    [data-ui='player-button'],
-    [data-ui='player-middle-button']
-  )[data-name='fit']
-  > svg,
-html[data-tvos-build]
-  :is(
-    [data-ui='player-button'],
-    [data-ui='player-middle-button']
-  )[data-name='play']
+  :is([data-ui='player-button'], [data-ui='player-middle-button']):is(
+    [data-name='back'],
+    [data-name='forward'],
+    [data-name='previous'],
+    [data-name='next'],
+    [data-name='exit'],
+    [data-name='lock'],
+    [data-name='subtitles'],
+    [data-name='audio'],
+    [data-name='mute'],
+    [data-name='speed'],
+    [data-name='episodes'],
+    [data-name='playlist'],
+    [data-name='chapters'],
+    [data-name='versions'],
+    [data-name='party'],
+    [data-name='statistics'],
+    [data-name='fullscreen'],
+    [data-name='fit'],
+    [data-name='play']
+  )
   > svg {
   display: none;
 }
 html[data-tvos-build]
-  :is(
-    [data-ui='player-button'],
-    [data-ui='player-middle-button']
-  )[data-name='play']::before,
-html[data-tvos-build]
-  :is(
-    [data-ui='player-button'],
-    [data-ui='player-middle-button']
-  )[data-name='back']::before,
-html[data-tvos-build]
-  :is(
-    [data-ui='player-button'],
-    [data-ui='player-middle-button']
-  )[data-name='forward']::before,
-html[data-tvos-build]
-  :is(
-    [data-ui='player-button'],
-    [data-ui='player-middle-button']
-  )[data-name='previous']::before,
-html[data-tvos-build]
-  :is(
-    [data-ui='player-button'],
-    [data-ui='player-middle-button']
-  )[data-name='next']::before,
-html[data-tvos-build]
-  :is(
-    [data-ui='player-button'],
-    [data-ui='player-middle-button']
-  )[data-name='exit']::before,
-html[data-tvos-build]
-  :is(
-    [data-ui='player-button'],
-    [data-ui='player-middle-button']
-  )[data-name='lock']::before,
-html[data-tvos-build]
-  :is(
-    [data-ui='player-button'],
-    [data-ui='player-middle-button']
-  )[data-name='subtitles']::before,
-html[data-tvos-build]
-  :is(
-    [data-ui='player-button'],
-    [data-ui='player-middle-button']
-  )[data-name='audio']::before,
-html[data-tvos-build]
-  :is(
-    [data-ui='player-button'],
-    [data-ui='player-middle-button']
-  )[data-name='mute']::before,
-html[data-tvos-build]
-  :is(
-    [data-ui='player-button'],
-    [data-ui='player-middle-button']
-  )[data-name='speed']::before,
-html[data-tvos-build]
-  :is(
-    [data-ui='player-button'],
-    [data-ui='player-middle-button']
-  )[data-name='episodes']::before,
-html[data-tvos-build]
-  :is(
-    [data-ui='player-button'],
-    [data-ui='player-middle-button']
-  )[data-name='playlist']::before,
-html[data-tvos-build]
-  :is(
-    [data-ui='player-button'],
-    [data-ui='player-middle-button']
-  )[data-name='chapters']::before,
-html[data-tvos-build]
-  :is(
-    [data-ui='player-button'],
-    [data-ui='player-middle-button']
-  )[data-name='versions']::before,
-html[data-tvos-build]
-  :is(
-    [data-ui='player-button'],
-    [data-ui='player-middle-button']
-  )[data-name='party']::before,
-html[data-tvos-build]
-  :is(
-    [data-ui='player-button'],
-    [data-ui='player-middle-button']
-  )[data-name='statistics']::before,
-html[data-tvos-build]
-  :is(
-    [data-ui='player-button'],
-    [data-ui='player-middle-button']
-  )[data-name='fullscreen']::before,
-html[data-tvos-build]
-  :is(
-    [data-ui='player-button'],
-    [data-ui='player-middle-button']
-  )[data-name='fit']::before {
+  :is([data-ui='player-button'], [data-ui='player-middle-button']):is(
+    [data-name='play'],
+    [data-name='back'],
+    [data-name='forward'],
+    [data-name='previous'],
+    [data-name='next'],
+    [data-name='exit'],
+    [data-name='lock'],
+    [data-name='subtitles'],
+    [data-name='audio'],
+    [data-name='mute'],
+    [data-name='speed'],
+    [data-name='episodes'],
+    [data-name='playlist'],
+    [data-name='chapters'],
+    [data-name='versions'],
+    [data-name='party'],
+    [data-name='statistics'],
+    [data-name='fullscreen'],
+    [data-name='fit']
+  )::before {
   content: '';
   width: 1em;
   height: 1em;
@@ -240,144 +70,64 @@ html[data-tvos-build]
   -webkit-mask: var(--tv-icon) center / contain no-repeat;
   mask: var(--tv-icon) center / contain no-repeat;
 }
-html[data-tvos-build]
-  :is(
-    [data-ui='player-button'],
-    [data-ui='player-middle-button']
-  )[data-name='back'] {
+html[data-tvos-build] [data-ui^='player-'][data-name='back'] {
   --tv-icon: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%20d%3D%22M4.5%2012a7.5%207.5%200%201%200%202.2-5.3%22%2F%3E%3Cpath%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%20d%3D%22M4.2%203.8v3.6h3.6%22%2F%3E%3C%2Fsvg%3E');
 }
-html[data-tvos-build]
-  :is(
-    [data-ui='player-button'],
-    [data-ui='player-middle-button']
-  )[data-name='forward'] {
+html[data-tvos-build] [data-ui^='player-'][data-name='forward'] {
   --tv-icon: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%20d%3D%22M19.5%2012a7.5%207.5%200%201%201-2.2-5.3%22%2F%3E%3Cpath%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%20d%3D%22M19.8%203.8v3.6h-3.6%22%2F%3E%3C%2Fsvg%3E');
 }
-html[data-tvos-build]
-  :is(
-    [data-ui='player-button'],
-    [data-ui='player-middle-button']
-  )[data-name='previous'] {
+html[data-tvos-build] [data-ui^='player-'][data-name='previous'] {
   --tv-icon: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20fill%3D%22black%22%20x%3D%224%22%20y%3D%225%22%20width%3D%222.4%22%20height%3D%2214%22%20rx%3D%221%22%2F%3E%3Cpath%20fill%3D%22black%22%20d%3D%22M19.5%206.2c0-1-1.1-1.6-1.9-1l-8.2%205.8c-.7.5-.7%201.6%200%202l8.2%205.8c.8.6%201.9%200%201.9-1z%22%2F%3E%3C%2Fsvg%3E');
 }
-html[data-tvos-build]
-  :is(
-    [data-ui='player-button'],
-    [data-ui='player-middle-button']
-  )[data-name='next'] {
+html[data-tvos-build] [data-ui^='player-'][data-name='next'] {
   --tv-icon: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20fill%3D%22black%22%20x%3D%2217.6%22%20y%3D%225%22%20width%3D%222.4%22%20height%3D%2214%22%20rx%3D%221%22%2F%3E%3Cpath%20fill%3D%22black%22%20d%3D%22M4.5%206.2c0-1%201.1-1.6%201.9-1l8.2%205.8c.7.5.7%201.6%200%202l-8.2%205.8c-.8.6-1.9%200-1.9-1z%22%2F%3E%3C%2Fsvg%3E');
 }
-html[data-tvos-build]
-  :is(
-    [data-ui='player-button'],
-    [data-ui='player-middle-button']
-  )[data-name='exit'] {
+html[data-tvos-build] [data-ui^='player-'][data-name='exit'] {
   --tv-icon: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%20stroke-width%3D%222.4%22%20d%3D%22M15%205l-7%207%207%207%22%2F%3E%3C%2Fsvg%3E');
 }
-html[data-tvos-build]
-  :is(
-    [data-ui='player-button'],
-    [data-ui='player-middle-button']
-  )[data-name='lock'] {
+html[data-tvos-build] [data-ui^='player-'][data-name='lock'] {
   --tv-icon: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20fill%3D%22black%22%20x%3D%225%22%20y%3D%2210.5%22%20width%3D%2214%22%20height%3D%2210%22%20rx%3D%222.2%22%2F%3E%3Cpath%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%20d%3D%22M8.2%2010.5V8a3.8%203.8%200%200%201%207.6%200v2.5%22%2F%3E%3C%2Fsvg%3E');
 }
-html[data-tvos-build]
-  :is(
-    [data-ui='player-button'],
-    [data-ui='player-middle-button']
-  )[data-name='subtitles'] {
+html[data-tvos-build] [data-ui^='player-'][data-name='subtitles'] {
   --tv-icon: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%20d%3D%22M5%205h14a2%202%200%200%201%202%202v8a2%202%200%200%201-2%202h-7l-4.5%203.2V17H5a2%202%200%200%201-2-2V7a2%202%200%200%201%202-2z%22%2F%3E%3Cpath%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%20d%3D%22M7.5%2010.5h4M13.5%2010.5h3M7.5%2013.5h2.5M12%2013.5h4.5%22%2F%3E%3C%2Fsvg%3E');
 }
-html[data-tvos-build]
-  :is(
-    [data-ui='player-button'],
-    [data-ui='player-middle-button']
-  )[data-name='audio'] {
+html[data-tvos-build] [data-ui^='player-'][data-name='audio'] {
   --tv-icon: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22black%22%20d%3D%22M4%209.3h3.2L12%205.2c.6-.5%201.5%200%201.5.8v12c0%20.8-.9%201.3-1.5.8l-4.8-4.1H4z%22%2F%3E%3Cpath%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%20d%3D%22M16.5%209a4.5%204.5%200%200%201%200%206M19%206.5a8%208%200%200%201%200%2011%22%2F%3E%3C%2Fsvg%3E');
 }
-html[data-tvos-build]
-  :is(
-    [data-ui='player-button'],
-    [data-ui='player-middle-button']
-  )[data-name='mute'] {
+html[data-tvos-build] [data-ui^='player-'][data-name='mute'] {
   --tv-icon: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22black%22%20d%3D%22M4%209.3h3.2L12%205.2c.6-.5%201.5%200%201.5.8v12c0%20.8-.9%201.3-1.5.8l-4.8-4.1H4z%22%2F%3E%3Cpath%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%20d%3D%22M16.5%209.5l5%205M21.5%209.5l-5%205%22%2F%3E%3C%2Fsvg%3E');
 }
-html[data-tvos-build]
-  :is(
-    [data-ui='player-button'],
-    [data-ui='player-middle-button']
-  )[data-name='speed'] {
+html[data-tvos-build] [data-ui^='player-'][data-name='speed'] {
   --tv-icon: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%20d%3D%22M4%2016a8%208%200%201%201%2016%200%22%2F%3E%3Cpath%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%20d%3D%22M12%2016l4-5%22%2F%3E%3Ccircle%20fill%3D%22black%22%20cx%3D%2212%22%20cy%3D%2216%22%20r%3D%221.6%22%2F%3E%3C%2Fsvg%3E');
 }
-html[data-tvos-build]
-  :is(
-    [data-ui='player-button'],
-    [data-ui='player-middle-button']
-  )[data-name='episodes'] {
+html[data-tvos-build] [data-ui^='player-'][data-name='episodes'] {
   --tv-icon: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%20x%3D%223%22%20y%3D%228%22%20width%3D%2218%22%20height%3D%2212%22%20rx%3D%222%22%2F%3E%3Cpath%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%20d%3D%22M6%205h12M8.5%202.5h7%22%2F%3E%3C%2Fsvg%3E');
 }
-html[data-tvos-build]
-  :is(
-    [data-ui='player-button'],
-    [data-ui='player-middle-button']
-  )[data-name='playlist'] {
+html[data-tvos-build] [data-ui^='player-'][data-name='playlist'] {
   --tv-icon: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%20d%3D%22M4%206h12M4%2011h12M4%2016h7%22%2F%3E%3Cpath%20fill%3D%22black%22%20d%3D%22M15%2014.2c0-.6.7-1%201.2-.7l4%202.3c.5.3.5%201.1%200%201.4l-4%202.3c-.5.3-1.2-.1-1.2-.7z%22%2F%3E%3C%2Fsvg%3E');
 }
-html[data-tvos-build]
-  :is(
-    [data-ui='player-button'],
-    [data-ui='player-middle-button']
-  )[data-name='chapters'] {
+html[data-tvos-build] [data-ui^='player-'][data-name='chapters'] {
   --tv-icon: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Ccircle%20fill%3D%22black%22%20cx%3D%225%22%20cy%3D%226.5%22%20r%3D%221.4%22%2F%3E%3Ccircle%20fill%3D%22black%22%20cx%3D%225%22%20cy%3D%2212%22%20r%3D%221.4%22%2F%3E%3Ccircle%20fill%3D%22black%22%20cx%3D%225%22%20cy%3D%2217.5%22%20r%3D%221.4%22%2F%3E%3Cpath%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%20d%3D%22M9.5%206.5H20M9.5%2012H20M9.5%2017.5H20%22%2F%3E%3C%2Fsvg%3E');
 }
-html[data-tvos-build]
-  :is(
-    [data-ui='player-button'],
-    [data-ui='player-middle-button']
-  )[data-name='versions'] {
+html[data-tvos-build] [data-ui^='player-'][data-name='versions'] {
   --tv-icon: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%20x%3D%227%22%20y%3D%227%22%20width%3D%2213%22%20height%3D%2213%22%20rx%3D%222.2%22%2F%3E%3Cpath%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%20d%3D%22M4%2015.5V6a2%202%200%200%201%202-2h9.5%22%2F%3E%3C%2Fsvg%3E');
 }
-html[data-tvos-build]
-  :is(
-    [data-ui='player-button'],
-    [data-ui='player-middle-button']
-  )[data-name='party'] {
+html[data-tvos-build] [data-ui^='player-'][data-name='party'] {
   --tv-icon: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Ccircle%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%20cx%3D%229%22%20cy%3D%228%22%20r%3D%223.2%22%2F%3E%3Cpath%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%20d%3D%22M3%2019.5a6%206%200%200%201%2012%200%22%2F%3E%3Ccircle%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%20cx%3D%2217%22%20cy%3D%229%22%20r%3D%222.6%22%2F%3E%3Cpath%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%20d%3D%22M16.5%2014a5%205%200%200%201%205%205%22%2F%3E%3C%2Fsvg%3E');
 }
-html[data-tvos-build]
-  :is(
-    [data-ui='player-button'],
-    [data-ui='player-middle-button']
-  )[data-name='statistics'] {
+html[data-tvos-build] [data-ui^='player-'][data-name='statistics'] {
   --tv-icon: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Ccircle%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%229%22%2F%3E%3Cpath%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%20d%3D%22M12%2011v6%22%2F%3E%3Ccircle%20fill%3D%22black%22%20cx%3D%2212%22%20cy%3D%227.6%22%20r%3D%221.3%22%2F%3E%3C%2Fsvg%3E');
 }
-html[data-tvos-build]
-  :is(
-    [data-ui='player-button'],
-    [data-ui='player-middle-button']
-  )[data-name='fullscreen'] {
+html[data-tvos-build] [data-ui^='player-'][data-name='fullscreen'] {
   --tv-icon: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%20d%3D%22M4%209V4h5M20%209V4h-5M4%2015v5h5M20%2015v5h-5%22%2F%3E%3C%2Fsvg%3E');
 }
-html[data-tvos-build]
-  :is(
-    [data-ui='player-button'],
-    [data-ui='player-middle-button']
-  )[data-name='fit'] {
+html[data-tvos-build] [data-ui^='player-'][data-name='fit'] {
   --tv-icon: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%20x%3D%223%22%20y%3D%226%22%20width%3D%2218%22%20height%3D%2212%22%20rx%3D%222%22%2F%3E%3Cpath%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%20d%3D%22M7%2010v4M17%2010v4%22%2F%3E%3C%2Fsvg%3E');
 }
-html[data-tvos-build]
-  :is(
-    [data-ui='player-button'],
-    [data-ui='player-middle-button']
-  )[data-name='play'] {
+html[data-tvos-build] [data-ui^='player-'][data-name='play'] {
   --tv-icon: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22black%22%20d%3D%22M7%204.6c0-1.2%201.3-1.9%202.3-1.3l10.6%206.6c.9.6.9%201.9%200%202.5L9.3%2019c-1%20.6-2.3-.1-2.3-1.3z%22%2F%3E%3C%2Fsvg%3E');
 }
-html[data-tvos-build]
-  :is(
-    [data-ui='player-button'],
-    [data-ui='player-middle-button']
-  )[data-name='play']:has(svg rect) {
+html[data-tvos-build] [data-ui^='player-'][data-name='play']:has(svg rect) {
   --tv-icon: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20fill%3D%22black%22%20x%3D%225.5%22%20y%3D%224%22%20width%3D%224.5%22%20height%3D%2216%22%20rx%3D%221.6%22%2F%3E%3Crect%20fill%3D%22black%22%20x%3D%2214%22%20y%3D%224%22%20width%3D%224.5%22%20height%3D%2216%22%20rx%3D%221.6%22%2F%3E%3C%2Fsvg%3E');
 }
 
@@ -474,19 +224,6 @@ html[data-tvos-build] [data-ui='seek-bar-segment'] {
   background: rgba(255, 255, 255, 0.5) !important;
 }
 
-/* A line of summary on Continue Watching's cards. */
-.tv-card-text {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  margin-top: 0.3vw;
-  font-style: normal;
-  font-size: 0.85vw;
-  line-height: 1.35;
-  color: rgba(255, 255, 255, 0.7);
-}
-
 /* The player, laid out as Apple's: the title at the bottom left, just above the controls. */
 html[data-tvos-build] [data-ui='player-title'] {
   position: fixed;
@@ -560,14 +297,7 @@ html[data-tvos-build] .UI-Modal__content[data-name='player-info'] {
   transform: none !important;
   width: auto !important;
   max-width: none !important;
-  border: 0 !important;
   border-radius: 2vw !important;
-  color: #fff;
-  background: var(--tv-panel) !important;
-  backdrop-filter: var(--tv-blur);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    0 -1vw 4vw rgba(0, 0, 0, 0.45) !important;
 }
 .tv-player-info {
   display: grid;

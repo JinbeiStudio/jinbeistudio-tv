@@ -1,8 +1,4 @@
 /* The player's own cards and notices; the pop-ups are the app's frosted glass (styles.css). */
-html[data-tvos-build] [data-ui='player-menu-pages'] {
-  border-color: rgba(255, 255, 255, 0.12) !important;
-}
-
 /*
  * The player's cards in glass: Up Next, Are you still watching?, and the small
  * notices (seek readout, speed, messages). Their buttons are the app's

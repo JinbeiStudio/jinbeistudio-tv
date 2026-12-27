@@ -19,7 +19,6 @@ import { cn } from '@aiostreams/ui/core/styling';
 import { touchScreen, tvLayout } from '@/lib/device';
 import { clock, clockTime, itemSubtitle, itemTitle } from '@/lib/format';
 import { currentHost } from '@/lib/hosts';
-import { remoteDriven } from '@/lib/input/remote';
 import type { PlayerController } from '@/lib/playback/controller';
 import { settings, useSetting } from '@/lib/settings';
 import { delayNotice, syncNotice } from '@/lib/subtitles/delay';
@@ -75,6 +74,7 @@ import {
   type Live,
   type LiveWriter,
 } from '@/lib/live-value';
+import { remoteDriven } from '@/components/tvos/remote';
 
 const IDLE_MS = 5000;
 const BRIEF_IDLE_MS = 1500;
@@ -421,7 +421,7 @@ export function PlayerControls({
       icon: loadingEpisode === 'previous' ? spinner : <LuSkipBack />,
       onClick: step ? () => step(-1) : onPrevious,
     },
-        back: !touch &&
+    back: !touch &&
       !live && {
         name: 'back',
         label: plural(stepSeconds, {

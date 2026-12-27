@@ -24,8 +24,6 @@ import {
   type GlassSurface,
 } from '@/lib/settings';
 import { currentHost } from '@/lib/hosts';
-import { useTvosStyle } from '@/lib/tvos-style';
-import { InterfaceStyleCard } from '@/components/tvos/style-picker';
 import { canRefract } from '@/components/shell/glass-surface';
 import { useServerInfo } from '@/lib/jellyfin/server-info';
 import { focusOn, keyboardFocus } from '@/lib/input';
@@ -33,6 +31,8 @@ import { SettingsCard } from './_components/settings-card';
 import { CssItems } from './_components/css-items';
 import { Anchor } from '@/components/anchor';
 import { DOCS_URL } from './_components/common';
+import { InterfaceStyleCard } from '@/components/tvos/settings-cards';
+import { useTvosStyle } from '@/components/tvos/style';
 
 const KEEP_CSS_MS = 15_000;
 
@@ -205,23 +205,20 @@ export function ThemeSection() {
           value={background}
           onValueChange={(value) => pick({ accent, background: value })}
         />
-        {/* The tvOS look has its own background, picked above. */}
-        {!tvos && (
-          <Combobox
-            multiple
-            label={t`Background from artwork`}
-            help={t`The artwork of the title you're on, blurred and darkened, behind these pages. The version list shows it with title pages.`}
-            placeholder={t`Nowhere`}
-            emptyMessage={t`Nothing matches.`}
-            options={[
-              { value: 'item', label: t`Title pages` },
-              { value: 'browse', label: t`Home, search and catalogs` },
-              { value: 'other', label: t`Other pages, such as settings` },
-            ].map((o) => ({ ...o, textValue: o.label }))}
-            value={artBackground}
-            onValueChange={(value) => setArtBackground(value as ArtPage[])}
-          />
-        )}
+        <Combobox
+          multiple
+          label={t`Background from artwork`}
+          help={t`The artwork of the title you're on, blurred and darkened, behind these pages. The version list shows it with title pages.`}
+          placeholder={t`Nowhere`}
+          emptyMessage={t`Nothing matches.`}
+          options={[
+            { value: 'item', label: t`Title pages` },
+            { value: 'browse', label: t`Home, search and catalogs` },
+            { value: 'other', label: t`Other pages, such as settings` },
+          ].map((o) => ({ ...o, textValue: o.label }))}
+          value={artBackground}
+          onValueChange={(value) => setArtBackground(value as ArtPage[])}
+        />
       </SettingsCard>
       <SettingsCard name="glass" title={t`Glass`} holds="device">
         <Select

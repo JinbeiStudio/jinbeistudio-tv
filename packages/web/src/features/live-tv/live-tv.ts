@@ -13,6 +13,7 @@ import type { BaseItemDto, BaseItemDtoQueryResult } from '@/lib/jellyfin/types';
 import { createLive, useLive } from '@/lib/live-value';
 import { settings, useSetting } from '@/lib/settings';
 import { lacksDetails } from '@/lib/format';
+import { notAll } from '@/components/tvos/live-tv';
 
 /** Groups of the app's own, before the server's. */
 export const FAVOURITES = 'favourites';
@@ -156,13 +157,10 @@ export function useChannelGroups(): {
       ...(hasFavourites ? [{ id: FAVOURITES, name: t`Favourites` }] : []),
       ...(hasRecents ? [{ id: RECENT, name: t`Recent` }] : []),
       { id: ALL, name: t`All channels` },
-      // An addon's own "All channels" group repeats ours.
-      ...((grouped && genres.data?.Items) || [])
-        .filter((g) => !/^all( channels)?$/i.test(g.Name?.trim() ?? ''))
-        .map((g) => ({
-          id: g.Id!,
-          name: g.Name ?? '',
-        })),
+      ...((grouped && genres.data?.Items) || []).filter(notAll).map((g) => ({
+        id: g.Id!,
+        name: g.Name ?? '',
+      })),
     ],
     [hasFavourites, hasRecents, genres.data]
   );

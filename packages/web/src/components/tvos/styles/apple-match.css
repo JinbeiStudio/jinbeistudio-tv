@@ -1,12 +1,5 @@
 /* Artwork, type and sizes measured on Apple's screenshots; TVs' flat glass; loaders. */
 
-/* Lower down, the artwork stays as frosted glass: blurred, darkened and slightly saturated, rather than gone. */
-.tv-backdrop[data-lowered] {
-  opacity: 1;
-  filter: blur(48px) saturate(1.5) brightness(0.45);
-  transform: scale(1.12);
-}
-
 /*
  * Type and sizes measured on Apple's screenshot (Apple TV app, tvOS 27): the
  * hero's details and summary small and soft; its buttons compact; the logo smaller.

@@ -1,7 +1,6 @@
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import React from 'react';
-import { OwnHome, OwnItem } from '@/components/tvos/routes';
 import {
   createHashHistory,
   createRootRoute,
@@ -15,13 +14,11 @@ import type { PageView } from './components/shell/page-stack';
 import { navigate, setNavigator, to } from './lib/paths';
 import { lastCatalog } from './lib/settings';
 import { openStartPage } from './lib/start-page';
-import { HomePage } from './app/home/page';
 import { DiscoverIndex, DiscoverPage } from './app/discover/page';
 import { FavouritesPage } from './app/favourites/page';
 import { CalendarPage } from './app/calendar/page';
 import { LiveTvPage } from './app/live-tv/page';
 import { SearchPage } from './app/search/page';
-import { ItemPage } from './app/item/page';
 import { PersonPage } from './app/person/page';
 import { HistoryPage } from './app/history/page';
 import { DownloadsPage } from './app/downloads/page';
@@ -31,6 +28,7 @@ import { TrailerPage } from './app/trailer/page';
 import { Button } from '@aiostreams/ui/button';
 import { LuffyError } from '@aiostreams/ui/shared/luffy-error';
 import { SettingsPage } from './app/settings/page';
+import { HomePage, ItemPage } from './components/tvos/pages';
 
 declare module '@tanstack/react-router' {
   interface StaticDataRouteOption {
@@ -50,13 +48,7 @@ const shellRoute = createRoute({
 const homeRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/',
-  staticData: {
-    page: () => (
-      <OwnHome>
-        <HomePage />
-      </OwnHome>
-    ),
-  },
+  staticData: { page: () => <HomePage /> },
 });
 
 const historyRoute = createRoute({
@@ -185,21 +177,13 @@ const itemRoute = createRoute({
   }),
   staticData: {
     page: ({ params, search }) => (
-      <OwnItem
+      <ItemPage
         itemId={params.itemId}
         seasonId={search.season}
         episodeId={search.episode}
         pickId={search.pick}
         playlistId={search.playlist}
-      >
-        <ItemPage
-          itemId={params.itemId}
-          seasonId={search.season}
-          episodeId={search.episode}
-          pickId={search.pick}
-          playlistId={search.playlist}
-        />
-      </OwnItem>
+      />
     ),
   },
 });

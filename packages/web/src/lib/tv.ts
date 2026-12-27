@@ -10,10 +10,6 @@ const LAID_OUT = { width: 1280, height: 720 };
  * layout. A desktop web view ignores the viewport tag.
  */
 export function setupTv(): void {
-  // A 1080p TV window is wider than the 1280 layout; rem sizes grow so it looks the same, only sharper.
-  const scale = window.innerWidth / LAID_OUT.width;
-  if (currentHost().tv && scale > 1.01)
-    document.documentElement.style.fontSize = `${16 * scale}px`;
   currentHost().window?.fit(tvLayout() ? LAID_OUT : null);
   if (tvLayout()) {
     document.documentElement.dataset.tv = '';

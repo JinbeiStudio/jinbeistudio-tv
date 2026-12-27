@@ -347,13 +347,13 @@ export function TvosItem({
   );
 }
 
+/** How long the title page sits untouched before its trailer plays, as the app's. */
+const ITEM_REST_MS = 4000;
+
 /**
  * The page's artwork, lowered to the sea (as on home) as focus or scrolling goes below
  * the hero: kept apart so that change redraws only the artwork, not every episode.
  */
-/** How long the title page sits untouched before its trailer plays, as the app's. */
-const ITEM_REST_MS = 4000;
-
 function ItemBackdrop({
   lowerRef,
   onTrailer,
@@ -379,7 +379,7 @@ function ItemBackdrop({
   );
   return (
     <>
-      <Backdrop {...props} lowered={lowered} ambient />
+      <Backdrop {...props} lowered={lowered} />
       <CollectionVideo
         item={props.item}
         shown={shown && !lowered && !props.waiting && !playing && !loading}
@@ -515,7 +515,7 @@ function About({ item }: { item: BaseItemDto }) {
   const shown = facts.filter(([, v]) => !!v);
   if (!shown.length && !item.Overview) return null;
   return (
-    <section className="tv-row tv-about">
+    <section className="tv-row">
       <h2>{tr('About')}</h2>
       <div className="tv-about-body">
         {item.Overview && <p>{item.Overview}</p>}
@@ -535,12 +535,10 @@ function About({ item }: { item: BaseItemDto }) {
 /** A round glass button whose name shows under it while focused, as tvOS labels its icon buttons. */
 function RoundAction({
   label,
-  on,
   onClick,
   children,
 }: {
   label: string;
-  on?: boolean;
   onClick: () => void;
   children: React.ReactNode;
 }) {
@@ -550,7 +548,6 @@ function RoundAction({
       className="tv-glass tv-button round"
       aria-label={tr(label)}
       data-label={tr(label)}
-      data-on={on ? '' : undefined}
       onClick={onClick}
     >
       {children}

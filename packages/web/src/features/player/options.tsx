@@ -42,8 +42,6 @@ import {
 } from '@aiostreams/ui/dropdown-menu';
 import { cn } from '@aiostreams/ui/core/styling';
 import { mergeRefs } from '@aiostreams/ui/core/utils';
-import { tvLayout } from '@/lib/device';
-import { remoteDriven } from '@/lib/input/remote';
 import {
   subtitleTypeLabel,
   toggleStats,
@@ -88,6 +86,7 @@ import { useParty } from '@/lib/party/party';
 import { RATES, rateLabel } from './keys';
 import { useLatest } from '@/hooks/use-latest';
 import { qualityOptions } from '@/lib/playback/quality';
+import { remoteDriven as tvLayout } from '@/components/tvos/remote';
 
 /** Opens in the menu's place from a row under its list. */
 interface MenuPage {
@@ -709,7 +708,7 @@ export function OptionButtons({
   });
   const subtitleRow = (group: LanguageGroup<Track>) =>
     languageRow(group, state.subtitle);
-  const remote = remoteDriven();
+  const tv = tvLayout();
   const unread = useParty()?.unread ?? 0;
   const hidden = subtitles.hidden.length;
   // One at a time: a menu opened over another leaves the first open.
@@ -915,7 +914,7 @@ export function OptionButtons({
             {...menuState('statistics')}
           />
         ))}
-      {player.togglePictureInPicture && !remote && (
+      {player.togglePictureInPicture && !tv && (
         <ControlButton
           name="picture-in-picture"
           label={t`Picture-in-picture`}
@@ -924,7 +923,7 @@ export function OptionButtons({
           <LuPictureInPicture />
         </ControlButton>
       )}
-      {player.toggleFullscreen && !remote && (
+      {player.toggleFullscreen && !tv && (
         <ControlButton
           name="fullscreen"
           label={state.fullscreen ? t`Exit full screen` : t`Full screen`}

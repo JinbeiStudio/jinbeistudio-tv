@@ -40,11 +40,6 @@
   font-size: 1.4vw;
   color: rgba(255, 255, 255, 0.7);
 }
-/* A round glass button that is on (watched): filled white. */
-.tv-button.round[data-on] {
-  background: rgba(255, 255, 255, 0.95);
-  color: #000;
-}
 /* The app's trailer button, made one of the glass buttons. */
 .tv-app-action button {
   height: 3.65vw !important;
@@ -248,4 +243,9 @@ html[data-tv] .tv-app-action .UI-IconButton__root:focus-visible::after {
     animation: none;
     opacity: 0.5;
   }
+}
+
+/* A collection's sources, as pills over their row. */
+.tv-collection-tabs {
+  margin: 1.5vw var(--tv-gutter) 0;
 }

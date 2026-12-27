@@ -1,7 +1,9 @@
+/* eslint-disable lingui/no-unlocalized-strings -- the tvOS style's words go through tr() (./i18n), which this rule doesn't know */
 import React from 'react';
 import { useItemPages } from '@/lib/jellyfin/queries';
 import { backgroundVideoOf } from '@/lib/artwork/urls';
 import { libraryLabel } from '@/lib/format';
+import { PillTabs } from '@/components/pill-tabs';
 import { KINDS } from '@/components/media/kind-tabs';
 import { useTrailersOn } from '@/features/trailers/preview';
 import type {
@@ -54,9 +56,6 @@ export function CollectionMembers({ item }: { item: BaseItemDto }) {
   const parts = extension?.sources ?? [];
   const all = extension?.showAll !== false;
   const [picked, setPicked] = React.useState<string>();
-  // Passing over tabs doesn't load each source, only the one the focus rests on.
-  const resting = React.useRef(0);
-  React.useEffect(() => () => window.clearTimeout(resting.current), []);
   if (parts.length < 2)
     return <Members parentId={item.Id!} title={tr('In this collection')} />;
   if (extension?.layout === 'rows')
@@ -79,26 +78,15 @@ export function CollectionMembers({ item }: { item: BaseItemDto }) {
   ];
   const shown = tabs.find((t) => t.id === picked)?.id ?? tabs[0].id;
   const part = parts.find((p) => p.id === shown);
-  const pickSoon = (id: string) => {
-    window.clearTimeout(resting.current);
-    resting.current = window.setTimeout(() => setPicked(id), 350);
-  };
   return (
     <>
-      <div className="tv-tabs">
-        {tabs.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            className="tv-tab"
-            data-on={t.id === shown ? '' : undefined}
-            onFocus={() => pickSoon(t.id)}
-            onClick={() => setPicked(t.id)}
-          >
-            {t.name}
-          </button>
-        ))}
-      </div>
+      <PillTabs
+        name="collection-part"
+        className="tv-collection-tabs"
+        options={tabs.map((tab) => ({ value: tab.id, label: tab.name }))}
+        value={shown}
+        onChange={setPicked}
+      />
       {part ? (
         <Members
           key={part.id}

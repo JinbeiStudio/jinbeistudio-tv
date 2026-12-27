@@ -280,8 +280,6 @@ export interface Host {
     hasRows: boolean;
     show(next: WatchNext): void;
   };
-  /** Opens a web address outside the page: the device's app for it, else its browser. False when neither could. */
-  openExternal?(url: string): Promise<boolean>;
   /** The app's player keeps its own copy of the font file subtitles draw in; null drops it. */
   subtitleFont?(
     file: { name: string; data: ArrayBuffer } | null
@@ -306,14 +304,6 @@ const browserHost: Host = {
 
 /** Neither one of the apps nor another app's wrapper. */
 export const inBrowser = (): boolean => currentHost() === browserHost;
-
-/** Leaves the page for a web address, the way the device does it; false when it has no way to. */
-export async function openExternal(url: string): Promise<boolean> {
-  const host = currentHost();
-  if (host.openExternal) return host.openExternal(url);
-  window.open(url, '_blank', 'noopener');
-  return true;
-}
 
 /**
  * Checked on every call, since some apps inject their bridge late or switch

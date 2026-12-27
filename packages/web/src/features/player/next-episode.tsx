@@ -3,9 +3,7 @@ import { Trans } from '@lingui/react/macro';
 import React from 'react';
 import { toast } from '@/lib/toast';
 import { useQueryClient } from '@tanstack/react-query';
-import { tvLayout } from '@/lib/device';
 import { useSession } from '@/lib/jellyfin/session';
-import { remoteDriven } from '@/lib/input/remote';
 import { usePlaybackInfoOptions } from '@/lib/jellyfin/playback-info';
 import {
   useFollowing,
@@ -52,6 +50,7 @@ import type {
 import { CachedImage } from '@/components/cached-image';
 import { PlayerAction } from './buttons';
 import { usePlayhead } from '@/lib/playback/playhead';
+import { remoteDriven as tvLayout } from '@/components/tvos/remote';
 
 /** One notice, which a later press takes over. */
 const NOTICE = 'episode-versions';
@@ -483,7 +482,7 @@ export function useUpNextPrompt({
   const card = React.useRef<HTMLDivElement>(null);
   // A remote is on it as it comes up, rather than a press away.
   React.useEffect(() => {
-    if (!shown || !remoteDriven() || keyboardFocus()) return;
+    if (!shown || !tvLayout() || keyboardFocus()) return;
     const play = card.current?.querySelector<HTMLElement>('[data-name=play]');
     if (play) focusOn(play);
   }, [shown]);

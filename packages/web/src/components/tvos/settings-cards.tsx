@@ -1,14 +1,12 @@
 /* eslint-disable lingui/no-unlocalized-strings -- the tvOS style's words go through tr() (./i18n), which this rule doesn't know */
 import { Select } from '@aiostreams/ui/select';
-import {
-  settings,
-  useSetting,
-  type InterfaceStyle,
-  type SeaTheme,
-} from '../../lib/settings';
+import { Switch } from '@/components/switch';
+import { useSetting } from '@/lib/settings';
 import { SettingsCard } from '@/app/settings/_components/settings-card';
-import { useTvosStyle } from '@/lib/tvos-style';
 import { tr } from './i18n';
+import { desktopApp } from './remote';
+import { tvosSettings, type InterfaceStyle, type SeaTheme } from './settings';
+import { useTvosStyle } from './style';
 
 const BACKGROUNDS: { value: SeaTheme; name: string }[] = [
   { value: 'particles', name: 'Particles' },
@@ -19,8 +17,8 @@ const BACKGROUNDS: { value: SeaTheme; name: string }[] = [
 
 /** The theme settings' choice of look and background, kept here so the app's settings page only places it. */
 export function InterfaceStyleCard() {
-  const [style, setStyle] = useSetting(settings.theme.interfaceStyle);
-  const [background, setBackground] = useSetting(settings.theme.seaTheme);
+  const [style, setStyle] = useSetting(tvosSettings.interfaceStyle);
+  const [background, setBackground] = useSetting(tvosSettings.seaTheme);
   const tvos = useTvosStyle();
   return (
     <SettingsCard name="interface-style" title={tr('Interface')} holds="device">
@@ -51,5 +49,22 @@ export function InterfaceStyleCard() {
         />
       )}
     </SettingsCard>
+  );
+}
+
+/** Desktop apps only: TVs already behave this way, and phones have no remote. */
+export function TvRemoteSwitch() {
+  const [on, setOn] = useSetting(tvosSettings.tvRemote);
+  if (!desktopApp()) return null;
+  return (
+    <Switch
+      side="right"
+      label={tr('TV remote')}
+      help={tr(
+        'For a TV remote driving this computer: in the player, Up and Down bring up the buttons instead of changing the volume, Back hides them first, holding Left or Right skips faster and faster, and Next episode takes focus, as on a TV.'
+      )}
+      value={on}
+      onValueChange={setOn}
+    />
   );
 }
