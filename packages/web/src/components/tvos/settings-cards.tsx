@@ -17,8 +17,8 @@ import {
 import { useTvosStyle } from './style';
 
 const BACKGROUNDS: { value: SeaTheme; name: string }[] = [
-  { value: 'particles', name: 'Particles' },
   { value: 'halo', name: 'Halo' },
+  { value: 'particles', name: 'Particles' },
   { value: 'cinema', name: 'Cinema' },
   { value: 'ocean', name: 'Ocean' },
 ];
@@ -60,9 +60,9 @@ export function InterfaceStyleCard() {
       />
       {tvos && (
         <Select
-          label={tr('Background')}
+          label={tr('Theme')}
           help={tr(
-            'Behind every page. Particles and Halo take the accent colour below, Cinema the background colour.'
+            'Behind every page. Halo and Particles take the accent colour below, Cinema the background colour.'
           )}
           options={BACKGROUNDS.map(({ value, name }) => ({
             value,

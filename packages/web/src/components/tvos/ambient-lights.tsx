@@ -1,5 +1,7 @@
 import React from 'react';
 
+import grainUrl from './sea/grain.png';
+
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 /** Pixels of the canvas scene (960 wide) as a share of the screen. */
 const vw = (px: number) => `${px / 9.6}vw`;
@@ -8,11 +10,19 @@ const cycle = (seconds: number): React.CSSProperties => ({
   animationDuration: `${seconds}s`,
   animationDelay: `${-rand(0, seconds * 2)}s`,
 });
-const glow = (hue: string, core: number, alpha: number) => {
-  const a = Math.round(alpha * 255)
+const hex = (alpha: number) =>
+  Math.round(alpha * 255)
     .toString(16)
     .padStart(2, '0');
-  return `radial-gradient(circle closest-side, ${hue}${a} ${core}%, ${hue}00)`;
+const glow = (hue: string, core: number, alpha: number) =>
+  `radial-gradient(circle closest-side, ${hue}${hex(alpha)} ${core}%, ${hue}00)`;
+/** Halo's light, falling off as a bell: a plain gradient shows its centre and its edge on a TV, as a circle. */
+const softGlow = (hue: string, alpha: number) => {
+  const stops = Array.from({ length: 13 }, (_, i) => {
+    const t = i / 12;
+    return `${hue}${hex(alpha * (1 - t * t) ** 5)} ${(t * 100).toFixed(1)}%`;
+  });
+  return `radial-gradient(circle closest-side, ${stops.join(', ')})`;
 };
 
 /**
@@ -35,7 +45,8 @@ export function AmbientLights({
   const [lights] = React.useState(() =>
     kind === 'halo'
       ? Array.from({ length: 4 }, (_, i) => {
-          const r = rand(220, 320);
+          // The canvas's 220 to 320, at the middle of its breathing.
+          const r = rand(198, 288);
           return (
             // An element per direction: each keeps its own time, so the paths never repeat.
             <div
@@ -60,7 +71,8 @@ export function AmbientLights({
                   style={{
                     width: vw(r * 2),
                     height: vw(r * 2),
-                    background: glow(hues[i % 3], 0, strength),
+                    // One hue: the paler of the three stood out on a TV.
+                    background: softGlow(hues[0]!, strength),
                   }}
                 />
               </div>
@@ -108,6 +120,11 @@ export function AmbientLights({
       style={{ background: `linear-gradient(${top}, ${bottom})` }}
     >
       {lights}
+      {/* A TV shows each step of a dark gradient as an arc: a faint grain hides them. */}
+      <div
+        className="tv-grain"
+        style={{ backgroundImage: `url(${grainUrl})` }}
+      />
     </div>
   );
 }

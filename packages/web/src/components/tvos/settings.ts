@@ -3,7 +3,7 @@ import { device } from '@/lib/settings/store';
 const INTERFACE_STYLES = ['tvos', 'aiostreams'] as const;
 export type InterfaceStyle = (typeof INTERFACE_STYLES)[number];
 
-const SEA_THEMES = ['particles', 'halo', 'cinema', 'ocean'] as const;
+const SEA_THEMES = ['halo', 'particles', 'cinema', 'ocean'] as const;
 export type SeaTheme = (typeof SEA_THEMES)[number];
 
 /** Halo's and Particles' own blues, also choices among the theme's colours (settings-cards.tsx). */
@@ -21,12 +21,9 @@ export const tvosSettings = {
     'tvos',
     INTERFACE_STYLES
   ),
+  // A new key (it was …-theme-sea), so that every device starts again on Halo.
   /** What moves behind every page. */
-  seaTheme: device<SeaTheme>(
-    'aiostreams-web-theme-sea',
-    'particles',
-    SEA_THEMES
-  ),
+  seaTheme: device<SeaTheme>('aiostreams-web-theme-scene', 'halo', SEA_THEMES),
   /** The glass of buttons, menus and panels: light, or black. */
   glassMode: device<GlassMode>(
     'aiostreams-web-theme-glass-mode',

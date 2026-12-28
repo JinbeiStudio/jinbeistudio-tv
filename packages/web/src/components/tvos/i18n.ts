@@ -17,8 +17,8 @@ const FR: Record<string, string> = {
   Calendar: 'Calendrier',
   Activity: 'Activité',
   Settings: 'Réglages',
-  Background: 'Arrière-plan',
-  'Behind every page. Particles and Halo take the accent colour below, Cinema the background colour.':
+  Theme: 'Thème',
+  'Behind every page. Halo and Particles take the accent colour below, Cinema the background colour.':
     'Derrière toutes les pages. Particules et Halo prennent la couleur d’accentuation choisie plus bas, Cinéma la couleur de fond.',
   Ocean: 'Océan',
   'The glass of buttons, menus and panels: light, or black.':

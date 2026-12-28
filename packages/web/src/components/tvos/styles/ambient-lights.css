@@ -2,6 +2,10 @@
 .tv-lights {
   overflow: hidden;
 }
+.tv-grain {
+  position: absolute;
+  inset: 0;
+}
 .tv-halo-x,
 .tv-dot {
   position: absolute;
