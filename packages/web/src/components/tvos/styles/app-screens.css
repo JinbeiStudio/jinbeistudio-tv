@@ -69,3 +69,15 @@ html[data-nav='tvos']
   [data-ui='settings-card-item']:last-child {
   display: none;
 }
+
+/* Signing in: the app's near-black card takes the menu's glass, and its fixed violet glow leaves our background alone. */
+html[data-tvos-build] [data-page='sign-in'] {
+  background-image: none;
+}
+html[data-tvos-build] [data-ui='auth-card'] {
+  background: var(--tv-panel);
+  backdrop-filter: var(--tv-blur);
+}
+html[data-tvos-build] [data-ui='auth-card'] .UI-Input__root {
+  background-color: rgb(255 255 255 / 0.08);
+}

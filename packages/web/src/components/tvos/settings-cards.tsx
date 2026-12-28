@@ -38,7 +38,7 @@ export function InterfaceStyleCard() {
         <Select
           label={tr('Background')}
           help={tr(
-            'Behind every page. Cinema is plain, in the background colour below.'
+            'Behind every page. Halo takes the accent colour below, Cinema the background colour.'
           )}
           options={BACKGROUNDS.map(({ value, name }) => ({
             value,

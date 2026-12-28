@@ -1,4 +1,5 @@
 import React from 'react';
+import { DEFAULT_BACKGROUND } from '@aiostreams/ui/utils/palette';
 import { settings, useSetting } from '@/lib/settings';
 import { AmbientLights } from './ambient-lights';
 import causticsUrl from './sea-caustics.png';
@@ -542,14 +543,28 @@ function mixColour(a: string, b: string, amount: number) {
   return out;
 }
 
-// Glasshouse Home's Blue theme: its sky and light, the background darkening toward the top and three lights.
-const SKY = '#0a1f5c';
-const LIGHT = '#4f8dff';
-const BLUE: Palette = {
-  top: mixColour(SKY, '#000000', 0.55),
-  bottom: SKY,
-  hues: [LIGHT, mixColour(LIGHT, '#ffffff', 0.35), mixColour(LIGHT, SKY, 0.35)],
-};
+/** A light, two hues beside it, and its sky darkening toward the top. */
+const paletteOf = (light: string, sky: string): Palette => ({
+  top: mixColour(sky, '#000000', 0.55),
+  bottom: sky,
+  hues: [light, mixColour(light, '#ffffff', 0.35), mixColour(light, sky, 0.35)],
+});
+
+// Glasshouse Home's Blue theme: Halo's own, until a colour is picked in Settings.
+const BLUE = paletteOf('#4f8dff', '#0a1f5c');
+
+const HEX = /^#[\da-f]{6}$/i;
+
+/** Halo in the accent picked in Settings, over the picked background tinted with it. */
+function useHaloPalette(): Palette {
+  const [{ accent, background }] = useSetting(settings.theme.colors);
+  return React.useMemo(() => {
+    if (!accent || !HEX.test(accent)) return BLUE;
+    const base =
+      background && HEX.test(background) ? background : DEFAULT_BACKGROUND;
+    return paletteOf(accent, mixColour(base, accent, 0.35));
+  }, [accent, background]);
+}
 
 // Glasshouse Home's afternoon colours for the particles: a lighter, cyan blue over deep navy, apart from Halo's.
 const SKY_BLUE: Palette = {
@@ -640,12 +655,13 @@ function haloScene(pal: Palette): Scene {
  * Glasshouse Home's Particles or Halo in place of the sea: one canvas at half size over its blue gradient, on the sea's 30 fps tick; still under a page's artwork (data-art) and with reduced motion.
  */
 function AmbientLayer({ kind }: { kind: 'particles' | 'halo' }) {
+  const halo = useHaloPalette();
+  const pal = kind === 'particles' ? SKY_BLUE : halo;
   const canvas = React.useRef<HTMLCanvasElement>(null);
   React.useEffect(() => {
     const c = canvas.current;
     const g = c?.getContext('2d');
     if (!c || !g) return;
-    const pal = kind === 'particles' ? SKY_BLUE : BLUE;
     c.style.background = `linear-gradient(${pal.top}, ${pal.bottom})`;
     const scene = (kind === 'particles' ? particlesScene : haloScene)(pal);
     let last = performance.now();
@@ -669,16 +685,13 @@ function AmbientLayer({ kind }: { kind: 'particles' | 'halo' }) {
     return () => {
       stopTick();
     };
-  }, [kind]);
+  }, [kind, pal]);
   return (
     <div className="tv-sea-layer" aria-hidden>
       {canvasPaints() ? (
         <canvas ref={canvas} className="tv-ambient" width={SW} height={SH} />
       ) : (
-        <AmbientLights
-          kind={kind}
-          {...(kind === 'particles' ? SKY_BLUE : BLUE)}
-        />
+        <AmbientLights key={pal.bottom + pal.hues[0]} kind={kind} {...pal} />
       )}
       <div className="tv-sea-abyss" />
     </div>
