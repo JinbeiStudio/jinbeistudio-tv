@@ -496,3 +496,20 @@ html[data-tvos-build] [data-ui='mini-player-button']:focus-visible:not(#_) {
   color: #000;
   background: rgba(255, 255, 255, 0.95);
 }
+
+/* The buffering wheel waits for the starting artwork to be gone, then for a wait worth showing: it flashed as a film began. */
+html[data-tvos-build] [data-ui='player-middle'] .UI-LoadingSpinner__container {
+  animation: tv-late 0.25s 0.5s both;
+}
+html[data-tvos-build]
+  [data-ui='player-cover']
+  ~ *
+  [data-ui='player-middle']
+  .UI-LoadingSpinner__container {
+  display: none;
+}
+@keyframes tv-late {
+  from {
+    opacity: 0;
+  }
+}
