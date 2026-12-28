@@ -39,8 +39,17 @@ function over(frame: HTMLElement, width: number, height: number) {
   return el;
 }
 
+/** Puts a card's unwatched count on the opened one, drawn inside it: the TV renderer paints it over the card's own. */
+function takeCount(from: Element, to: Element | null) {
+  const count = from.querySelector('.tv-unwatched')?.cloneNode(true);
+  if (!count || !to || to.querySelector('.tv-unwatched')) return;
+  to.append(count);
+  return count;
+}
+
 /** The selection's light and edge as the card opens: its frame, which slides in from the side, can't carry them. */
 export function edgeOpening(frame: HTMLElement, grow: number) {
+  takeCount(frame, frame.querySelector('[data-ui=open-card]'));
   const width = frame.offsetWidth;
   const edge = over(frame, width, frame.offsetHeight);
   edge.className = EDGE;
@@ -89,8 +98,7 @@ export function easeShut(frame: HTMLElement): () => void {
 /** A layout effect for a preview over its card: it takes the card's unwatched count, and once it goes, a copy fades back. */
 export function fadesAway(box: HTMLElement | null, card: HTMLElement) {
   if (!box) return;
-  const count = card.querySelector('.tv-unwatched')?.cloneNode(true);
-  if (count) box.append(count);
+  const count = takeCount(card, box);
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const since = performance.now();
   return () => {
