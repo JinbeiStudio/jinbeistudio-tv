@@ -198,9 +198,36 @@ html[data-tvos-build]:not([data-tv])
 
 /* Resting on a card opens it wider, at its own size: the app moves its frame itself. */
 html[data-tvos-build]
-  :is([data-ui='media-row-item'][data-open], [data-previewed])
-  [data-focus-frame] {
+  :is(
+    [data-ui='media-row-item'][data-open],
+    [data-ui='card-grid'] > [data-open],
+    [data-previewed]
+  )
+  [data-focus-frame]:not(#_) {
   transform: none;
+  transition: transform 0.45s cubic-bezier(0.4, 0, 0.1, 1);
+}
+/* In a grid the opened card is drawn over it, and its rounded corners would show the picture under them. */
+html[data-tvos-build] [data-previewed] [data-focus-frame]:not(#_) {
+  opacity: 0;
+  transition: none;
+}
+/* A grid's opened card takes its row's rules from the app's own styles. */
+[data-ui='card-grid'] > [data-opening] [data-focus-frame],
+[data-ui='card-grid'] > [data-trailer] [data-focus-frame] {
+  background: none;
+  box-shadow: none;
+}
+[data-ui='card-grid']
+  > [data-open]
+  [data-focus-frame]
+  > :not([data-ui='open-card']) {
+  visibility: hidden;
+}
+/* In a row the opening moves the frame, and the TV renderer lets a transition win over it. */
+html[data-tvos-build]
+  :is([data-ui='media-row-item'], [data-ui='card-grid'] > *)[data-open]
+  [data-focus-frame]:not(#_) {
   transition: none;
 }
 html[data-tvos-build] [data-ui='card-preview'] {
@@ -255,6 +282,22 @@ html[data-tvos-build] .tv-card .tv-art {
   transition: all 0.45s cubic-bezier(0.4, 0, 0.1, 1);
 }
 
+/* Its marks in our glass, and the unwatched count on the opened card only, as on our home. Not on phones, where none opens. */
+html[data-nav='tvos']
+  :is([data-ui='unwatched-count'], [data-ui='watched-badge']) {
+  background: var(--tv-glass);
+  backdrop-filter: var(--tv-blur);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35);
+}
+html[data-nav='tvos'] [data-ui='unwatched-count'] {
+  display: none;
+}
+html[data-nav='tvos']
+  :is([data-ui='open-card'], [data-ui='card-preview'])
+  [data-ui='unwatched-count'] {
+  display: block;
+}
+
 /* Progress as on our wide cards: a white line inside the picture, not an accent one along its edge. */
 html[data-tvos-build] [data-ui='progress-bar'] {
   inset: auto 0.6rem 0.6rem;
@@ -291,13 +334,13 @@ html[data-tvos-build]:not([data-tv])
 /* As it opens, a card's frame slides in from the side under its still picture: its light and shadow would be seen passing alone. */
 html[data-tvos-build] [data-ui='media-row-item'][data-opening] .tv-card .tv-art,
 html[data-tvos-build]
-  [data-ui='media-row-item'][data-opening]
+  :is([data-ui='media-row-item'], [data-ui='card-grid'] > *)[data-opening]
   [data-focus-frame] {
   background: none;
   box-shadow: none;
 }
 html[data-tvos-build]
-  [data-ui='media-row-item'][data-opening]
+  :is([data-ui='media-row-item'], [data-ui='card-grid'] > *)[data-opening]
   [data-focus-frame]::after {
   display: none;
 }

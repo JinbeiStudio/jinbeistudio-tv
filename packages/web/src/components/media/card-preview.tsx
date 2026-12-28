@@ -34,12 +34,17 @@ import { TrailerPreview, useTrailersOn } from '@/features/trailers/preview';
 import { useLatest } from '@/hooks/use-latest';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
 import {
+  atRest,
+  cellOf,
+  closeCell,
   OPEN_EASE as EASE,
   OPEN_MS as GLIDE_MS,
   easeShut,
   edgeOpening,
   fadesAway,
+  openCell,
   openedFrom,
+  slidesIn,
 } from '@/components/tvos/open-card';
 
 const POINTER_REST_MS = 800;
@@ -97,7 +102,7 @@ export function useCardPreview(item: BaseItemDto) {
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const slideOf = (card: HTMLElement) =>
-  card.closest<HTMLElement>('[data-ui=media-row-item]');
+  card.closest<HTMLElement>('[data-ui=media-row-item]') ?? cellOf(card);
 
 const frameOf = (card: HTMLElement) =>
   card.querySelector<HTMLElement>('[data-focus-frame]');
@@ -156,6 +161,9 @@ function openSlide(card: HTMLElement) {
   const frame = frameOf(card);
   if (!slide || !frame) return;
   const grow = growthOf(frame);
+  const { past } = beside(card);
+  if (grow && past && slide === cellOf(card))
+    return openCell(slide, frame, past, () => pushAside(card, past));
   const height = frame.offsetHeight;
   const after = following(slide);
   const lefts = after.map((el) => el.offsetLeft);
@@ -178,15 +186,10 @@ function openSlide(card: HTMLElement) {
   slide.setAttribute('data-opening', '');
   if (!pageRtl()) edgeOpening(frame, grow);
   slideFrom(after, lefts);
-  frame
-    .animate(
-      [{ transform: `translateX(${shift}px)` }, { transform: 'none' }],
-      timing
-    )
-    .finished.then(
-      () => slide.removeAttribute('data-opening'),
-      () => {}
-    );
+  frame.animate(slidesIn(frame, shift), timing).finished.then(
+    () => slide.removeAttribute('data-opening'),
+    () => {}
+  );
   layer?.animate(
     [{ transform: `translateX(${-shift}px)` }, { transform: 'none' }],
     timing
@@ -209,6 +212,7 @@ function closeSlide(card: HTMLElement) {
     el?.getAnimations().forEach((a) => a.cancel());
   const after = following(slide);
   const lefts = after.map((el) => el.offsetLeft);
+  closeCell(slide, frame);
   slide.style.flexBasis = '';
   slide.style.maxWidth = '';
   frame.style.height = '';
@@ -430,7 +434,7 @@ function place(card: HTMLElement): Placement {
 /** Opened out from its own edge at its picture's height, into room `pushAside` makes. */
 function beside(card: HTMLElement): Placement {
   const frame = frameOf(card) ?? card;
-  const r = frame.getBoundingClientRect();
+  const r = atRest(frame);
   const { minX, maxX } = bounds(card);
   const width = Math.min(Math.max(r.width, (r.height * 16) / 9), maxX - minX);
   const left = Math.min(
@@ -690,6 +694,7 @@ function OpenCard({
   const [size] = React.useState(() => ({
     width: frame.offsetWidth,
     opened: frame.offsetWidth + growthOf(frame),
+    start: cellOf(target.card) ? beside(target.card).past?.left : 0,
     radius: parseFloat(getComputedStyle(frame).borderTopLeftRadius) || 0,
   }));
   const [spot, setSpot] = React.useState<HTMLDivElement | null>(null);
@@ -717,7 +722,7 @@ function OpenCard({
       {grows && (
         <div
           data-ui="open-card-poster"
-          style={{ width: size.width }}
+          style={{ width: size.width, insetInlineStart: size.start }}
           className="absolute inset-y-0 start-0"
         >
           <Artwork
