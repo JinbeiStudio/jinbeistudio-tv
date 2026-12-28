@@ -16,6 +16,7 @@ import {
   posterUrl,
 } from '@/lib/artwork/urls';
 import {
+  genreName,
   itemSubtitle,
   itemTitle,
   progressOf,
@@ -538,7 +539,7 @@ export function Meta({ item, max }: { item: BaseItemDto; max?: number }) {
   const parts: string[] = [];
   if (item.Type === 'Series') parts.push(tr('TV Show'));
   else if (item.Type === 'Movie') parts.push(tr('Movie'));
-  parts.push(...(item.Genres ?? []).slice(0, 2));
+  parts.push(...(item.Genres ?? []).slice(0, 2).map(genreName));
   if (item.ProductionYear) parts.push(String(item.ProductionYear));
   if (item.Type === 'Movie' && item.RunTimeTicks) {
     const minutes = Math.round(item.RunTimeTicks / 600_000_000);
@@ -568,7 +569,7 @@ export function Meta({ item, max }: { item: BaseItemDto; max?: number }) {
 /** Genre, year, length, rating and score, as one line. */
 export function metaLine(item: BaseItemDto): string {
   const parts: string[] = [];
-  if (item.Genres?.[0]) parts.push(item.Genres[0]);
+  if (item.Genres?.[0]) parts.push(genreName(item.Genres[0]));
   if (item.ProductionYear) parts.push(String(item.ProductionYear));
   if (item.Type === 'Movie' && item.RunTimeTicks) {
     const minutes = Math.round(item.RunTimeTicks / 600_000_000);

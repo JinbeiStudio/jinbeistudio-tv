@@ -29,6 +29,7 @@ import { usePageShown } from '@/lib/page-shown';
 import { Artwork } from '@/components/media/cards';
 import { useExternalReturn } from '../../lib/playback/external-return';
 import {
+  genreName,
   duration,
   episodeMarks,
   lacksDetails,
@@ -500,7 +501,7 @@ function EpisodeCard({
 function About({ item }: { item: BaseItemDto }) {
   const series = item.Type === 'Series';
   const facts: [string, string | undefined | null][] = [
-    ['Genres', item.Genres?.join(', ')],
+    ['Genres', item.Genres?.map(genreName).join(', ')],
     [
       series ? 'First aired' : 'Released',
       item.PremiereDate
