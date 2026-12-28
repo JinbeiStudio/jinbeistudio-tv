@@ -529,7 +529,13 @@ export function Sea() {
   );
 }
 
-type Palette = { top: string; bottom: string; hues: string[] };
+type Palette = {
+  top: string;
+  bottom: string;
+  hues: string[];
+  /** How bright Halo's lights are, 0 to 1. */
+  strength: number;
+};
 
 /** Plain near-black, nothing moving, as Apple's TV app: the pages' artwork alone brings the colour. */
 function CinemaLayer() {
@@ -554,10 +560,14 @@ const paletteOf = (light: string, sky: string): Palette => ({
   top: mixColour(sky, '#000000', 0.55),
   bottom: sky,
   hues: [light, mixColour(light, '#ffffff', 0.35), mixColour(light, sky, 0.35)],
+  strength: 0.4,
 });
 
-// The default accent, Apple's system blue, over a very dark shade of it.
-const APPLE = paletteOf(DEFAULT_ACCENT, '#001d33');
+// The default accent, Apple's system blue, over a deep shade of it: bright enough for the glass to show against.
+const APPLE: Palette = {
+  ...paletteOf(DEFAULT_ACCENT, '#003a66'),
+  strength: 0.6,
+};
 
 // Glasshouse Home's Blue theme: Halo's own.
 const BLUE = paletteOf(HALO_BLUE, '#0a1f5c');
@@ -567,6 +577,7 @@ const SKY_BLUE: Palette = {
   top: '#04192e',
   bottom: '#0b3456',
   hues: [PARTICLES_BLUE, '#7fe0ff', '#5a7dff'],
+  strength: 0.4,
 };
 
 const OWN = {
@@ -643,7 +654,7 @@ function particlesScene(pal: Palette): Scene {
 /** A few wide glows of light drifting slowly over the screen and breathing, added where they meet. */
 function haloScene(pal: Palette): Scene {
   // Drawn once at their largest and scaled: a gradient made each frame cost more.
-  const sprites = pal.hues.map((h) => glowSprite(h, 256, 0, 0.4));
+  const sprites = pal.hues.map((h) => glowSprite(h, 256, 0, pal.strength));
   const blobs = Array.from({ length: 4 }, (_, i) => ({
     r: rand(220, 320),
     ax: rand(0.15, 0.4),

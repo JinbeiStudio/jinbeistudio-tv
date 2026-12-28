@@ -24,11 +24,13 @@ export function AmbientLights({
   top,
   bottom,
   hues,
+  strength,
 }: {
   kind: 'particles' | 'halo';
   top: string;
   bottom: string;
   hues: string[];
+  strength: number;
 }) {
   const [lights] = React.useState(() =>
     kind === 'halo'
@@ -58,7 +60,7 @@ export function AmbientLights({
                   style={{
                     width: vw(r * 2),
                     height: vw(r * 2),
-                    background: glow(hues[i % 3], 0, 0.4),
+                    background: glow(hues[i % 3], 0, strength),
                   }}
                 />
               </div>
