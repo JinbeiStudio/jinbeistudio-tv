@@ -4,7 +4,7 @@ import { settings, useSetting } from '@/lib/settings';
 import { AmbientLights } from './ambient-lights';
 import causticsUrl from './sea-caustics.png';
 import { SeaLayers } from './sea-layers';
-import { HALO_BLUE, tvosSettings } from './settings';
+import { HALO_BLUE, PARTICLES_BLUE, tvosSettings } from './settings';
 import { useTvosStyle } from './style';
 
 // A faint grain keeps the TV from drawing the gradient in bands.
@@ -553,25 +553,32 @@ const paletteOf = (light: string, sky: string): Palette => ({
 // Glasshouse Home's Blue theme: Halo's own, until a colour is picked in Settings.
 const BLUE = paletteOf(HALO_BLUE, '#0a1f5c');
 
-const HEX = /^#[\da-f]{6}$/i;
-
-/** Halo in the accent picked in Settings, over the picked background tinted with it. */
-function useHaloPalette(): Palette {
-  const [{ accent, background }] = useSetting(settings.theme.colors);
-  return React.useMemo(() => {
-    if (!accent || accent === HALO_BLUE || !HEX.test(accent)) return BLUE;
-    const base =
-      background && HEX.test(background) ? background : DEFAULT_BACKGROUND;
-    return paletteOf(accent, mixColour(base, accent, 0.35));
-  }, [accent, background]);
-}
-
 // Glasshouse Home's afternoon colours for the particles: a lighter, cyan blue over deep navy, apart from Halo's.
 const SKY_BLUE: Palette = {
   top: '#04192e',
   bottom: '#0b3456',
-  hues: ['#3fb4ff', '#7fe0ff', '#5a7dff'],
+  hues: [PARTICLES_BLUE, '#7fe0ff', '#5a7dff'],
 };
+
+const OWN = {
+  halo: { accent: HALO_BLUE, palette: BLUE },
+  particles: { accent: PARTICLES_BLUE, palette: SKY_BLUE },
+};
+
+const HEX = /^#[\da-f]{6}$/i;
+
+/** The accent picked in Settings, over the picked background tinted with it; the scene's own blue until then. */
+function useScenePalette(kind: keyof typeof OWN): Palette {
+  const [{ accent, background }] = useSetting(settings.theme.colors);
+  return React.useMemo(() => {
+    const own = OWN[kind];
+    if (!accent || accent === own.accent || !HEX.test(accent))
+      return own.palette;
+    const base =
+      background && HEX.test(background) ? background : DEFAULT_BACKGROUND;
+    return paletteOf(accent, mixColour(base, accent, 0.35));
+  }, [kind, accent, background]);
+}
 
 /** A soft round light of colour, faded to nothing at its edge, drawn once and stamped at any size. */
 function glowSprite(colour: string, size: number, core: number, alpha: number) {
@@ -655,8 +662,7 @@ function haloScene(pal: Palette): Scene {
  * Glasshouse Home's Particles or Halo in place of the sea: one canvas at half size over its blue gradient, on the sea's 30 fps tick; still under a page's artwork (data-art) and with reduced motion.
  */
 function AmbientLayer({ kind }: { kind: 'particles' | 'halo' }) {
-  const halo = useHaloPalette();
-  const pal = kind === 'particles' ? SKY_BLUE : halo;
+  const pal = useScenePalette(kind);
   const canvas = React.useRef<HTMLCanvasElement>(null);
   React.useEffect(() => {
     const c = canvas.current;

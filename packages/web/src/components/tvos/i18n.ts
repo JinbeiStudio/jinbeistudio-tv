@@ -18,10 +18,11 @@ const FR: Record<string, string> = {
   Activity: 'Activité',
   Settings: 'Réglages',
   Background: 'Arrière-plan',
-  'Behind every page. Halo takes the accent colour below, Cinema the background colour.':
-    'Derrière toutes les pages. Halo prend la couleur d’accentuation choisie plus bas, Cinéma la couleur de fond.',
+  'Behind every page. Particles and Halo take the accent colour below, Cinema the background colour.':
+    'Derrière toutes les pages. Particules et Halo prennent la couleur d’accentuation choisie plus bas, Cinéma la couleur de fond.',
   Ocean: 'Océan',
   'Halo blue': 'Bleu Halo',
+  'Particles blue': 'Bleu Particules',
   Particles: 'Particules',
   Halo: 'Halo',
   Cinema: 'Cinéma',

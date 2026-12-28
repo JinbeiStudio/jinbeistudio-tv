@@ -6,8 +6,9 @@ export type InterfaceStyle = (typeof INTERFACE_STYLES)[number];
 const SEA_THEMES = ['particles', 'halo', 'cinema', 'ocean'] as const;
 export type SeaTheme = (typeof SEA_THEMES)[number];
 
-/** Halo's own blue, also a choice among the theme's colours (settings-cards.tsx). */
+/** Halo's and Particles' own blues, also choices among the theme's colours (settings-cards.tsx). */
 export const HALO_BLUE = '#4f8dff';
+export const PARTICLES_BLUE = '#3fb4ff';
 
 /** Our own settings, each kept on the device. */
 export const tvosSettings = {

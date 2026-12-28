@@ -8,6 +8,7 @@ import { tr } from './i18n';
 import { desktopApp } from './remote';
 import {
   HALO_BLUE,
+  PARTICLES_BLUE,
   tvosSettings,
   type InterfaceStyle,
   type SeaTheme,
@@ -21,16 +22,22 @@ const BACKGROUNDS: { value: SeaTheme; name: string }[] = [
   { value: 'ocean', name: 'Ocean' },
 ];
 
-// Added to the app's own list, so its settings page shows it without an edit there.
+// Added to the app's own list, so its settings page shows them without an edit there.
 if (!THEME_PRESETS.some((preset) => preset.accent === HALO_BLUE))
-  THEME_PRESETS.splice(1, 0, {
-    // Read as it is drawn, in the language then chosen.
-    get name() {
-      return tr('Halo blue');
-    },
-    background: '#050914',
-    accent: HALO_BLUE,
-  });
+  THEME_PRESETS.splice(
+    1,
+    0,
+    ...[
+      { name: 'Particles blue', background: '#040b12', accent: PARTICLES_BLUE },
+      { name: 'Halo blue', background: '#050914', accent: HALO_BLUE },
+    ].map(({ name, ...colours }) => ({
+      ...colours,
+      // Read as it is drawn, in the language then chosen.
+      get name() {
+        return tr(name);
+      },
+    }))
+  );
 
 /** The theme settings' choice of look and background, kept here so the app's settings page only places it. */
 export function InterfaceStyleCard() {
@@ -55,7 +62,7 @@ export function InterfaceStyleCard() {
         <Select
           label={tr('Background')}
           help={tr(
-            'Behind every page. Halo takes the accent colour below, Cinema the background colour.'
+            'Behind every page. Particles and Halo take the accent colour below, Cinema the background colour.'
           )}
           options={BACKGROUNDS.map(({ value, name }) => ({
             value,
