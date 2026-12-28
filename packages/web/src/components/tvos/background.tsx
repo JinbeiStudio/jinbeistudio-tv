@@ -565,7 +565,7 @@ const paletteOf = (light: string, sky: string): Palette => ({
 
 // The default accent, Apple's system blue, over a very dark shade of it, its lights bright: the contrast makes the glass show.
 const APPLE: Palette = {
-  ...paletteOf(DEFAULT_ACCENT, '#001526'),
+  ...paletteOf(DEFAULT_ACCENT, '#000f1c'),
   strength: 0.48,
 };
 
