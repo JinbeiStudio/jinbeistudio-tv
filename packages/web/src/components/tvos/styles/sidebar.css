@@ -23,30 +23,36 @@ html:has(.tv-cinema) .tv-sidebar-shade {
   opacity: 1;
   pointer-events: auto;
 }
+/* Every size in the menu counts in these: a hundredth of the screen's width, as on tvOS. */
 .tv-sidebar {
+  --tv-menu: 1vw;
   position: fixed;
   /* As tall as its sections, level with the edge tab that opens it: tvOS's fills the screen with its channels. */
   top: 50%;
-  left: 1.875vw;
+  left: calc(1.875 * var(--tv-menu));
   z-index: 41;
-  width: 17.65vw;
+  width: calc(17.65 * var(--tv-menu));
   display: flex;
   flex-direction: column;
-  gap: 0.3125vw;
-  padding: 1.6vw 0.52vw;
-  border-radius: 1.8vw;
+  gap: calc(0.3125 * var(--tv-menu));
+  padding: calc(1.6 * var(--tv-menu)) calc(0.52 * var(--tv-menu));
+  border-radius: calc(1.8 * var(--tv-menu));
   color: #fff;
   background: var(--tv-panel);
   backdrop-filter: var(--tv-blur);
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.12),
     inset 0 1px 0 rgba(255, 255, 255, 0.3),
-    0 2vw 4vw rgba(0, 0, 0, 0.45);
+    0 calc(2 * var(--tv-menu)) calc(4 * var(--tv-menu)) rgba(0, 0, 0, 0.45);
   transform: translate(-110%, -50%);
   opacity: 0;
   transition:
     transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
     opacity 0.25s ease;
+}
+/* A computer's window is read from closer but often far narrower than a TV: never below what a 1400 px one gives. */
+html:not([data-tv]) .tv-sidebar {
+  --tv-menu: max(1vw, min(14px, 2vh));
 }
 .tv-sidebar[data-open] {
   transform: translate(0, -50%);
@@ -55,29 +61,29 @@ html:has(.tv-cinema) .tv-sidebar-shade {
 .tv-sidebar-who {
   display: flex;
   align-items: center;
-  gap: 0.68vw;
-  height: 3.75vw;
-  margin-bottom: 2.14vw;
-  padding: 0 0.57vw 0 0.52vw;
+  gap: calc(0.68 * var(--tv-menu));
+  height: calc(3.75 * var(--tv-menu));
+  margin-bottom: calc(2.14 * var(--tv-menu));
+  padding: 0 calc(0.57 * var(--tv-menu)) 0 calc(0.52 * var(--tv-menu));
   border: 0;
   /* A pill, as the sections below, so its highlight matches theirs. */
   border-radius: 99px;
   background: none;
   color: #fff;
-  font-size: 1.1vw;
+  font-size: calc(1.1 * var(--tv-menu));
   font-weight: 600;
   outline: none;
 }
 .tv-sidebar-who .tv-avatar {
-  width: 2.6vw;
-  height: 2.6vw;
+  width: calc(2.6 * var(--tv-menu));
+  height: calc(2.6 * var(--tv-menu));
 }
 .tv-sidebar-name {
   flex: 1;
   text-align: left;
 }
 .tv-sidebar-time {
-  font-size: 0.95vw;
+  font-size: calc(0.95 * var(--tv-menu));
   font-weight: 500;
   color: rgba(255, 255, 255, 0.7);
 }
@@ -88,15 +94,15 @@ html:has(.tv-cinema) .tv-sidebar-shade {
 .tv-sidebar-item {
   display: flex;
   align-items: center;
-  gap: 1.33vw;
+  gap: calc(1.33 * var(--tv-menu));
   /* Lower on a very wide window, where rows sized by its width would run past the panel. */
-  height: min(3.75vw, 6.67vh);
-  padding: 0 1.17vw;
+  height: min(3.75 * var(--tv-menu), 6.67vh);
+  padding: 0 calc(1.17 * var(--tv-menu));
   border: 0;
   border-radius: 99px;
   background: none;
   color: rgba(255, 255, 255, 0.9);
-  font-size: 1.15vw;
+  font-size: calc(1.15 * var(--tv-menu));
   font-weight: 500;
   text-align: left;
   outline: none;
@@ -105,7 +111,7 @@ html:has(.tv-cinema) .tv-sidebar-shade {
     color 0.15s ease;
 }
 .tv-sidebar-item svg {
-  font-size: 1.3vw;
+  font-size: calc(1.3 * var(--tv-menu));
 }
 .tv-sidebar-item[data-current] {
   background: rgba(255, 255, 255, 0.14);
