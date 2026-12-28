@@ -83,8 +83,8 @@ export function AmbientLights({
                   style={{
                     width: vw(r * 2),
                     height: vw(r * 2),
-                    // One hue: the paler of the three stood out on a TV.
-                    background: softGlow(hues[0]!, strength),
+                    // One hue, and dimmer than the canvas's: a TV shows the paler one and the bell's wide centre more.
+                    background: softGlow(hues[0]!, strength * 0.67),
                     ...cycle(rand(4.5, 6)),
                   }}
                 />
