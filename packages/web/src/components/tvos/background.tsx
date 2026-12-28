@@ -4,7 +4,13 @@ import {
   DEFAULT_BACKGROUND,
 } from '@aiostreams/ui/utils/palette';
 import { settings, useSetting } from '@/lib/settings';
-import { AmbientLights, haloSpots } from './ambient-lights';
+import {
+  AmbientLights,
+  HALO,
+  haloAge,
+  haloSpot,
+  type HaloSpot,
+} from './ambient-lights';
 import causticsUrl from './sea-caustics.png';
 import { SeaLayers } from './sea-layers';
 import { HALO_BLUE, PARTICLES_BLUE, tvosSettings } from './settings';
@@ -655,20 +661,43 @@ function particlesScene(pal: Palette): Scene {
 function haloScene(pal: Palette): Scene {
   // Drawn once at their largest and scaled: a gradient made each frame cost more.
   const sprites = pal.hues.map((h) => glowSprite(h, 256, 0, pal.strength));
-  const blobs = haloSpots().map((spot, i) => ({
-    ...spot,
-    r: rand(190, 280),
-    fx: rand(0.12, 0.17),
-    fy: rand(0.1, 0.14),
-    breath: rand(0.52, 0.7),
-    ph: rand(0, Math.PI * 2),
-    hue: i % 3,
-  }));
-  return (g, t) => {
+  const born = (others: HaloSpot[], i: number, age: number) => {
+    const life = rand(...HALO.life);
+    return {
+      ...haloSpot(others),
+      life,
+      age: age * life,
+      fx: rand(0.12, 0.17),
+      fy: rand(0.1, 0.14),
+      breath: rand(0.52, 0.7),
+      ph: rand(0, Math.PI * 2),
+      hue: i % 3,
+    };
+  };
+  const blobs: ReturnType<typeof born>[] = [];
+  for (let i = 0; i < HALO.count; i++) blobs.push(born(blobs, i, haloAge(i)));
+  return (g, t, dt) => {
     g.globalCompositeOperation = 'lighter';
-    for (const b of blobs) {
-      // A slow breath, each light in its own time.
-      g.globalAlpha = 0.85 + 0.15 * Math.sin(t * b.breath + b.ph);
+    for (const [i, last] of blobs.entries()) {
+      last.age += dt;
+      if (last.age >= last.life)
+        blobs[i] = born(
+          blobs.filter((b) => b !== last),
+          i,
+          0
+        );
+      const b = blobs[i]!;
+      const ramp = Math.min(
+        1,
+        b.age / b.life / HALO.fade,
+        (1 - b.age / b.life) / HALO.fade
+      );
+      // Eased in and out over its life, with a slow breath in its own time.
+      g.globalAlpha =
+        ramp *
+        ramp *
+        (3 - 2 * ramp) *
+        (0.85 + 0.15 * Math.sin(t * b.breath + b.ph));
       const x = (b.cx + Math.sin(t * b.fx + b.ph) * b.ax) * SW;
       const y = (b.cy + Math.cos(t * b.fy + b.ph * 1.3) * b.ay) * SH;
       const r = b.r * (0.9 + 0.1 * Math.sin(t * 0.2 + b.ph));

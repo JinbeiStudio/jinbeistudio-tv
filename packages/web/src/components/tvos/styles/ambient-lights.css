@@ -9,9 +9,23 @@
   max-width: none;
   height: 14.0625vw;
 }
-.tv-halo-x,
+.tv-halo-life,
 .tv-dot {
   position: absolute;
+}
+/* Lit between its two fades (HALO.fade), and dark until it is born again. */
+.tv-halo-life {
+  animation: tv-halo-life 30s ease-in-out both;
+}
+@keyframes tv-halo-life {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  20%,
+  80% {
+    opacity: 1;
+  }
 }
 .tv-halo-x {
   animation: tv-halo-x 60s ease-in-out infinite alternate;

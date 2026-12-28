@@ -3,18 +3,42 @@ import React from 'react';
 import grainUrl from './sea/grain.png';
 
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
-/** Halo's three lights, each with its own part of the screen (shares of it): they never merge, and leave dark between them. */
-export const haloSpots = () =>
-  [
-    [0.16, 0.3],
-    [0.54, 0.8],
-    [0.86, 0.26],
-  ].map(([x, y]) => ({
-    cx: x! + rand(-0.03, 0.03),
-    cy: y! + rand(-0.04, 0.04),
-    ax: rand(0.08, 0.12),
-    ay: rand(0.08, 0.12),
-  }));
+/** Where a light is born (shares of the screen), how far it sways, and its radius on the canvas (960 wide). */
+export type HaloSpot = {
+  cx: number;
+  cy: number;
+  ax: number;
+  ay: number;
+  r: number;
+};
+/** Halo's lights: how many, the seconds each lives, and the share of it spent fading in, then out. */
+export const HALO = { count: 4, life: [24, 36] as const, fade: 0.2 };
+/** How far into its life each light starts: all lit at first, then ending one after the other. */
+export const haloAge = (i: number) => 0.22 + i * 0.18;
+/** Any place and size at random, but too far from the other lights, for their sizes, to merge with them. */
+export function haloSpot(others: HaloSpot[]): HaloSpot {
+  const r = rand(150, 240);
+  let best: HaloSpot | undefined;
+  let bestGap = -1;
+  for (let tries = 0; tries < 30 && bestGap < 0.9; tries++) {
+    const spot = {
+      cx: rand(0.08, 0.92),
+      cy: rand(0.12, 0.88),
+      ax: rand(0.08, 0.12),
+      ay: rand(0.08, 0.12),
+      r,
+    };
+    const gap = Math.min(
+      Infinity,
+      ...others.map(
+        (o) =>
+          Math.hypot((o.cx - spot.cx) * 960, (o.cy - spot.cy) * 540) / (o.r + r)
+      )
+    );
+    if (gap > bestGap) [best, bestGap] = [spot, gap];
+  }
+  return best!;
+}
 /** Pixels of the canvas scene (960 wide) as a share of the screen. */
 const vw = (px: number) => `${px / 9.6}vw`;
 /** A cycle of `seconds`, begun somewhere in its middle, so the lights don't move as one. */
@@ -37,6 +61,77 @@ const softGlow = (hue: string, alpha: number) => {
   return `radial-gradient(circle closest-side, ${stops.join(', ')})`;
 };
 
+/** One of Halo's lights: it fades in, drifts, fades out, and is born again elsewhere. */
+function HaloLight({
+  index,
+  spots,
+  colour,
+}: {
+  index: number;
+  spots: React.RefObject<HaloSpot[]>;
+  colour: string;
+}) {
+  const born = (n: number) => {
+    const spot = haloSpot(spots.current.filter((_, i) => i !== index));
+    spots.current[index] = spot;
+    const life = rand(...HALO.life);
+    return {
+      n,
+      spot,
+      life,
+      age: n ? 0 : haloAge(index) * life,
+      x: cycle(rand(18, 27)),
+      y: cycle(rand(22, 32)),
+      breath: cycle(rand(4.5, 6)),
+    };
+  };
+  const [light, setLight] = React.useState(() => born(0));
+  React.useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const timer = setTimeout(
+      () => setLight(born(light.n + 1)),
+      (light.life - light.age) * 1000
+    );
+    return () => clearTimeout(timer);
+  }, [light]);
+  const { spot } = light;
+  // The canvas's size at the middle of its breathing.
+  const r = spot.r * 0.9;
+  return (
+    // An element per direction: each keeps its own time, so the paths never repeat.
+    <div
+      key={light.n}
+      className="tv-halo-life"
+      style={{
+        left: vw(spot.cx * 960 - r),
+        top: vw(spot.cy * 540 - r),
+        animationDuration: `${light.life}s`,
+        animationDelay: `${-light.age}s`,
+      }}
+    >
+      <div
+        className="tv-halo-x"
+        style={{ fontSize: vw(spot.ax * 960), ...light.x }}
+      >
+        <div
+          className="tv-halo-y"
+          style={{ fontSize: vw(spot.ay * 540), ...light.y }}
+        >
+          <div
+            className="tv-halo-light"
+            style={{
+              width: vw(r * 2),
+              height: vw(r * 2),
+              background: colour,
+              ...light.breath,
+            }}
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /**
  * Halo and Particles (AmbientLayer, parts.tsx) as elements that only slide, sway and fade, for upstream's TV renderer,
  * whose canvas can't paint: it moves them by itself. Sizes, speeds and colours are the canvas scenes'.
@@ -54,44 +149,18 @@ export function AmbientLights({
   hues: string[];
   strength: number;
 }) {
+  const spots = React.useRef<HaloSpot[]>([]);
   const [lights] = React.useState(() =>
     kind === 'halo'
-      ? haloSpots().map((spot, i) => {
-          // The canvas's 190 to 280, at the middle of its breathing.
-          const r = rand(171, 252);
-          return (
-            // An element per direction: each keeps its own time, so the paths never repeat.
-            <div
-              key={i}
-              className="tv-halo-x"
-              style={{
-                left: vw(spot.cx * 960 - r),
-                top: vw(spot.cy * 540 - r),
-                fontSize: vw(spot.ax * 960),
-                ...cycle(rand(18, 27)),
-              }}
-            >
-              <div
-                className="tv-halo-y"
-                style={{
-                  fontSize: vw(spot.ay * 540),
-                  ...cycle(rand(22, 32)),
-                }}
-              >
-                <div
-                  className="tv-halo-light"
-                  style={{
-                    width: vw(r * 2),
-                    height: vw(r * 2),
-                    // One hue, and dimmer than the canvas's: a TV shows the paler one and the bell's wide centre more.
-                    background: softGlow(hues[0]!, strength * 0.67),
-                    ...cycle(rand(4.5, 6)),
-                  }}
-                />
-              </div>
-            </div>
-          );
-        })
+      ? Array.from({ length: HALO.count }, (_, i) => (
+          <HaloLight
+            key={i}
+            index={i}
+            spots={spots}
+            // One hue, and dimmer than the canvas's: a TV shows the paler one and the bell's wide centre more.
+            colour={softGlow(hues[0]!, strength * 0.67)}
+          />
+        ))
       : // Fields, not lone lights: each is two screens of the same bubbles sliding up one, so it is full at any moment.
         [0, 1, 2].map((field) => {
           const bubbles = Array.from({ length: 20 }, (_, i) => {
