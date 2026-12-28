@@ -21,6 +21,7 @@ const FR: Record<string, string> = {
   'Behind every page. Halo takes the accent colour below, Cinema the background colour.':
     'Derrière toutes les pages. Halo prend la couleur d’accentuation choisie plus bas, Cinéma la couleur de fond.',
   Ocean: 'Océan',
+  'Halo blue': 'Bleu Halo',
   Particles: 'Particules',
   Halo: 'Halo',
   Cinema: 'Cinéma',

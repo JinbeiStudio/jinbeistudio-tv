@@ -1,11 +1,17 @@
 /* eslint-disable lingui/no-unlocalized-strings -- the tvOS style's words go through tr() (./i18n), which this rule doesn't know */
 import { Select } from '@aiostreams/ui/select';
+import { THEME_PRESETS } from '@aiostreams/ui/utils/palette';
 import { Switch } from '@/components/switch';
 import { useSetting } from '@/lib/settings';
 import { SettingsCard } from '@/app/settings/_components/settings-card';
 import { tr } from './i18n';
 import { desktopApp } from './remote';
-import { tvosSettings, type InterfaceStyle, type SeaTheme } from './settings';
+import {
+  HALO_BLUE,
+  tvosSettings,
+  type InterfaceStyle,
+  type SeaTheme,
+} from './settings';
 import { useTvosStyle } from './style';
 
 const BACKGROUNDS: { value: SeaTheme; name: string }[] = [
@@ -14,6 +20,17 @@ const BACKGROUNDS: { value: SeaTheme; name: string }[] = [
   { value: 'cinema', name: 'Cinema' },
   { value: 'ocean', name: 'Ocean' },
 ];
+
+// Added to the app's own list, so its settings page shows it without an edit there.
+if (!THEME_PRESETS.some((preset) => preset.accent === HALO_BLUE))
+  THEME_PRESETS.splice(1, 0, {
+    // Read as it is drawn, in the language then chosen.
+    get name() {
+      return tr('Halo blue');
+    },
+    background: '#050914',
+    accent: HALO_BLUE,
+  });
 
 /** The theme settings' choice of look and background, kept here so the app's settings page only places it. */
 export function InterfaceStyleCard() {

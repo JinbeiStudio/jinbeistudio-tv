@@ -4,7 +4,7 @@ import { settings, useSetting } from '@/lib/settings';
 import { AmbientLights } from './ambient-lights';
 import causticsUrl from './sea-caustics.png';
 import { SeaLayers } from './sea-layers';
-import { tvosSettings } from './settings';
+import { HALO_BLUE, tvosSettings } from './settings';
 import { useTvosStyle } from './style';
 
 // A faint grain keeps the TV from drawing the gradient in bands.
@@ -551,7 +551,7 @@ const paletteOf = (light: string, sky: string): Palette => ({
 });
 
 // Glasshouse Home's Blue theme: Halo's own, until a colour is picked in Settings.
-const BLUE = paletteOf('#4f8dff', '#0a1f5c');
+const BLUE = paletteOf(HALO_BLUE, '#0a1f5c');
 
 const HEX = /^#[\da-f]{6}$/i;
 
@@ -559,7 +559,7 @@ const HEX = /^#[\da-f]{6}$/i;
 function useHaloPalette(): Palette {
   const [{ accent, background }] = useSetting(settings.theme.colors);
   return React.useMemo(() => {
-    if (!accent || !HEX.test(accent)) return BLUE;
+    if (!accent || accent === HALO_BLUE || !HEX.test(accent)) return BLUE;
     const base =
       background && HEX.test(background) ? background : DEFAULT_BACKGROUND;
     return paletteOf(accent, mixColour(base, accent, 0.35));

@@ -6,6 +6,9 @@ export type InterfaceStyle = (typeof INTERFACE_STYLES)[number];
 const SEA_THEMES = ['particles', 'halo', 'cinema', 'ocean'] as const;
 export type SeaTheme = (typeof SEA_THEMES)[number];
 
+/** Halo's own blue, also a choice among the theme's colours (settings-cards.tsx). */
+export const HALO_BLUE = '#4f8dff';
+
 /** Our own settings, each kept on the device. */
 export const tvosSettings = {
   /** The pages' look: Apple TV's or the app's own. */
