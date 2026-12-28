@@ -337,6 +337,8 @@ html[data-nav='tvos']
   )
   .UI-Carousel__innerContent {
   margin-inline-start: -2.083vw;
+  /* Our home's room under a row's title, which a lifted poster fills. */
+  margin-top: 1.85vw;
 }
 html[data-nav='tvos']
   [data-ui='media-row']:is([data-shape='poster'], [data-shape='wide']):not(
