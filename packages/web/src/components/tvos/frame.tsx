@@ -88,6 +88,10 @@ function useRowMoveMark() {
 // UIKit's 0.08 radian: how far a focused card leans.
 const LEAN_DEG = 4.6;
 
+/** What leans to the pointer: our cards and the app's. */
+const CARDS =
+  ".tv-card, [data-ui='poster-card'], [data-ui='wide-card'], [data-ui='person-card'], [data-ui='season-poster']";
+
 /** The card under a pointer leans to it and its light follows, as tvOS's do to a finger on the remote. */
 function useCardLean() {
   React.useEffect(() => {
@@ -110,9 +114,11 @@ function useCardLean() {
     const onMove = (e: PointerEvent) => {
       const card =
         e.pointerType === 'mouse' && e.target instanceof Element
-          ? e.target.closest('.tv-card')
+          ? e.target.closest(CARDS)
           : null;
-      const art = card?.querySelector<HTMLElement>('.tv-art') ?? null;
+      const art =
+        card?.querySelector<HTMLElement>('.tv-lift, [data-focus-frame]') ??
+        null;
       if (last && last !== art) set(last, null);
       last = art;
       if (!art) return;

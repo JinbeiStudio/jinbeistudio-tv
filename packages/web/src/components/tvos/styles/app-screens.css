@@ -81,3 +81,178 @@ html[data-tvos-build] [data-ui='auth-card'] {
 html[data-tvos-build] [data-ui='auth-card'] .UI-Input__root {
   background-color: rgb(255 255 255 / 0.08);
 }
+
+/* Selection on the app's own pages: a white mark instead of the accent, which stays for what is switched on. */
+html[data-tvos-build].dark {
+  --ring: rgb(255 255 255 / 0.7);
+}
+html[data-tvos-build] .UI-Input__root:is(:focus, :focus-within) {
+  border-color: rgb(255 255 255 / 0.45);
+}
+
+/* Its cards lift, light up and lean to the pointer as ours, with no ring. Less high: its rows clip a few pixels past them. */
+html[data-tvos-build]
+  :is(
+    [data-ui='poster-card-image'],
+    [data-ui='wide-card-image'],
+    [data-ui='person-card-image'],
+    [data-ui='season-poster'] > [data-focus-frame]
+  ) {
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1.2);
+}
+html[data-tvos-build]
+  :is(
+    [data-ui='poster-card-image'],
+    [data-ui='wide-card-image'],
+    [data-ui='person-card-image'],
+    [data-ui='season-poster'] > [data-focus-frame]
+  )::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  background: radial-gradient(
+    circle at var(--tv-shine-x, 50%) var(--tv-shine-y, 10%),
+    rgb(255 255 255 / 0.2),
+    transparent 13vw
+  );
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55);
+}
+html[data-tvos-build]
+  :is(:focus-visible, a:hover, button:hover)
+  > :is(
+    [data-ui='poster-card-image'],
+    [data-ui='wide-card-image'],
+    [data-ui='person-card-image'],
+    [data-ui='season-poster'] > [data-focus-frame]
+  ) {
+  outline: none !important;
+  transform: scale(1.05);
+  box-shadow: 0 0.35vw 0.8vw rgb(0 0 0 / 0.3);
+}
+html[data-tvos-build]
+  :is(:focus-visible, a:hover, button:hover)
+  > :is(
+    [data-ui='poster-card-image'],
+    [data-ui='wide-card-image'],
+    [data-ui='person-card-image'],
+    [data-ui='season-poster'] > [data-focus-frame]
+  )::after {
+  opacity: 1;
+}
+/* In place of the app's own zoom inside the picture, and its veil over a poster. */
+html[data-tvos-build]
+  :is([data-ui='poster-card-image'], [data-ui='wide-card-image'])
+  [data-ui='artwork'] {
+  transform: none;
+}
+html[data-tvos-build] [data-ui='poster-card-shade'] {
+  display: none;
+}
+/* Not on TVs, whose renderer draws nothing in 3D. */
+html[data-tvos-build]:not([data-tv])
+  :is(a, button):hover
+  > :is(
+    [data-ui='poster-card-image'],
+    [data-ui='wide-card-image'],
+    [data-ui='person-card-image'],
+    [data-ui='season-poster'] > [data-focus-frame]
+  ) {
+  transform: perspective(47vw) rotateX(var(--tv-lean-x, 0deg))
+    rotateY(var(--tv-lean-y, 0deg)) scale(1.05);
+}
+
+/* Resting on a card opens it wider, at its own size: the app moves its frame itself. */
+html[data-tvos-build]
+  :is([data-ui='media-row-item'][data-open], [data-previewed])
+  [data-focus-frame] {
+  transform: none;
+  transition: none;
+}
+html[data-tvos-build] [data-ui='card-preview'] {
+  outline: none;
+}
+
+/* The same on our home: our cards take the width the app gives their place, and settle from their lift. */
+.tv-home [data-ui='media-row-item'] {
+  flex-shrink: 0;
+}
+.tv-home [data-ui='media-row-item'][data-open] {
+  display: block;
+}
+.tv-home [data-ui='media-row-item'][data-open] > div,
+.tv-home [data-ui='media-row-item'][data-open] .tv-card,
+.tv-home [data-ui='media-row-item'][data-open] .tv-art {
+  width: 100%;
+}
+html[data-tvos-build]
+  .tv-home
+  [data-ui='media-row-item'][data-open]
+  .tv-card
+  .tv-lift {
+  transform: none;
+  /* Half a poster's width: it settles about its own middle, not the opened card's. */
+  transform-origin: 6.77vw 50%;
+}
+html[data-tvos-build]
+  .tv-home
+  [data-ui='media-row-item'][data-open]
+  .tv-wide
+  .tv-lift {
+  transform-origin: 10.4vw 50%;
+}
+html[data-tvos-build] .tv-card .tv-art {
+  outline: none;
+}
+.tv-art [data-ui='card-preview-logo'] {
+  position: static;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+/* A wide card opens on its details: the app would fade a poster off it. */
+.tv-wide [data-ui='open-card-poster'],
+[data-ui='media-row-item'][data-trailer] .tv-art::after {
+  display: none;
+}
+/* Its caption goes back up with the card's lift. */
+.tv-home [data-ui='media-row-item'][data-open] .tv-card .tv-caption {
+  transform: none;
+}
+
+/* Progress as on our wide cards: a white line inside the picture, not an accent one along its edge. */
+html[data-tvos-build] [data-ui='progress-bar'] {
+  inset: auto 0.6rem 0.6rem;
+  height: 0.25rem;
+  border-radius: 99px;
+  overflow: hidden;
+  background: rgb(255 255 255 / 0.3);
+}
+html[data-tvos-build] [data-ui='progress-bar-fill'] {
+  background: #fff;
+}
+/* Under the opened card's words, level with them. */
+html[data-tvos-build]
+  :is([data-ui='open-card'], [data-ui='card-preview'])
+  [data-ui='progress-bar'] {
+  inset: auto 1rem 0.9rem;
+}
+html[data-tvos-build]
+  :is([data-ui='open-card'], [data-ui='card-preview'])
+  div:has(+ [data-ui='progress-bar']) {
+  padding-bottom: 1.9rem;
+}
+
+/* Under a mouse's preview, sized for the app's cards, ours settles, or its lifted top would show past it. */
+html[data-tvos-build]:not([data-tv])
+  body:has(> [data-ui='card-preview']:not(.invisible))
+  .tv-home
+  .tv-card
+  .tv-lift {
+  transform: none;
+  transition-duration: 0.15s;
+}

@@ -2,6 +2,7 @@
 import React from 'react';
 import { BiMenu, BiSearch } from 'react-icons/bi';
 import { createPortal, flushSync } from 'react-dom';
+import { SLIDE_RESIZE } from '@aiostreams/ui/carousel';
 import { currentHost } from '../../lib/hosts';
 import { easeLayers, GLIDE_LAYERS } from '../../lib/input/glide';
 import { useSession } from '@/lib/jellyfin/session';
@@ -363,8 +364,20 @@ export function Scroller({
       if (glide && layer.current && el.scrollLeft !== was)
         easeLayers(layer.current, 'X', el.scrollLeft - was);
     };
+    // A card opened at the row's end is shown whole; a TV's row is scrolled by the app itself.
+    const opened = (e: Event) => {
+      const over =
+        (e.target as HTMLElement).getBoundingClientRect().right +
+        pad -
+        el.getBoundingClientRect().right;
+      if (over > 0) el.scrollBy({ left: over, behavior: 'smooth' });
+    };
     el.addEventListener('focusin', follow);
-    return () => el.removeEventListener('focusin', follow);
+    el.addEventListener(SLIDE_RESIZE, opened);
+    return () => {
+      el.removeEventListener('focusin', follow);
+      el.removeEventListener(SLIDE_RESIZE, opened);
+    };
   }, [glide]);
   // A mouse resting at a row's edge scrolls it that way, as a pointer has no arrow keys to do it with.
   React.useEffect(() => {
@@ -674,13 +687,17 @@ export function ArtTile({ children }: { children?: React.ReactNode }) {
   }, [loading]);
   const done = () => setLoading(false);
   return (
-    <div
-      className="tv-art"
-      data-loading={loading ? '' : undefined}
-      onLoadCapture={done}
-      onErrorCapture={done}
-    >
-      {children}
+    // The lift apart from the picture, which the app's preview moves itself as it opens.
+    <div className="tv-lift">
+      <div
+        className="tv-art"
+        data-focus-frame
+        data-loading={loading ? '' : undefined}
+        onLoadCapture={done}
+        onErrorCapture={done}
+      >
+        {children}
+      </div>
     </div>
   );
 }
@@ -838,8 +855,10 @@ export function SeeAll({ onClick }: { onClick: () => void }) {
       data-focus="own"
       onClick={onClick}
     >
-      <div className="tv-art">
-        <span>{tr('See all')}</span>
+      <div className="tv-lift">
+        <div className="tv-art">
+          <span>{tr('See all')}</span>
+        </div>
       </div>
     </button>
   );

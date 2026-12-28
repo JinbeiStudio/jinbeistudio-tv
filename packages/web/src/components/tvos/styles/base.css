@@ -295,15 +295,16 @@ html[data-tv] .tv-glass.tv-edge-capsule {
   outline: none;
   cursor: pointer;
 }
+.tv-lift {
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1.2);
+}
 .tv-art {
   position: relative;
   overflow: hidden;
   border-radius: 0.95vw;
   background: rgba(255, 255, 255, 0.08);
   box-shadow: 0 0.2vw 0.4vw rgba(0, 0, 0, 0.25);
-  transition:
-    transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1.2),
-    box-shadow 0.3s ease;
+  transition: box-shadow 0.3s ease;
 }
 .tv-art img {
   position: absolute;
@@ -328,12 +329,12 @@ html[data-tv] .tv-glass.tv-edge-capsule {
   );
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
 }
-.tv-card:focus .tv-art,
-.tv-card:hover .tv-art {
+.tv-card:focus .tv-lift,
+.tv-card:hover .tv-lift {
   transform: scale(1.1);
 }
 /* Not on TVs, whose renderer draws nothing in 3D and would drop the lift with it. */
-html:not([data-tv]) .tv-card:hover .tv-art {
+html:not([data-tv]) .tv-card:hover .tv-lift {
   transform: perspective(47vw) rotateX(var(--tv-lean-x, 0deg))
     rotateY(var(--tv-lean-y, 0deg)) scale(var(--tv-lift, 1.1));
 }
@@ -597,8 +598,8 @@ html:not([data-tv]) .tv-card:hover .tv-art {
 .tv-wide {
   --tv-lift: 1.07;
 }
-.tv-wide:focus .tv-art,
-.tv-wide:hover .tv-art {
+.tv-wide:focus .tv-lift,
+.tv-wide:hover .tv-lift {
   transform: scale(1.07);
 }
 

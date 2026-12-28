@@ -25,15 +25,15 @@ html:has(.tv-cinema) .tv-sidebar-shade {
 }
 .tv-sidebar {
   position: fixed;
-  top: 1.875vw;
-  bottom: 1.875vw;
+  /* As tall as its sections, level with the edge tab that opens it: tvOS's fills the screen with its channels. */
+  top: 50%;
   left: 1.875vw;
   z-index: 41;
   width: 17.65vw;
   display: flex;
   flex-direction: column;
   gap: 0.3125vw;
-  padding: 0.47vw 0.52vw;
+  padding: 1.6vw 0.52vw;
   border-radius: 1.8vw;
   color: #fff;
   background: var(--tv-panel);
@@ -42,14 +42,14 @@ html:has(.tv-cinema) .tv-sidebar-shade {
     inset 0 0 0 1px rgba(255, 255, 255, 0.12),
     inset 0 1px 0 rgba(255, 255, 255, 0.3),
     0 2vw 4vw rgba(0, 0, 0, 0.45);
-  transform: translateX(-110%);
+  transform: translate(-110%, -50%);
   opacity: 0;
   transition:
     transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
     opacity 0.25s ease;
 }
 .tv-sidebar[data-open] {
-  transform: none;
+  transform: translate(0, -50%);
   opacity: 1;
 }
 .tv-sidebar-who {

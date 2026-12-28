@@ -72,6 +72,9 @@ html[data-tvos-build][data-tv] .tv-backdrop img {
 html[data-tvos-build][data-tv] .tv-art {
   box-shadow: none;
   /* A shadow repaints every frame it animates; only the lift moves. */
+  transition: none;
+}
+html[data-tvos-build][data-tv] .tv-lift {
   transition: transform 0.25s ease-out;
 }
 html[data-tvos-build][data-tv] :is(.tv-logo, .tv-title) {

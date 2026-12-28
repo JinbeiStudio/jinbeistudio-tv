@@ -14,6 +14,7 @@ import {
 import { useFeature } from '@/lib/jellyfin/server-info';
 import { autoSources, interleave } from '@/app/home/page';
 import { cardShape } from '@/lib/artwork/urls';
+import { CardPreviewHost } from '@/components/media/card-preview';
 import { useNear } from '@/hooks/use-in-view';
 import { useTvosTrailer } from './trailer';
 import { usePageShown } from '../../lib/page-shown';
@@ -103,7 +104,14 @@ export const TvosHome = React.memo(function TvosHome() {
         />
         <div ref={rowsRef}>
           <FollowCard.Provider value={heroMode !== 'rotate' ? follow : null}>
-            <HomeRows />
+            {/* A card rested on opens into the app's preview, unless the hero follows it, as on the app's home. */}
+            {heroMode === 'rotate' ? (
+              <CardPreviewHost>
+                <HomeRows />
+              </CardPreviewHost>
+            ) : (
+              <HomeRows />
+            )}
           </FollowCard.Provider>
         </div>
       </div>
@@ -325,19 +333,20 @@ function EpisodeRow({
   return (
     <Row title={title} shape="wide">
       {items.map((item) => (
-        <WideCard
-          key={item.Id}
-          item={item}
-          offerDrop={nextUp.has(item.Id!)}
-          // As the app's row: how long is left of what was started.
-          subtitle={item.Type === 'Episode' ? undefined : ''}
-          time={leftOf(item)}
-          onClick={() =>
-            picker.play(item, {
-              startMs: ticksToMs(item.UserData?.PlaybackPositionTicks),
-            })
-          }
-        />
+        <div key={item.Id} data-ui="media-row-item">
+          <WideCard
+            item={item}
+            offerDrop={nextUp.has(item.Id!)}
+            // As the app's row: how long is left of what was started.
+            subtitle={item.Type === 'Episode' ? undefined : ''}
+            time={leftOf(item)}
+            onClick={() =>
+              picker.play(item, {
+                startMs: ticksToMs(item.UserData?.PlaybackPositionTicks),
+              })
+            }
+          />
+        </div>
       ))}
     </Row>
   );
@@ -350,19 +359,20 @@ function UpcomingRow() {
   return (
     <Row title={tr('Upcoming')} shape="wide">
       {items.map((item) => (
-        <WideCard
-          key={item.Id}
-          item={item}
-          subtitle={
-            [
-              itemSubtitle(item),
-              item.PremiereDate && numericDate(item.PremiereDate),
-            ]
-              .filter(Boolean)
-              .join(' · ') || undefined
-          }
-          onClick={() => navigate(itemPath(item))}
-        />
+        <div key={item.Id} data-ui="media-row-item">
+          <WideCard
+            item={item}
+            subtitle={
+              [
+                itemSubtitle(item),
+                item.PremiereDate && numericDate(item.PremiereDate),
+              ]
+                .filter(Boolean)
+                .join(' · ') || undefined
+            }
+            onClick={() => navigate(itemPath(item))}
+          />
+        </div>
       ))}
     </Row>
   );
@@ -419,7 +429,11 @@ function CatalogRow({ view, first }: { view: BaseItemDto; first: boolean }) {
         {items.length ? (
           <>
             {items.map((item, i) => (
-              <div key={item.Id} onFocus={() => more(i)}>
+              <div
+                key={item.Id}
+                data-ui="media-row-item"
+                onFocus={() => more(i)}
+              >
                 {landscape ? (
                   <WideCard
                     item={item}
