@@ -9,16 +9,17 @@ computers and TVs. Every other page, every pop-up and all phones and tablets are
 Everything of ours is in this folder (and `jinbei-build.ts` for the build), so that upstream merges cleanly. The app's
 own files hold one-line hooks only:
 
-| App file                      | Hook                                                                           |
-| ----------------------------- | ------------------------------------------------------------------------------ |
-| `main.tsx`                    | `setupJinbei()`: our CSS, language switch, new-version notice                  |
-| `app.tsx`                     | `<Sea />`, the background behind every page                                    |
-| `router.tsx`                  | `HomePage` and `ItemPage` come from `pages.tsx`, which picks ours or the app's |
-| `components/shell/layout.tsx` | `TvosLayers` (the menu around the pages), `TvosPlayerParts`, `useTvosWash`     |
-| `app/settings/*`              | `InterfaceStyleCard`, `TvRemoteSwitch`, our lines in About                     |
-| `features/player/*`           | `remoteDriven` in place of `tvLayout` for the keys                             |
-| `lib/playback/track-picks.ts` | `embeddedFirst()`: a file's own subtitles before a server's                    |
-| `packages/ui` `palette.ts`    | `DEFAULT_ACCENT`, Apple's blue; its shades are in `styles/accent.css`          |
+| App file                            | Hook                                                                           |
+| ----------------------------------- | ------------------------------------------------------------------------------ |
+| `main.tsx`                          | `setupJinbei()`: our CSS, language switch, new-version notice                  |
+| `app.tsx`                           | `<Sea />`, the background behind every page                                    |
+| `router.tsx`                        | `HomePage` and `ItemPage` come from `pages.tsx`, which picks ours or the app's |
+| `components/shell/layout.tsx`       | `TvosLayers` (the menu around the pages), `TvosPlayerParts`, `useTvosWash`     |
+| `app/settings/*`                    | `InterfaceStyleCard`, `TvRemoteSwitch`, our lines in About                     |
+| `features/player/*`                 | `remoteDriven` in place of `tvLayout` for the keys                             |
+| `lib/playback/track-picks.ts`       | `embeddedFirst()`: a file's own subtitles before a server's                    |
+| `components/media/card-preview.tsx` | `OPEN_MS`, `OPEN_EASE`: a card rested on opens gently                          |
+| `packages/ui` `palette.ts`          | `DEFAULT_ACCENT`, Apple's blue; its shades are in `styles/accent.css`          |
 
 ## Rules that keep updates easy
 

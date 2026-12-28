@@ -195,6 +195,7 @@ html[data-tvos-build]
   .tv-card
   .tv-lift {
   transform: none;
+  transition: transform 0.45s cubic-bezier(0.4, 0, 0.1, 1);
   /* Half a poster's width: it settles about its own middle, not the opened card's. */
   transform-origin: 6.77vw 50%;
 }
@@ -214,8 +215,6 @@ html[data-tvos-build] .tv-card .tv-art {
   height: auto;
   object-fit: contain;
 }
-/* A wide card opens on its details: the app would fade a poster off it. */
-.tv-wide [data-ui='open-card-poster'],
 [data-ui='media-row-item'][data-trailer] .tv-art::after {
   display: none;
 }
@@ -254,5 +253,42 @@ html[data-tvos-build]:not([data-tv])
   .tv-card
   .tv-lift {
   transform: none;
-  transition-duration: 0.15s;
+  transition-duration: 0.3s;
+}
+
+/* As it opens, a card's frame slides in from the side under its still picture: its light and shadow would be seen passing alone. */
+html[data-tvos-build] [data-ui='media-row-item'][data-opening] .tv-card .tv-art,
+html[data-tvos-build]
+  [data-ui='media-row-item'][data-opening]
+  [data-focus-frame] {
+  background: none;
+  box-shadow: none;
+}
+html[data-tvos-build]
+  [data-ui='media-row-item'][data-opening]
+  [data-focus-frame]::after {
+  display: none;
+}
+/* A wide card's picture fades off the details, where the card shows it: above its words. */
+.tv-wide [data-ui='open-card-poster'] [data-ui='artwork'] {
+  height: 11.7vw;
+}
+
+/* A mouse's preview grows out of its card at the same pace, solid early so the card doesn't show through. */
+html[data-tvos-build] [data-ui='card-preview'].animate-in {
+  animation: tv-preview-in 0.45s cubic-bezier(0.4, 0, 0.1, 1);
+}
+@keyframes tv-preview-in {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+  40% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-tvos-build] [data-ui='card-preview'].animate-in {
+    animation: none;
+  }
 }

@@ -10,7 +10,7 @@ import { useItem } from '@/lib/jellyfin/queries';
 import { currentHost } from '@/lib/hosts';
 import { settings, useSetting } from '@/lib/settings';
 import { pageRtl } from '@/lib/direction';
-import { easeLayers, GLIDE_MS } from '@/lib/input/glide';
+import { easeLayers } from '@/lib/input/glide';
 import { inOverlay } from '@/lib/input/focus';
 import {
   backdropUrls,
@@ -33,6 +33,11 @@ import { Scores, scoresOf } from './scores';
 import { TrailerPreview, useTrailersOn } from '@/features/trailers/preview';
 import { useLatest } from '@/hooks/use-latest';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
+import {
+  OPEN_EASE as EASE,
+  OPEN_MS as GLIDE_MS,
+  openedFrom,
+} from '@/components/tvos/open-card';
 
 const POINTER_REST_MS = 800;
 const FOCUS_REST_MS = 1200;
@@ -44,7 +49,6 @@ const TRAILER_MS = 1500;
 const DETAILS_MS = 3000;
 /** The cards after an opening one that slide, at most: the rest are out of sight. */
 const SLIDING = 8;
-const EASE = 'cubic-bezier(0.2, 0, 0, 1)';
 // A collection's card already shows all it has.
 const previewed = ({ Type }: BaseItemDto) =>
   Type === 'Movie' || Type === 'Series' || Type === 'Episode';
@@ -708,7 +712,7 @@ function OpenCard({
         >
           <Artwork
             src={(width) =>
-              cardImages(client, item, 'poster', { maxWidth: width })
+              openedFrom(frame)(client, item, { maxWidth: width })
             }
             alt=""
           />
