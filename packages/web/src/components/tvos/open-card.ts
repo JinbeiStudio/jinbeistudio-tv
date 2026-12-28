@@ -86,14 +86,18 @@ export function easeShut(frame: HTMLElement): () => void {
   };
 }
 
-/** A layout effect for a preview over its card: once it goes, a copy fades back towards it. */
-export function fadesAway(box: HTMLElement | null) {
-  if (!box || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+/** A layout effect for a preview over its card: it takes the card's unwatched count, and once it goes, a copy fades back. */
+export function fadesAway(box: HTMLElement | null, card: HTMLElement) {
+  if (!box) return;
+  const count = card.querySelector('.tv-unwatched')?.cloneNode(true);
+  if (count) box.append(count);
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const since = performance.now();
   return () => {
-    // React's development mode runs every effect twice.
-    if (performance.now() - since < 100) return;
     const copy = box.cloneNode(true) as HTMLElement;
+    count?.parentNode?.removeChild(count);
+    // React's development mode runs every effect twice.
+    if (still || performance.now() - since < 100) return;
     copy.classList.remove('animate-in');
     copy.style.pointerEvents = 'none';
     copy.querySelectorAll('video, iframe').forEach((el) => el.remove());

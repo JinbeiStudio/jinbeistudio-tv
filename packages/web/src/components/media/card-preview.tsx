@@ -566,7 +566,7 @@ function Preview({
     });
   }, [at, opened]);
   React.useLayoutEffect(
-    () => (opened ? fadesAway(box.current) : undefined),
+    () => (opened ? fadesAway(box.current, target.card) : undefined),
     [opened]
   );
   const trailer = useCardTrailer(opened);

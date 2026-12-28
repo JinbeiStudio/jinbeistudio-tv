@@ -88,7 +88,7 @@ html:not([data-tv]) .tv-sidebar {
   color: rgba(255, 255, 255, 0.7);
 }
 /* On the white highlight the clock turns dark too, or it vanishes. */
-.tv-sidebar-who:is(:focus, :hover) .tv-sidebar-time {
+.tv-sidebar-who:focus .tv-sidebar-time {
   color: rgba(0, 0, 0, 0.6);
 }
 .tv-sidebar-item {
@@ -116,10 +116,9 @@ html:not([data-tv]) .tv-sidebar {
 .tv-sidebar-item[data-current] {
   background: rgba(255, 255, 255, 0.14);
 }
+/* No :hover: a moving pointer takes the focus instead, so only one row is ever white. */
 .tv-sidebar-item:focus,
-.tv-sidebar-item:hover,
-.tv-sidebar-who:focus,
-.tv-sidebar-who:hover {
+.tv-sidebar-who:focus {
   background: rgba(255, 255, 255, 0.95);
   color: #000;
 }

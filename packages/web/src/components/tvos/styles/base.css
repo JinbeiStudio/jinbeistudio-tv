@@ -617,11 +617,19 @@ html:not([data-tv]) .tv-card:hover .tv-lift {
 .tv-badges .tv-tag {
   margin: 0;
 }
+/* Shown on an opened card only: a row of numbers says little at a glance. */
 .tv-unwatched {
+  z-index: 2;
+  opacity: 0;
+  transition: opacity 0.3s ease;
   width: auto !important;
   min-width: 1.7vw;
   padding: 0 0.45vw;
   border-radius: 99px !important;
+}
+[data-ui='media-row-item'][data-open] .tv-unwatched,
+[data-ui='card-preview'] .tv-unwatched {
+  opacity: 1;
 }
 .tv-watched {
   position: absolute;

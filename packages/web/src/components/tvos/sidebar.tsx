@@ -133,11 +133,13 @@ export function Sidebar({
   const avatar = useOwnAvatar();
   const panel = React.useRef<HTMLElement>(null);
   const before = React.useRef<HTMLElement | null>(null);
+  const pointer = React.useRef('');
   const [now, setNow] = React.useState(() => new Date());
 
   React.useEffect(() => {
     if (!open) return;
     before.current = document.activeElement as HTMLElement | null;
+    pointer.current = '';
     setNow(new Date());
     // Focus lands on the section showing, as Apple's sidebar opens on it; else the first section, not the profile.
     const current =
@@ -159,6 +161,16 @@ export function Sidebar({
         before.current.focus({ preventScroll: true });
     };
   }, [open, onClose]);
+
+  // The menu opens under a resting pointer, which the browser reports as a move: only a change of place counts.
+  const point = (e: React.PointerEvent) => {
+    const at = `${e.clientX},${e.clientY}`;
+    if (pointer.current && pointer.current !== at)
+      (e.target as Element)
+        .closest<HTMLElement>('button')
+        ?.focus({ preventScroll: true });
+    pointer.current = at;
+  };
 
   const go = (s: Section) => {
     if (s.open) {
@@ -183,6 +195,7 @@ export function Sidebar({
         data-open={open ? '' : undefined}
         aria-hidden={!open}
         inert={!open}
+        onPointerMove={point}
       >
         <button
           type="button"
