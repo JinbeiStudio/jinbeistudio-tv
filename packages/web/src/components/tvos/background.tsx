@@ -4,7 +4,7 @@ import {
   DEFAULT_BACKGROUND,
 } from '@aiostreams/ui/utils/palette';
 import { settings, useSetting } from '@/lib/settings';
-import { AmbientLights } from './ambient-lights';
+import { AmbientLights, haloSpots } from './ambient-lights';
 import causticsUrl from './sea-caustics.png';
 import { SeaLayers } from './sea-layers';
 import { HALO_BLUE, PARTICLES_BLUE, tvosSettings } from './settings';
@@ -655,14 +655,11 @@ function particlesScene(pal: Palette): Scene {
 function haloScene(pal: Palette): Scene {
   // Drawn once at their largest and scaled: a gradient made each frame cost more.
   const sprites = pal.hues.map((h) => glowSprite(h, 256, 0, pal.strength));
-  const blobs = Array.from({ length: 4 }, (_, i) => ({
-    r: rand(220, 320),
-    ax: rand(0.15, 0.4),
-    ay: rand(0.12, 0.3),
-    fx: rand(0.03, 0.06),
-    fy: rand(0.025, 0.05),
-    cx: rand(0.25, 0.75),
-    cy: rand(0.3, 0.7),
+  const blobs = haloSpots().map((spot, i) => ({
+    ...spot,
+    r: rand(190, 280),
+    fx: rand(0.07, 0.12),
+    fy: rand(0.06, 0.1),
     ph: rand(0, Math.PI * 2),
     hue: i % 3,
   }));

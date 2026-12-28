@@ -3,6 +3,18 @@ import React from 'react';
 import grainUrl from './sea/grain.png';
 
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
+/** Halo's three lights, each with its own part of the screen (shares of it): they never merge, and leave dark between them. */
+export const haloSpots = () =>
+  [
+    [0.16, 0.3],
+    [0.54, 0.8],
+    [0.86, 0.26],
+  ].map(([x, y]) => ({
+    cx: x! + rand(-0.03, 0.03),
+    cy: y! + rand(-0.04, 0.04),
+    ax: rand(0.06, 0.11),
+    ay: rand(0.06, 0.11),
+  }));
 /** Pixels of the canvas scene (960 wide) as a share of the screen. */
 const vw = (px: number) => `${px / 9.6}vw`;
 /** A cycle of `seconds`, begun somewhere in its middle, so the lights don't move as one. */
@@ -44,26 +56,26 @@ export function AmbientLights({
 }) {
   const [lights] = React.useState(() =>
     kind === 'halo'
-      ? Array.from({ length: 4 }, (_, i) => {
-          // The canvas's 220 to 320, at the middle of its breathing.
-          const r = rand(198, 288);
+      ? haloSpots().map((spot, i) => {
+          // The canvas's 190 to 280, at the middle of its breathing.
+          const r = rand(171, 252);
           return (
             // An element per direction: each keeps its own time, so the paths never repeat.
             <div
               key={i}
               className="tv-halo-x"
               style={{
-                left: vw(rand(0.25, 0.75) * 960 - r),
-                top: vw(rand(0.3, 0.7) * 540 - r),
-                fontSize: vw(rand(0.15, 0.4) * 960),
-                ...cycle(rand(52, 105)),
+                left: vw(spot.cx * 960 - r),
+                top: vw(spot.cy * 540 - r),
+                fontSize: vw(spot.ax * 960),
+                ...cycle(rand(26, 45)),
               }}
             >
               <div
                 className="tv-halo-y"
                 style={{
-                  fontSize: vw(rand(0.12, 0.3) * 540),
-                  ...cycle(rand(63, 125)),
+                  fontSize: vw(spot.ay * 540),
+                  ...cycle(rand(31, 52)),
                 }}
               >
                 <div
