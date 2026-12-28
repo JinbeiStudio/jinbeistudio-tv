@@ -24,21 +24,18 @@ const BACKGROUNDS: { value: SeaTheme; name: string }[] = [
 ];
 
 // Added to the app's own list, so its settings page shows them without an edit there.
-if (!THEME_PRESETS.some((preset) => preset.accent === HALO_BLUE))
-  THEME_PRESETS.splice(
-    1,
-    0,
-    ...[
-      { name: 'Particles blue', background: '#040b12', accent: PARTICLES_BLUE },
-      { name: 'Halo blue', background: '#050914', accent: HALO_BLUE },
-    ].map(({ name, ...colours }) => ({
+for (const { name, ...colours } of [
+  { name: 'Halo blue', background: '#050914', accent: HALO_BLUE },
+  { name: 'Particles blue', background: '#040b12', accent: PARTICLES_BLUE },
+])
+  if (!THEME_PRESETS.some((preset) => preset.accent === colours.accent))
+    THEME_PRESETS.splice(1, 0, {
       ...colours,
       // Read as it is drawn, in the language then chosen.
       get name() {
         return tr(name);
       },
-    }))
-  );
+    });
 
 /** The theme settings' choice of look and background, kept here so the app's settings page only places it. */
 export function InterfaceStyleCard() {

@@ -1,15 +1,15 @@
-/* The default accent: a dark blue in place of the app's violet, DEFAULT_ACCENT (@aiostreams/ui/utils/palette) and its shades. A colour picked in Settings comes later on the page and wins. */
+/* The default accent: Apple's system blue in place of the app's violet, DEFAULT_ACCENT (@aiostreams/ui/utils/palette) and its shades. A colour picked in Settings comes later on the page and wins. */
 :root {
-  --color-brand-50: 236 236 250;
-  --color-brand-100: 208 209 241;
-  --color-brand-200: 170 173 230;
-  --color-brand-300: 130 139 218;
-  --color-brand-400: 85 106 206;
-  --color-brand-500: 36 83 196;
-  --color-brand-600: 37 71 164;
-  --color-brand-700: 35 59 133;
-  --color-brand-800: 32 47 103;
-  --color-brand-900: 28 36 75;
-  --color-brand-950: 22 25 48;
-  --color-brand-default: 36 83 196;
+  --color-brand-50: 238 243 255;
+  --color-brand-100: 213 226 255;
+  --color-brand-200: 177 204 255;
+  --color-brand-300: 137 182 255;
+  --color-brand-400: 87 160 255;
+  --color-brand-500: 0 145 255;
+  --color-brand-600: 24 122 212;
+  --color-brand-700: 31 99 171;
+  --color-brand-800: 32 78 132;
+  --color-brand-900: 29 57 95;
+  --color-brand-950: 24 38 60;
+  --color-brand-default: 0 145 255;
 }

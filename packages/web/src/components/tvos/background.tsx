@@ -1,5 +1,8 @@
 import React from 'react';
-import { DEFAULT_BACKGROUND } from '@aiostreams/ui/utils/palette';
+import {
+  DEFAULT_ACCENT,
+  DEFAULT_BACKGROUND,
+} from '@aiostreams/ui/utils/palette';
 import { settings, useSetting } from '@/lib/settings';
 import { AmbientLights } from './ambient-lights';
 import causticsUrl from './sea-caustics.png';
@@ -553,7 +556,10 @@ const paletteOf = (light: string, sky: string): Palette => ({
   hues: [light, mixColour(light, '#ffffff', 0.35), mixColour(light, sky, 0.35)],
 });
 
-// Glasshouse Home's Blue theme: Halo's own, until a colour is picked in Settings.
+// The default accent, Apple's system blue, over a very dark shade of it.
+const APPLE = paletteOf(DEFAULT_ACCENT, '#001d33');
+
+// Glasshouse Home's Blue theme: Halo's own.
 const BLUE = paletteOf(HALO_BLUE, '#0a1f5c');
 
 // Glasshouse Home's afternoon colours for the particles: a lighter, cyan blue over deep navy, apart from Halo's.
@@ -570,13 +576,13 @@ const OWN = {
 
 const HEX = /^#[\da-f]{6}$/i;
 
-/** The accent picked in Settings, over the picked background tinted with it; the scene's own blue until then. */
+/** The accent picked in Settings, over the picked background tinted with it; Apple's blue until then. */
 function useScenePalette(kind: keyof typeof OWN): Palette {
   const [{ accent, background }] = useSetting(settings.theme.colors);
   return React.useMemo(() => {
     const own = OWN[kind];
-    if (!accent || accent === own.accent || !HEX.test(accent))
-      return own.palette;
+    if (!accent || accent === DEFAULT_ACCENT || !HEX.test(accent)) return APPLE;
+    if (accent === own.accent) return own.palette;
     const base =
       background && HEX.test(background) ? background : DEFAULT_BACKGROUND;
     return paletteOf(accent, mixColour(base, accent, 0.35));

@@ -18,7 +18,7 @@ own files hold one-line hooks only:
 | `app/settings/*`              | `InterfaceStyleCard`, `TvRemoteSwitch`, our lines in About                     |
 | `features/player/*`           | `remoteDriven` in place of `tvLayout` for the keys                             |
 | `lib/playback/track-picks.ts` | `embeddedFirst()`: a file's own subtitles before a server's                    |
-| `packages/ui` `palette.ts`    | `DEFAULT_ACCENT`, our dark blue; its shades are in `styles/accent.css`         |
+| `packages/ui` `palette.ts`    | `DEFAULT_ACCENT`, Apple's blue; its shades are in `styles/accent.css`          |
 
 ## Rules that keep updates easy
 
