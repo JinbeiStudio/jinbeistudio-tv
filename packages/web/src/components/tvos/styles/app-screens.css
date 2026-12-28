@@ -27,6 +27,8 @@ html[data-nav='tvos'] [data-ui='versions-start'] {
 html[data-nav='tvos']
   :is(
     .UI-Input__root,
+    .UI-Input__addons--addon,
+    .UI-Combobox__item,
     .UI-Switch__root[data-state='unchecked'],
     [data-ui='calendar-grid'],
     [data-ui='history-tile'],
