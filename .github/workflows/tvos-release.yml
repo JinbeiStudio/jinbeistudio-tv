@@ -57,8 +57,9 @@ jobs:
           The Mac, Windows and Android apps offer the next version themselves.
           The style can be switched off in Settings, Theme, Interface.
           EOF
+          # Not the latest yet: links to it would find no files until the builds are in (the `latest` job).
           gh release view "$TAG" -R "$repo" >/dev/null 2>&1 \
-            || gh release create "$TAG" -R "$repo" --target "$GITHUB_SHA" --title "tvOS style $VERSION" --notes-file notes.md
+            || gh release create "$TAG" -R "$repo" --latest=false --target "$GITHUB_SHA" --title "tvOS style $VERSION" --notes-file notes.md
 
   desktop:
     needs: release
@@ -76,6 +77,17 @@ jobs:
       version: ${{ needs.release.outputs.version }}
       channel: stable
       release: ${{ needs.release.outputs.tag }}
+
+  # The Fire TV instructions give an address typed by hand, which follows the latest release. The desktop isn't waited for:
+  # a Mac can take hours to come, and the site finds the newest file of each kind by itself.
+  latest:
+    needs: [release, android, web-page]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - run: gh release edit "${{ needs.release.outputs.tag }}" -R "${{ github.repository }}" --latest
 
   tv:
     needs: release
