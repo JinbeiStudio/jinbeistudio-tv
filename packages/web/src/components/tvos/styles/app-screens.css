@@ -23,6 +23,34 @@ html[data-nav='tvos'] [data-ui='versions-start'] {
   background-color: var(--tv-glass);
 }
 
+/* Surfaces the app paints a fixed near-black: our glass, so they follow the Light / Dark mode. */
+html[data-nav='tvos']
+  :is(
+    .UI-Input__root,
+    .UI-Switch__root[data-state='unchecked'],
+    [data-ui='calendar-grid'],
+    [data-ui='history-tile'],
+    [data-ui='history-entry'],
+    [data-ui='history-table'] thead
+  ) {
+  background-color: var(--tv-glass);
+}
+/* The same for what floats over the page or the film, blurred to stay readable. */
+html[data-tvos-build]
+  :is(
+    [data-ui='remote-pill'],
+    [data-ui='connection-note'],
+    [data-ui='server'] > button,
+    [data-ui='player-unlock'],
+    [data-ui='channel-number'],
+    [data-ui='sync-by-ear'],
+    [data-sonner-toast]:not([data-type]),
+    [data-sonner-toast][data-type='default']
+  ) {
+  background: var(--tv-glass);
+  backdrop-filter: var(--tv-blur);
+}
+
 /* The hero's buttons all one height, as Apple's: the app's trailer, rating and download controls match Play, and those with only an icon are round. */
 html[data-tvos-build] .tv-hero .tv-app-action :is(button, a) {
   height: 3.25vw !important;
