@@ -374,7 +374,7 @@ function AllEpisodes({
   );
 }
 
-function seasonSummary(
+export function seasonSummary(
   season: BaseItemDto | undefined,
   episodes: BaseItemDto[]
 ): string | null {

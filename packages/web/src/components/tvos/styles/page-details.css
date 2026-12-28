@@ -112,7 +112,7 @@
   font-weight: 600;
   line-height: 1.2;
   color: #fff;
-  background: var(--tv-panel);
+  background: var(--tv-glass);
   backdrop-filter: var(--tv-blur);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
   pointer-events: none;
@@ -172,7 +172,7 @@ html[data-tv] .tv-app-action .UI-IconButton__root:focus-visible::after {
   font-size: 1vw;
   line-height: 1.2;
   color: #fff;
-  background: var(--tv-panel);
+  background: var(--tv-glass);
 }
 /* Our round buttons go after the app's wide Trailers one, so the round ones sit together. */
 .tv-buttons:has(.tv-app-action) > .round {
@@ -247,4 +247,36 @@ html[data-tv] .tv-app-action .UI-IconButton__root:focus-visible::after {
 /* A collection's sources, as pills over their row. */
 .tv-collection-tabs {
   margin: 1.5vw var(--tv-gutter) 0;
+}
+
+/* The app's line for a running show's next episode, at our hero's text size. */
+.tv-hero [data-ui='item-next-airing'] {
+  font-size: 1.1vw;
+}
+.tv-hero [data-ui='item-next-airing'] svg {
+  font-size: 1.3vw;
+}
+
+/* The chosen season, between its tabs and its episodes. */
+.tv-app-rows > .tv-season {
+  margin-top: 1.2vw;
+  max-width: 56vw;
+  font-size: 1.05vw;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.65);
+}
+.tv-season p {
+  margin-top: 0.4vw;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* A title none of the addons describes: the app's message, in the middle of the screen. */
+.tv-no-details {
+  display: grid;
+  align-content: center;
+  min-height: 100vh;
 }

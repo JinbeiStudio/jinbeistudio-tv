@@ -169,3 +169,9 @@ html[data-tvos-build][data-tv] [data-ui='player-bottom-bar'] > div:last-child {
 html[data-tvos-build] [data-ui='player-button'][data-name='exit'] {
   display: none !important;
 }
+
+/* A button's name, in the same glass as the button: the app's bubble is a dark panel in either mode. */
+html[data-tvos-build]:not([data-tvos-build='solid']) .UI-Tooltip__root {
+  color: #fff;
+  background: var(--tv-glass) !important;
+}

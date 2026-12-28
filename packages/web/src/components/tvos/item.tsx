@@ -31,6 +31,7 @@ import { useExternalReturn } from '../../lib/playback/external-return';
 import {
   duration,
   episodeMarks,
+  lacksDetails,
   markLabel,
   progressOf,
   ticksToMs,
@@ -41,7 +42,9 @@ import {
 import { navigate, to } from '../../lib/paths';
 import { formatLocale } from '../../lib/i18n';
 import { airsLine } from '@/app/item/_components/details';
-import { linksFor } from '@/app/item/_components/header';
+import { linksFor, NextAiring } from '@/app/item/_components/header';
+import { NoDetails } from '@/app/item/_components/no-details';
+import { seasonSummary } from '@/app/item/_components/seasons';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
 import {
   PickOnArrival,
@@ -181,6 +184,18 @@ export function TvosItem({
         />
       </div>
     );
+  if (item && lacksDetails(item))
+    return (
+      <div className="tv-page tv-no-details">
+        <NoDetails
+          item={item}
+          refreshing={itemQuery.isFetching}
+          onRefresh={() => void itemQuery.refetch()}
+        />
+      </div>
+    );
+  const shownSeason = seasons.find((s) => s.Id === season);
+  const summary = seasonSummary(shownSeason, episodes);
   return (
     <div className="tv-page" data-loading={ready ? undefined : ''}>
       {pickId && <PickOnArrival itemId={pickId} playlist={playlistId} />}
@@ -205,6 +220,9 @@ export function TvosItem({
                 <div className="tv-tagline">{item.Taglines[0]}</div>
               )}
               <Meta item={item} />
+              {series && item.Status === 'Continuing' && (
+                <NextAiring series={item} />
+              )}
               {item.Overview && (
                 <div className="tv-overview">{item.Overview}</div>
               )}
@@ -270,7 +288,7 @@ export function TvosItem({
                 <span className="tv-app-action">
                   <SecondaryActions
                     item={item}
-                    season={seasons.find((s) => s.Id === season)}
+                    season={shownSeason}
                     target={target}
                     resumeMs={resumeMs}
                   />
@@ -288,6 +306,12 @@ export function TvosItem({
                 onSelect={pickSoon}
                 onPress={choose}
               />
+              {(shownSeason?.Overview || summary) && (
+                <div className="tv-season">
+                  {summary && <span>{summary}</span>}
+                  {shownSeason?.Overview && <p>{shownSeason.Overview}</p>}
+                </div>
+              )}
             </div>
           )}
           {series && episodes.length > 0 && layout === 'list' && (
@@ -331,12 +355,7 @@ export function TvosItem({
             {item && <About item={item} />}
             {!!item?.ExternalUrls?.length && (
               <div className="tv-links tv-app-action">
-                <ExternalLinks
-                  links={linksFor(
-                    item,
-                    seasons.find((s) => s.Id === season)
-                  )}
-                />
+                <ExternalLinks links={linksFor(item, shownSeason)} />
               </div>
             )}
           </Later>

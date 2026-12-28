@@ -716,6 +716,7 @@ export const PosterCard = React.memo(function PosterCard({
   const follow = React.useContext(FollowCard);
   const { client } = useSession();
   const [lines] = useSetting(settings.interface.posterLines);
+  const progress = progressOf(item);
   return (
     <ItemMenu item={item}>
       <button
@@ -731,10 +732,23 @@ export const PosterCard = React.memo(function PosterCard({
             src={(width) => posterUrl(client, item, { maxWidth: width })}
             alt=""
           />
-          {item.UserData?.Played && (
+          {item.UserData?.Played ? (
             <span className="tv-watched" aria-label={tr('Watched')}>
               ✓
             </span>
+          ) : (
+            !!item.UserData?.UnplayedItemCount && (
+              <span className="tv-watched tv-unwatched">
+                {item.UserData.UnplayedItemCount}
+              </span>
+            )
+          )}
+          {progress != null && progress > 0 && !item.UserData?.Played && (
+            <div className="tv-overlay" style={{ paddingTop: 0 }}>
+              <div className="tv-progress">
+                <i style={{ width: `${progress}%` }} />
+              </div>
+            </div>
           )}
         </ArtTile>
         {lines.includes('title') && (

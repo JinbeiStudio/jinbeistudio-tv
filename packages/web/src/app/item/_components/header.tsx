@@ -455,7 +455,7 @@ export function Header({
  * The next episode of a show still airing, from its latest season, which is
  * where a metadata addon lists what is scheduled.
  */
-function NextAiring({ series }: { series: BaseItemDto }) {
+export function NextAiring({ series }: { series: BaseItemDto }) {
   const seasons = useSeasons(series.Id!, true);
   const latest = React.useMemo(
     () =>

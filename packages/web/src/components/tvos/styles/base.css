@@ -617,6 +617,12 @@ html:not([data-tv]) .tv-card:hover .tv-lift {
 .tv-badges .tv-tag {
   margin: 0;
 }
+.tv-unwatched {
+  width: auto !important;
+  min-width: 1.7vw;
+  padding: 0 0.45vw;
+  border-radius: 99px !important;
+}
 .tv-watched {
   position: absolute;
   right: 0.7vw;
