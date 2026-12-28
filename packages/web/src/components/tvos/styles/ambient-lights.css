@@ -19,6 +19,15 @@
 .tv-halo-y {
   animation: tv-halo-y 60s ease-in-out infinite alternate;
 }
+/* A slow breath, each light in its own time. */
+.tv-halo-light {
+  animation: tv-halo-breath 5s ease-in-out infinite alternate;
+}
+@keyframes tv-halo-breath {
+  from {
+    opacity: 0.7;
+  }
+}
 @keyframes tv-halo-x {
   from {
     transform: translateX(-1em);

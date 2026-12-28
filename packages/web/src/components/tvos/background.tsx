@@ -565,8 +565,8 @@ const paletteOf = (light: string, sky: string): Palette => ({
 
 // The default accent, Apple's system blue, over a very dark shade of it, its lights bright: the contrast makes the glass show.
 const APPLE: Palette = {
-  ...paletteOf(DEFAULT_ACCENT, '#001d33'),
-  strength: 0.6,
+  ...paletteOf(DEFAULT_ACCENT, '#001526'),
+  strength: 0.48,
 };
 
 // Glasshouse Home's Blue theme: Halo's own.
@@ -658,15 +658,17 @@ function haloScene(pal: Palette): Scene {
   const blobs = haloSpots().map((spot, i) => ({
     ...spot,
     r: rand(190, 280),
-    fx: rand(0.07, 0.12),
-    fy: rand(0.06, 0.1),
+    fx: rand(0.12, 0.17),
+    fy: rand(0.1, 0.14),
+    breath: rand(0.52, 0.7),
     ph: rand(0, Math.PI * 2),
     hue: i % 3,
   }));
   return (g, t) => {
     g.globalCompositeOperation = 'lighter';
-    g.globalAlpha = 1;
     for (const b of blobs) {
+      // A slow breath, each light in its own time.
+      g.globalAlpha = 0.85 + 0.15 * Math.sin(t * b.breath + b.ph);
       const x = (b.cx + Math.sin(t * b.fx + b.ph) * b.ax) * SW;
       const y = (b.cy + Math.cos(t * b.fy + b.ph * 1.3) * b.ay) * SH;
       const r = b.r * (0.9 + 0.1 * Math.sin(t * 0.2 + b.ph));

@@ -12,8 +12,8 @@ export const haloSpots = () =>
   ].map(([x, y]) => ({
     cx: x! + rand(-0.03, 0.03),
     cy: y! + rand(-0.04, 0.04),
-    ax: rand(0.06, 0.11),
-    ay: rand(0.06, 0.11),
+    ax: rand(0.08, 0.12),
+    ay: rand(0.08, 0.12),
   }));
 /** Pixels of the canvas scene (960 wide) as a share of the screen. */
 const vw = (px: number) => `${px / 9.6}vw`;
@@ -68,14 +68,14 @@ export function AmbientLights({
                 left: vw(spot.cx * 960 - r),
                 top: vw(spot.cy * 540 - r),
                 fontSize: vw(spot.ax * 960),
-                ...cycle(rand(26, 45)),
+                ...cycle(rand(18, 27)),
               }}
             >
               <div
                 className="tv-halo-y"
                 style={{
                   fontSize: vw(spot.ay * 540),
-                  ...cycle(rand(31, 52)),
+                  ...cycle(rand(22, 32)),
                 }}
               >
                 <div
@@ -85,6 +85,7 @@ export function AmbientLights({
                     height: vw(r * 2),
                     // One hue: the paler of the three stood out on a TV.
                     background: softGlow(hues[0]!, strength),
+                    ...cycle(rand(4.5, 6)),
                   }}
                 />
               </div>
