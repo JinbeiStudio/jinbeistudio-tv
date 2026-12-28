@@ -353,15 +353,15 @@ html:not([data-tv]) .tv-card:hover .tv-lift {
 
 /* Posters at tvOS's size: 260 by 390 at 1080p. */
 .tv-poster .tv-art {
-  width: 13.54vw;
-  height: 20.31vw;
+  width: var(--tv-poster-w, 13.54vw);
+  height: calc(var(--tv-poster-w, 13.54vw) * 1.5);
 }
 .tv-wide .tv-art {
-  width: 20.8vw;
-  height: 11.7vw;
+  width: var(--tv-wide-w, 20.8vw);
+  height: calc(var(--tv-wide-w, 20.8vw) * 0.5625);
 }
 .tv-caption {
-  width: 13.54vw;
+  width: var(--tv-poster-w, 13.54vw);
   /* White, over a smaller grey year: Apple's colours, the app's own sizes. */
   font-size: 1.2vw;
   font-weight: 500;
@@ -384,11 +384,11 @@ html:not([data-tv]) .tv-card:hover .tv-lift {
 }
 /* The artwork whole, carried on below by its own blur for the words, as tvOS's Continue Watching. */
 .tv-tall .tv-art {
-  height: 15vw;
+  height: calc(var(--tv-wide-w, 20.8vw) * 0.72115);
 }
 .tv-art-top {
   position: relative;
-  height: 11.7vw;
+  height: calc(var(--tv-wide-w, 20.8vw) * 0.5625);
 }
 .tv-art-blur {
   position: absolute;
@@ -425,6 +425,7 @@ html:not([data-tv]) .tv-card:hover .tv-lift {
 }
 .tv-overlay strong {
   display: block;
+  color: #fff;
   font-size: 1.25vw;
   white-space: nowrap;
   overflow: hidden;

@@ -18,6 +18,8 @@ import { settings, useSetting } from '@/lib/settings';
 import { CachedImage } from '@/components/cached-image';
 import { Anchor } from '@/components/anchor';
 import { useLatest } from '@/hooks/use-latest';
+import { useTvosStyle } from '@/components/tvos/style';
+import { AppPosterCard } from '@/components/tvos/card-face';
 
 type Sources = string | string[] | null;
 
@@ -436,6 +438,14 @@ export function PosterCard(props: PosterCardProps) {
   const [lines] = useSetting(settings.interface.posterLines);
   const showTitle = lines.includes('title');
   const showSubtitle = !!subtitle && lines.includes('year');
+  if (useTvosStyle())
+    return (
+      <AppPosterCard
+        card={props}
+        onActive={animated ? setActive : undefined}
+        animated={animated && active && <AnimatedPoster src={animated} />}
+      />
+    );
   return (
     <Anchor
       data-ui="poster-card"

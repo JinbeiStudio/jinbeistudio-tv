@@ -147,6 +147,8 @@ export function openCell(
   cell.setAttribute('data-opening', '');
   edgeOpening(frame, left + right, left);
   frame.style.transformOrigin = `${left + from / 2}px 50%`;
+  // The same middle for the wrapper that lifts our cards.
+  cell.style.setProperty('--tv-open-middle', `${left + from / 2}px`);
   frame
     .animate(
       [

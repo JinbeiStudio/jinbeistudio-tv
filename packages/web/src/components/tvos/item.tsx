@@ -53,6 +53,7 @@ import {
 } from '@/features/versions/version-picker';
 import { ItemMenu } from '@/components/media/item-menu';
 import { upToIndex } from '@/components/media/episodes';
+import { ArtTile } from './card-face';
 import {
   Backdrop,
   Logo,
@@ -62,7 +63,6 @@ import {
   useScrolledDown,
   Failed,
   Later,
-  ArtTile,
   Pinned,
   Scroller,
 } from './parts';

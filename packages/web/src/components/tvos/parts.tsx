@@ -28,6 +28,7 @@ import { Artwork } from '@/components/media/cards';
 import { CachedImage } from '../cached-image';
 import { Scores, scoresOf } from '@/components/media/scores';
 import { ItemMenu } from '@/components/media/item-menu';
+import { PosterFace, WideFace } from './card-face';
 import { tr } from './i18n';
 
 /** How long after the page opens its later parts draw anyway, once it is idle. */
@@ -674,34 +675,6 @@ export function Row({
   );
 }
 
-/** How long a card breathes at most while its picture loads: one with none to load stops. */
-const ART_WAIT_MS = 8000;
-
-/** A card's artwork tile: a slow breath of light (styles: .tv-art[data-loading]) until its picture has loaded. */
-export function ArtTile({ children }: { children?: React.ReactNode }) {
-  const [loading, setLoading] = React.useState(true);
-  React.useEffect(() => {
-    if (!loading) return;
-    const stop = window.setTimeout(() => setLoading(false), ART_WAIT_MS);
-    return () => window.clearTimeout(stop);
-  }, [loading]);
-  const done = () => setLoading(false);
-  return (
-    // The lift apart from the picture, which the app's preview moves itself as it opens.
-    <div className="tv-lift">
-      <div
-        className="tv-art"
-        data-focus-frame
-        data-loading={loading ? '' : undefined}
-        onLoadCapture={done}
-        onErrorCapture={done}
-      >
-        {children}
-      </div>
-    </div>
-  );
-}
-
 /** Told which title a card's focus rests on, for a page whose artwork follows it (the hero setting's "follows"). */
 export const FollowCard = React.createContext<
   ((item: BaseItemDto) => void) | null
@@ -715,8 +688,6 @@ export const PosterCard = React.memo(function PosterCard({
 }) {
   const follow = React.useContext(FollowCard);
   const { client } = useSession();
-  const [lines] = useSetting(settings.interface.posterLines);
-  const progress = progressOf(item);
   return (
     <ItemMenu item={item}>
       <button
@@ -726,39 +697,14 @@ export const PosterCard = React.memo(function PosterCard({
         data-focus="own"
         onClick={() => navigate(itemPath(item))}
       >
-        <ArtTile>
-          {/* The app's own artwork: sized to the card, decoded off the main thread, loaded near the screen. */}
-          <Artwork
-            src={(width) => posterUrl(client, item, { maxWidth: width })}
-            alt=""
-          />
-          {item.UserData?.Played ? (
-            <span className="tv-watched" aria-label={tr('Watched')}>
-              ✓
-            </span>
-          ) : (
-            !!item.UserData?.UnplayedItemCount && (
-              <span className="tv-watched tv-unwatched">
-                {item.UserData.UnplayedItemCount}
-              </span>
-            )
-          )}
-          {progress != null && progress > 0 && !item.UserData?.Played && (
-            <div className="tv-overlay" style={{ paddingTop: 0 }}>
-              <div className="tv-progress">
-                <i style={{ width: `${progress}%` }} />
-              </div>
-            </div>
-          )}
-        </ArtTile>
-        {lines.includes('title') && (
-          <span className="tv-caption">{itemTitle(item)}</span>
-        )}
-        {lines.includes('year') && !!item.ProductionYear && (
-          <span className="tv-caption tv-caption-year">
-            {item.ProductionYear}
-          </span>
-        )}
+        <PosterFace
+          image={(width) => posterUrl(client, item, { maxWidth: width })}
+          title={itemTitle(item)}
+          year={item.ProductionYear}
+          watched={item.UserData?.Played}
+          unwatched={item.UserData?.UnplayedItemCount}
+          progress={progressOf(item)}
+        />
       </button>
     </ItemMenu>
   );
@@ -783,9 +729,6 @@ export function WideCard({
   const follow = React.useContext(FollowCard);
   const { client } = useSession();
   const progress = progressOf(item);
-  const below = subtitle ?? itemSubtitle(item);
-  const art = (width: number) =>
-    landscapeUrls(client, item, { maxWidth: width });
   return (
     <ItemMenu item={item} offerDrop={offerDrop}>
       <button
@@ -799,30 +742,13 @@ export function WideCard({
         data-focus="own"
         onClick={onClick}
       >
-        <ArtTile>
-          <div className="tv-art-top">
-            <Artwork src={art} alt="" />
-          </div>
-          <div className="tv-art-blur" aria-hidden>
-            <div>
-              <Artwork src={art} alt="" />
-            </div>
-          </div>
-          <div className="tv-overlay">
-            <strong>{itemTitle(item)}</strong>
-            {(below || time) && (
-              <span className="tv-wide-line">
-                {below && <span>{below}</span>}
-                {time && <span>{below ? `\u00a0· ${time}` : time}</span>}
-              </span>
-            )}
-            {progress != null && progress > 0 && (
-              <div className="tv-progress">
-                <i style={{ width: `${progress}%` }} />
-              </div>
-            )}
-          </div>
-        </ArtTile>
+        <WideFace
+          image={(width) => landscapeUrls(client, item, { maxWidth: width })}
+          title={itemTitle(item)}
+          subtitle={subtitle ?? itemSubtitle(item)}
+          time={time}
+          progress={progress}
+        />
       </button>
     </ItemMenu>
   );
