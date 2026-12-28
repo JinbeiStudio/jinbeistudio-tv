@@ -18,7 +18,7 @@ own files hold one-line hooks only:
 | `app/settings/*`                    | `InterfaceStyleCard`, `TvRemoteSwitch`, our lines in About                     |
 | `features/player/*`                 | `remoteDriven` in place of `tvLayout` for the keys                             |
 | `lib/playback/track-picks.ts`       | `embeddedFirst()`: a file's own subtitles before a server's                    |
-| `components/media/card-preview.tsx` | `OPEN_MS`, `OPEN_EASE`: a card rested on opens gently                          |
+| `components/media/card-preview.tsx` | `open-card.ts`: a card rested on opens and shuts gently, its edge kept         |
 | `packages/ui` `palette.ts`          | `DEFAULT_ACCENT`, Apple's blue; its shades are in `styles/accent.css`          |
 
 ## Rules that keep updates easy

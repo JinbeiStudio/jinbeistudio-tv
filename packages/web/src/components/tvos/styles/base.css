@@ -322,6 +322,9 @@ html[data-tv] .tv-glass.tv-edge-capsule {
   border-radius: inherit;
   opacity: 0;
   transition: opacity 0.25s ease;
+}
+.tv-art::after,
+.tv-open-edge {
   background: radial-gradient(
     circle at var(--tv-shine-x, 50%) var(--tv-shine-y, 10%),
     rgba(255, 255, 255, 0.2),

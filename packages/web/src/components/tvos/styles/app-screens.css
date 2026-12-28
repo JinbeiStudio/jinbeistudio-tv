@@ -218,9 +218,11 @@ html[data-tvos-build] .tv-card .tv-art {
 [data-ui='media-row-item'][data-trailer] .tv-art::after {
   display: none;
 }
-/* Its caption goes back up with the card's lift. */
+/* Its caption goes back up with the card's lift, and widens with it to show a long title whole. */
 .tv-home [data-ui='media-row-item'][data-open] .tv-card .tv-caption {
   transform: none;
+  width: 100%;
+  transition: all 0.45s cubic-bezier(0.4, 0, 0.1, 1);
 }
 
 /* Progress as on our wide cards: a white line inside the picture, not an accent one along its edge. */

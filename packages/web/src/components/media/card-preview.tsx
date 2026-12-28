@@ -36,6 +36,9 @@ import type { BaseItemDto } from '@/lib/jellyfin/types';
 import {
   OPEN_EASE as EASE,
   OPEN_MS as GLIDE_MS,
+  easeShut,
+  edgeOpening,
+  fadesAway,
   openedFrom,
 } from '@/components/tvos/open-card';
 
@@ -173,6 +176,7 @@ function openSlide(card: HTMLElement) {
     return;
   }
   slide.setAttribute('data-opening', '');
+  if (!pageRtl()) edgeOpening(frame, grow);
   slideFrom(after, lefts);
   frame
     .animate(
@@ -199,6 +203,7 @@ function closeSlide(card: HTMLElement) {
   const frame = frameOf(card);
   if (!slide?.hasAttribute('data-open') || !frame) return;
   const layer = frame.querySelector<HTMLElement>('[data-ui=open-card]');
+  const shut = easeShut(frame);
   if (layer) layer.style.visibility = 'hidden';
   for (const el of [frame, layer])
     el?.getAnimations().forEach((a) => a.cancel());
@@ -214,6 +219,7 @@ function closeSlide(card: HTMLElement) {
   if (!slide.closest('[data-nav-self-scroll]'))
     slide.dispatchEvent(new Event(SLIDE_RESIZE, { bubbles: true }));
   if (!still()) slideFrom(after, lefts);
+  shut();
 }
 
 export function CardPreviewHost({ children }: { children: React.ReactNode }) {
@@ -559,6 +565,10 @@ function Preview({
       fill: 'forwards',
     });
   }, [at, opened]);
+  React.useLayoutEffect(
+    () => (opened ? fadesAway(box.current) : undefined),
+    [opened]
+  );
   const trailer = useCardTrailer(opened);
   const open = () => {
     target.card.querySelector<HTMLElement>('a[href], button')?.click();
