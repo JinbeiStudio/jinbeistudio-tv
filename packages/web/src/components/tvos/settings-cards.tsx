@@ -2,7 +2,7 @@
 import { Select } from '@aiostreams/ui/select';
 import { THEME_PRESETS } from '@aiostreams/ui/utils/palette';
 import { Switch } from '@/components/switch';
-import { useSetting } from '@/lib/settings';
+import { settings, useSetting } from '@/lib/settings';
 import { SettingsCard } from '@/app/settings/_components/settings-card';
 import { tr } from './i18n';
 import { desktopApp } from './remote';
@@ -10,6 +10,7 @@ import {
   HALO_BLUE,
   PARTICLES_BLUE,
   tvosSettings,
+  type GlassMode,
   type InterfaceStyle,
   type SeaTheme,
 } from './settings';
@@ -43,6 +44,8 @@ if (!THEME_PRESETS.some((preset) => preset.accent === HALO_BLUE))
 export function InterfaceStyleCard() {
   const [style, setStyle] = useSetting(tvosSettings.interfaceStyle);
   const [background, setBackground] = useSetting(tvosSettings.seaTheme);
+  const [mode, setMode] = useSetting(tvosSettings.glassMode);
+  const [surface] = useSetting(settings.theme.glassSurface);
   const tvos = useTvosStyle();
   return (
     <SettingsCard name="interface-style" title={tr('Interface')} holds="device">
@@ -70,6 +73,19 @@ export function InterfaceStyleCard() {
           }))}
           value={background}
           onValueChange={(value) => setBackground(value as SeaTheme)}
+        />
+      )}
+      {/* A solid surface has no glass to darken. */}
+      {tvos && surface !== 'solid' && (
+        <Select
+          label={tr('Mode')}
+          help={tr('The glass of buttons, menus and panels: light, or black.')}
+          options={[
+            { value: 'light', label: tr('Light mode') },
+            { value: 'dark', label: tr('Dark mode') },
+          ]}
+          value={mode}
+          onValueChange={(value) => setMode(value as GlassMode)}
         />
       )}
     </SettingsCard>

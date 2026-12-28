@@ -506,14 +506,17 @@ export function Sea() {
   );
   const [theme] = useSetting(tvosSettings.seaTheme);
   const [surface] = useSetting(settings.theme.glassSurface);
+  const [mode] = useSetting(tvosSettings.glassMode);
   // Turns the style's CSS on, with the app's glass surface for its own.
   React.useLayoutEffect(() => {
     if (!tvos) return;
     document.documentElement.dataset.tvosBuild = surface;
+    document.documentElement.dataset.tvosMode = mode;
     return () => {
       delete document.documentElement.dataset.tvosBuild;
+      delete document.documentElement.dataset.tvosMode;
     };
-  }, [tvos, surface]);
+  }, [tvos, surface, mode]);
   if (!tvos || hidden) return null;
   if (theme === 'cinema') return <CinemaLayer />;
   return theme === 'ocean' ? (

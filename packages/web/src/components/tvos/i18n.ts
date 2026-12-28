@@ -21,6 +21,10 @@ const FR: Record<string, string> = {
   'Behind every page. Particles and Halo take the accent colour below, Cinema the background colour.':
     'Derrière toutes les pages. Particules et Halo prennent la couleur d’accentuation choisie plus bas, Cinéma la couleur de fond.',
   Ocean: 'Océan',
+  'The glass of buttons, menus and panels: light, or black.':
+    'Le verre des boutons, menus et panneaux : clair, ou noir.',
+  'Light mode': 'Mode clair',
+  'Dark mode': 'Mode sombre',
   'Halo blue': 'Bleu Halo',
   'Particles blue': 'Bleu Particules',
   Particles: 'Particules',

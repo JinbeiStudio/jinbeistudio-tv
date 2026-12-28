@@ -10,6 +10,9 @@ export type SeaTheme = (typeof SEA_THEMES)[number];
 export const HALO_BLUE = '#4f8dff';
 export const PARTICLES_BLUE = '#3fb4ff';
 
+const GLASS_MODES = ['light', 'dark'] as const;
+export type GlassMode = (typeof GLASS_MODES)[number];
+
 /** Our own settings, each kept on the device. */
 export const tvosSettings = {
   /** The pages' look: Apple TV's or the app's own. */
@@ -23,6 +26,12 @@ export const tvosSettings = {
     'aiostreams-web-theme-sea',
     'particles',
     SEA_THEMES
+  ),
+  /** The glass of buttons, menus and panels: light, or black. */
+  glassMode: device<GlassMode>(
+    'aiostreams-web-theme-glass-mode',
+    'light',
+    GLASS_MODES
   ),
   /** A desktop app driven by a TV remote: the player's keys behave as on TVs (`remoteDriven`). */
   tvRemote: device<boolean>('aiostreams-web-controls-tv-remote', false),
