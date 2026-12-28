@@ -170,8 +170,13 @@ html[data-tvos-build] [data-ui='player-button'][data-name='exit'] {
   display: none !important;
 }
 
-/* A button's name, in the same glass as the button: the app's bubble is a dark panel in either mode. */
-html[data-tvos-build]:not([data-tvos-build='solid']) .UI-Tooltip__root {
+/* A button's name and the app's tips, in the buttons' glass: the app draws both dark in either mode. */
+html[data-tvos-build]:not([data-tvos-build='solid'])
+  :is(.UI-Tooltip__root, .UI-Alert__root) {
   color: #fff;
   background: var(--tv-glass) !important;
+}
+html[data-tvos-build]:not([data-tvos-build='solid']) .UI-Alert__root {
+  border-color: rgb(255 255 255 / 0.12);
+  backdrop-filter: var(--tv-blur);
 }
