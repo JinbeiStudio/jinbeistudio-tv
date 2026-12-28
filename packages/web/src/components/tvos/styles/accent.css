@@ -1,0 +1,15 @@
+/* The default accent: a dark blue in place of the app's violet, DEFAULT_ACCENT (@aiostreams/ui/utils/palette) and its shades. A colour picked in Settings comes later on the page and wins. */
+:root {
+  --color-brand-50: 236 236 250;
+  --color-brand-100: 208 209 241;
+  --color-brand-200: 170 173 230;
+  --color-brand-300: 130 139 218;
+  --color-brand-400: 85 106 206;
+  --color-brand-500: 36 83 196;
+  --color-brand-600: 37 71 164;
+  --color-brand-700: 35 59 133;
+  --color-brand-800: 32 47 103;
+  --color-brand-900: 28 36 75;
+  --color-brand-950: 22 25 48;
+  --color-brand-default: 36 83 196;
+}

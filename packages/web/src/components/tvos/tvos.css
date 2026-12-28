@@ -3,6 +3,7 @@
  * cascade (later rules winning ties) is as it was: import in this order only.
  * Sizes follow the screen's width (as tvOS lays out on a 1920 canvas).
  */
+@import './styles/accent.css';
 @import './styles/base.css';
 @import './styles/page-details.css';
 @import './styles/player.css';
