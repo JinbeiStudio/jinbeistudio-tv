@@ -120,11 +120,19 @@ export function AmbientLights({
       style={{ background: `linear-gradient(${top}, ${bottom})` }}
     >
       {lights}
-      {/* A TV shows each step of a dark gradient as an arc: a faint grain hides them. */}
-      <div
-        className="tv-grain"
-        style={{ backgroundImage: `url(${grainUrl})` }}
-      />
+      {/* A TV shows each step of a dark gradient as an arc: a faint grain hides them. Pictures, as its renderer repeats no background. */}
+      {Array.from({ length: 16 }, (_, i) => (
+        <img
+          key={i}
+          className="tv-grain"
+          src={grainUrl}
+          alt=""
+          style={{
+            left: `${(i % 4) * 25}vw`,
+            top: vw(Math.floor(i / 4) * 135),
+          }}
+        />
+      ))}
     </div>
   );
 }

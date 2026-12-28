@@ -2,9 +2,12 @@
 .tv-lights {
   overflow: hidden;
 }
+/* A quarter of the screen: the picture's own size on a TV, so its grain stays a pixel wide. */
 .tv-grain {
   position: absolute;
-  inset: 0;
+  width: 25vw;
+  max-width: none;
+  height: 14.0625vw;
 }
 .tv-halo-x,
 .tv-dot {
