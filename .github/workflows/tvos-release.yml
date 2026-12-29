@@ -53,6 +53,7 @@ jobs:
           | Android, Android TV | \`jinbei-studio-android-arm64-v8a.apk\` (most devices) |
           | LG TV (webOS) | \`jinbei-studio-webos-*.ipk\`, installed with Developer Mode or the Homebrew Channel |
           | Samsung TV (Tizen) | \`jinbei-studio-tizen-*.wgt\` |
+          | Apple TV | \`jinbei-studio-tvos.ipa\`, installed with atvloadly or Sideloadly |
 
           The Mac, Windows and Android apps offer the next version themselves.
           The style can be switched off in Settings, Theme, Interface.
@@ -88,6 +89,15 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       - run: gh release edit "${{ needs.release.outputs.tag }}" -R "${{ github.repository }}" --latest
+
+  # Needs a Mac too, so it can come hours after the rest; nothing here waits for it.
+  apple-tv:
+    needs: release
+    uses: ./.github/workflows/apple-tv.yml
+    with:
+      version: ${{ needs.release.outputs.version }}
+      publish: true
+      release: ${{ needs.release.outputs.tag }}
 
   tv:
     needs: release

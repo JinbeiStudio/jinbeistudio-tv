@@ -115,7 +115,15 @@ jobs:
         with:
           name: jinbei-studio-tvos-${{ inputs.version }}
           path: out
-      - run: |
+      # A build retried for hours must not replace the app of a newer release.
+      - id: newest
+        run: |
+          released=$(gh release list --limit 100 --json tagName --jq '.[].tagName | select(startswith("tvos-v")) | ltrimstr("tvos-v")')
+          newest=$(printf '%s\n' "$released" "$VERSION" | sort -V | tail -1)
+          echo "building $VERSION, newest $newest"
+          [ "$newest" = "$VERSION" ] && echo "yes=true" >>"$GITHUB_OUTPUT" || echo "yes=false" >>"$GITHUB_OUTPUT"
+      - if: steps.newest.outputs.yes == 'true'
+        run: |
           source="https://raw.githubusercontent.com/$GH_REPO/apple-feed/tvos.json"
           cat >notes.md <<EOF
           Jinbei Studio for Apple TV, for tvOS 17.4 and later. The App Store doesn't carry it: atvloadly or Sideloadly signs it with your Apple ID and installs it.
@@ -133,7 +141,8 @@ jobs:
           RELEASE: ${{ inputs.release }}
         run: gh release upload "$RELEASE" out/jinbei-studio-tvos.ipa --clobber
       # Last, so the source never offers a build that isn't there yet.
-      - run: |
+      - if: steps.newest.outputs.yes == 'true'
+        run: |
           mkdir branch && mv out/tvos.json branch/
           git -C branch init -q
           git -C branch add .
