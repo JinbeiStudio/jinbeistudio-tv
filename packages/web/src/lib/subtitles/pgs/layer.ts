@@ -11,6 +11,8 @@ import {
   type SubtitleLayer,
 } from '@/lib/subtitles/surface';
 
+const LONGEST_LINE_MS = 10_000;
+
 export interface PictureEvent {
   startMs: number;
   endMs: number;
@@ -126,9 +128,16 @@ export function pgsLayer(surface: PictureSurface, start: LayerStart): PgsLayer {
   const showing = (ms: number) => {
     let at = -1;
     for (let i = 0; i < kept.length && kept[i].startMs <= ms; i++) at = i;
-    // A set shows until the next, or for as long as its block says without one.
-    const end = kept[at + 1]?.startMs ?? kept[at]?.endMs;
-    return at >= 0 && ms < end ? at : -1;
+    if (at < 0) return -1;
+    const { startMs, endMs } = kept[at];
+    // Until the next set, or as long as its block says without one. Capped, as a forced track whose clearing set is
+    // missing has its next line minutes away.
+    const next = kept[at + 1]?.startMs;
+    const end =
+      next === undefined
+        ? endMs
+        : Math.min(next, Math.max(endMs, startMs + LONGEST_LINE_MS));
+    return ms < end ? at : -1;
   };
 
   const ask = (startMs: number) => {
