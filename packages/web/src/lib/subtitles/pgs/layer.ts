@@ -175,12 +175,13 @@ export function pgsLayer(surface: PictureSurface, start: LayerStart): PgsLayer {
     for (const { x, y, image } of shown.pictures) {
       const centreY = y + image.height / 2;
       const low = centreY > shown.height / 2;
-      const w = image.width * sx * shrink;
-      const h = image.height * sy * shrink;
+      // Whole pixels within the canvas: the TV apps' renderer draws nothing otherwise.
+      const w = Math.max(1, Math.round(image.width * sx * shrink));
+      const h = Math.max(1, Math.round(image.height * sy * shrink));
       context.drawImage(
         image,
-        (x + image.width / 2) * sx - w / 2,
-        centreY * sy - h / 2 - (low ? lift : 0),
+        Math.max(0, Math.round((x + image.width / 2) * sx - w / 2)),
+        Math.max(0, Math.round(centreY * sy - h / 2 - (low ? lift : 0))),
         w,
         h
       );
