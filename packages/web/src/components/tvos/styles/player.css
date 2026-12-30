@@ -513,31 +513,3 @@ html[data-tvos-build]
     opacity: 0;
   }
 }
-
-/*
- * TV-led Dolby Vision (the app's mpv output is Suisui's dvtunnel): the page reaches the TV as snapshots blended into
- * the film, and snapshots ignore backdrop-filter. The glass's blur, which makes it read as solid over the film, is
- * gone, so its faint tint alone let the film and the title behind a menu show through: denser fills instead.
- */
-html[data-tvos-build][data-tv-led] [data-ui='player-button'] {
-  background: rgba(64, 66, 74, 0.78) !important;
-}
-html[data-tvos-build][data-tv-led] [data-ui='player-button']:hover {
-  background: rgba(96, 98, 106, 0.88) !important;
-}
-html[data-tvos-build][data-tv-led]
-  :is(
-    .UI-Popover__root,
-    .UI-Drawer__content,
-    .UI-Modal__content,
-    .UI-Tooltip__root,
-    [data-sonner-toast],
-    [data-ui='next-episode-card'],
-    [data-ui='still-watching'],
-    [data-ui='player-scrub'] > div
-  ) {
-  background: rgba(46, 48, 56, 0.92) !important;
-}
-html[data-tvos-build][data-tv-led] [data-ui='skip-segment'] button {
-  background: rgba(46, 48, 56, 0.85) !important;
-}
