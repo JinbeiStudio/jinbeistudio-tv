@@ -1,6 +1,7 @@
 import { PRUNE_AFTER_MS } from '@/lib/subtitles/libass';
 import { startsEpoch } from './display-set';
 import { PgsSets, type DrawnSet } from './sets';
+import { smoothed } from './smooth';
 import type { PgsReply, PgsRequest } from './worker';
 import {
   overlayCanvas,
@@ -178,13 +179,16 @@ export function pgsLayer(surface: PictureSurface, start: LayerStart): PgsLayer {
       // Whole pixels within the canvas: the TV apps' renderer draws nothing otherwise.
       const w = Math.max(1, Math.round(image.width * sx * shrink));
       const h = Math.max(1, Math.round(image.height * sy * shrink));
-      context.drawImage(
-        image,
-        Math.max(0, Math.round((x + image.width / 2) * sx - w / 2)),
-        Math.max(0, Math.round(centreY * sy - h / 2 - (low ? lift : 0))),
-        w,
-        h
+      const left = Math.max(0, Math.round((x + image.width / 2) * sx - w / 2));
+      const top = Math.max(
+        0,
+        Math.round(centreY * sy - h / 2 - (low ? lift : 0))
       );
+      // That renderer's bitmaps carry their pixels, which it resizes without smoothing.
+      const pixels = 'pixels' in image && (image.pixels as ImageData | null);
+      if (pixels && (w !== image.width || h !== image.height))
+        context.putImageData(smoothed(pixels, w, h), left, top);
+      else context.drawImage(image, left, top, w, h);
     }
   };
 
