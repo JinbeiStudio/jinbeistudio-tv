@@ -961,7 +961,7 @@ pub fn mpv_options(video: &VideoSurface) -> Vec<(&'static str, String)> {
     options
 }
 
-/// Apple silicon builds ship Suisui (TV-led Dolby Vision, match content) with libmpv: its script, with the app's
+/// Apple silicon builds ship Suisui's add-on (TV-led Dolby Vision, match content) to libmpv: its script, with the app's
 /// player drawn over TV-led films and the mode switcher from the bundle.
 fn suisui_options() -> Vec<(&'static str, String)> {
     let Some(contents) = std::env::current_exe()
@@ -972,7 +972,11 @@ fn suisui_options() -> Vec<(&'static str, String)> {
     };
     let script = contents.join("Resources/mpv/suisui.lua");
     let mode = contents.join("Frameworks/suisui-mode");
-    if !script.is_file() || !mode.is_file() {
+    // Suisui's tools are built for macOS 15; older ones play as without it.
+    let macos = command_output("sw_vers", &["-productVersion"])
+        .and_then(|v| v.split('.').next()?.parse::<u32>().ok())
+        .unwrap_or(0);
+    if macos < 15 || !script.is_file() || !mode.is_file() {
         return vec![];
     }
     vec![

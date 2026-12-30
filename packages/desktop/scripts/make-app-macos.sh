@@ -59,6 +59,7 @@ done
 # The oldest macOS the bundle runs on is the newest minimum among its binaries.
 min_macos=$(
   for bin in "$app/Contents/MacOS/"* "$app/Contents/Frameworks/"*.dylib; do
+    grep -qxF "$(basename "$bin")" "$desktop/vendor/macos-$arch/on-demand.txt" 2>/dev/null && continue
     otool -l "$bin" | awk '/minos/ { print $2 }'
   done | sort -V | tail -1
 )
