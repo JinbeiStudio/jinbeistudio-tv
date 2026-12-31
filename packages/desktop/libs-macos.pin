@@ -4,6 +4,6 @@ libs=20261210-46d78a1
 libs_arm64=19a8859d18d89ccf4e870aaa3f54fea46b41fa7f32e5ac7432ee60df1577a93d
 libs_x86_64=94553c20b783be444ddcd5c79b60b840e3783f36a70acefdb5634faa7c60854e
 # Apple silicon: Suisui's add-on to the libs above (TV-led Dolby Vision, match content), from a
-# github.com/JinbeiStudio/jinbeistudio-suisui release, and its zip's SHA-256. Empty until one is released.
-suisui=
-suisui_arm64=
+# github.com/JinbeiStudio/jinbeistudio-suisui release, and its zip's SHA-256.
+suisui=v0.2.2
+suisui_arm64=442aa1c7cb74c2141d1d6b9e0a00b54529d8924bfb10e1986f2887b779bb35bc
