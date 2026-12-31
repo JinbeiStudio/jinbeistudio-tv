@@ -20,6 +20,15 @@ If anything is missing (no TV, no Dolby Vision), the film plays as it did withou
 What the web app knows: the shell sends `player-output` with `tvLed` when mpv's output changes (`core/src/player.rs`), and
 `packages/web/src/lib/playback/tv-led.ts` keeps it. It is used to hide the mini player: a TV-led film fills the TV.
 
+### On the Mac's own screen
+
+Suisui only ever switches or draws on an external display. With none plugged in, a MacBook plays every film on its own
+screen as it did without Suisui.
+
+With a TV plugged in, a Dolby Vision film goes to the TV when it takes TV-led Dolby Vision, even if the app's window is
+on the MacBook's screen. HDR10, HLG and SDR films may also switch the TV's mode then, as the app doesn't tell the script
+which screen its window is on. To play on the MacBook, unplug the TV or turn Suisui off (see the end).
+
 ## What is shipped
 
 The [AIOStreams/libs](https://github.com/AIOStreams/libs) package stays as released. Suisui's add-on (about 9 MB) is laid
