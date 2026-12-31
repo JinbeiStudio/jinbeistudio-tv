@@ -43,6 +43,7 @@ import {
 } from './bridge';
 import { sentStats } from './player-stats';
 import { passthroughFormats } from './sound';
+import { setTvLed } from '@/lib/playback/tv-led';
 
 const statsPages = (): Track[] => [
   { id: '1', label: t`Playback` },
@@ -238,6 +239,9 @@ export const appEngine: EngineFactory = (emit, { launched }) => {
               emit({ type: 'loaded' });
             }
             return;
+          case 'player-output':
+            setTvLed(m.tvLed);
+            return;
           case 'player-chapters':
             return emit({
               type: 'chapters',
@@ -314,6 +318,7 @@ export const appEngine: EngineFactory = (emit, { launched }) => {
     close() {
       unsubscribe();
       unsubscribe = () => {};
+      setTvLed(false);
       if (statsPage) showOverlay(null);
       if (!external) {
         if (loadedBy !== self) return;

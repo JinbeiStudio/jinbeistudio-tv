@@ -4,6 +4,7 @@ import { currentHost } from '@/lib/hosts';
 import { goBack, goBackInApp, navigate, to } from '@/lib/paths';
 import { settings } from '@/lib/settings';
 import { chosenPlayer } from './player-choice';
+import { tvLed } from './tv-led';
 
 /** The title the player plays, which plays on in the mini player while pages open over it. */
 export interface Playback {
@@ -71,7 +72,9 @@ function framed(): boolean {
     : !host.play;
 }
 
-export const canMinimise = (): boolean => !tvLayout() && framed();
+// A TV-led film fills the TV: no small player for it.
+export const canMinimise = (): boolean =>
+  !tvLayout() && framed() && !tvLed();
 
 /** A page's preview, which TVs show too, needs the app's own player. */
 export const canPreview = (): boolean =>

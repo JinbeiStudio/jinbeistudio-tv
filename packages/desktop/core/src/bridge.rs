@@ -414,6 +414,11 @@ pub enum Outbound {
         #[serde(skip_serializing_if = "is_false")]
         external: bool,
     },
+    /// The film plays TV-led through Suisui's dvtunnel output, which draws the page over it from snapshots.
+    PlayerOutput {
+        #[serde(rename = "tvLed")]
+        tv_led: bool,
+    },
     /// For the app's own HDR output; never sent to the page.
     VideoColour {
         gamma: Option<String>,

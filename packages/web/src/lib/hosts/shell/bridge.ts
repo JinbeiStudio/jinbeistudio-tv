@@ -109,6 +109,11 @@ export type ShellMessage =
       external?: boolean;
     }
   | {
+      /** The film plays TV-led through Suisui, which draws the page over it from snapshots. */
+      type: 'player-output';
+      tvLed: boolean;
+    }
+  | {
       type: 'player-ended';
       reason: string;
       error: string | null;

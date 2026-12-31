@@ -26,6 +26,12 @@ if [ ! -f "$desktop/vendor/macos-$arch/libmpv.2.dylib" ]; then
 fi
 cp "$desktop/vendor/macos-$arch/"*.dylib "$app/Contents/Frameworks/"
 cp -R "$desktop/vendor/macos-$arch/licenses" "$app/Contents/Resources/"
+# Suisui (Apple silicon): its cover and mode switcher beside libsuisui, its script in Resources.
+if [ -f "$desktop/vendor/macos-$arch/suisui.lua" ]; then
+  cp "$desktop/vendor/macos-$arch/suisui-cover" "$desktop/vendor/macos-$arch/suisui-mode" "$app/Contents/Frameworks/"
+  mkdir -p "$app/Contents/Resources/mpv"
+  cp "$desktop/vendor/macos-$arch/suisui.lua" "$app/Contents/Resources/mpv/"
+fi
 rpaths() { otool -l "$1" | awk '$2 == "LC_RPATH" { getline; getline; print $2 }'; }
 if ! rpaths "$app/Contents/MacOS/aiostreams-desktop" | grep -qxF '@executable_path/../Frameworks'; then
   echo "the app has no run path to its Frameworks" >&2
@@ -53,6 +59,7 @@ done
 # The oldest macOS the bundle runs on is the newest minimum among its binaries.
 min_macos=$(
   for bin in "$app/Contents/MacOS/"* "$app/Contents/Frameworks/"*.dylib; do
+    grep -qxF "$(basename "$bin")" "$desktop/vendor/macos-$arch/on-demand.txt" 2>/dev/null && continue
     otool -l "$bin" | awk '/minos/ { print $2 }'
   done | sort -V | tail -1
 )

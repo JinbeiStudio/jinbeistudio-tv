@@ -152,6 +152,7 @@ import { indexForTrack } from '@/lib/remote/tracks';
 import { useLatest } from '@/hooks/use-latest';
 import { openPartySheet } from '@/features/party/sheet-state';
 import { usePlaylistEdits, usePlaylistName } from '@/lib/playlists';
+import { useTvLed } from '@/lib/playback/tv-led';
 
 interface PlayerProps {
   mini: boolean;
@@ -917,8 +918,10 @@ function Player({
     if (playlistItemId) leavePartyPlayback();
     stopEnded();
   }, [playlistItemId, stopEnded]);
+  // Watched, as a film turns TV-led after it starts.
+  const tvLedNow = useTvLed();
   const minimise =
-    canMinimise() && !launched
+    canMinimise() && !launched && !tvLedNow
       ? () => minimisePlayback(to.item(item.Id!))
       : undefined;
   React.useEffect(() => {

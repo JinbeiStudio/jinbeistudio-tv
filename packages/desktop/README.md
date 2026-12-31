@@ -149,6 +149,9 @@ licence. A debug build also finds Homebrew's or MacPorts' libmpv. `scripts/make-
 assembles `AIOStreams.app` from a release build.
 `scripts/check-macos.sh` lints the macOS code for both architectures from Linux, without a Mac.
 
+On Apple silicon, Suisui is laid over these libraries for TV-led Dolby Vision: [SUISUI.md](SUISUI.md)
+says how it works, how to update it and how to test it.
+
 ### Flags
 
 | Flag                          | Does                                                                            |
