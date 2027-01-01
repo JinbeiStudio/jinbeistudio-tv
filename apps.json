@@ -1,0 +1,23 @@
+{
+  "packages": [
+    {
+      "id": "com.jinbeistudio.aiostreams.webos",
+      "title": "Jinbei Studio",
+      "iconUri": "https://raw.githubusercontent.com/JinbeiStudio/jinbeistudio-tv/main/packages/smart-tv/webos/jinbei-largeIcon.png",
+      "shortDescription": "The AIOStreams app for LG TVs.",
+      "manifest": {
+        "id": "com.jinbeistudio.aiostreams.webos",
+        "version": "1.0.48",
+        "type": "native",
+        "title": "Jinbei Studio",
+        "iconUri": "https://raw.githubusercontent.com/JinbeiStudio/jinbeistudio-tv/main/packages/smart-tv/webos/jinbei-largeIcon.png",
+        "sourceUrl": "https://github.com/JinbeiStudio/jinbeistudio-tv",
+        "rootRequired": false,
+        "ipkUrl": "https://github.com/JinbeiStudio/jinbeistudio-tv/releases/download/tvos-v1.0.48/jinbei-studio-webos-1.0.48.ipk",
+        "ipkHash": {
+          "sha256": "d6e5c5ef95f42f3c3a83c933c6e13aa1470b1e58e23f6a8d758d6cf361abb5ec"
+        }
+      }
+    }
+  ]
+}
