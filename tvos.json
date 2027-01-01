@@ -1,0 +1,39 @@
+{
+  "name": "Jinbei Studio for Apple TV",
+  "identifier": "com.jinbeistudio.aiostreams.tvos",
+  "subtitle": "Your catalogs, streams and Live TV on Apple TV.",
+  "iconURL": "https://raw.githubusercontent.com/JinbeiStudio/jinbeistudio-tv/main/packages/desktop/app/icons/aiostreams.png",
+  "tintColor": "#0A436B",
+  "website": "https://tv.jinbeistudio.com",
+  "apps": [
+    {
+      "name": "Jinbei Studio",
+      "bundleIdentifier": "com.jinbeistudio.aiostreams",
+      "developerName": "Jinbei Studio",
+      "subtitle": "Your catalogs, streams and Live TV on Apple TV.",
+      "iconURL": "https://raw.githubusercontent.com/JinbeiStudio/jinbeistudio-tv/main/packages/desktop/app/icons/aiostreams.png",
+      "tintColor": "#0A436B",
+      "localizedDescription": "Jinbei Studio signs in to your AIOStreams configuration or a Jellyfin server, and plays your streams natively.",
+      "category": "entertainment",
+      "appPermissions": {
+        "entitlements": [
+          "com.apple.security.application-groups"
+        ],
+        "privacy": {
+          "NSLocalNetworkUsageDescription": "To reach a server on your home network."
+        }
+      },
+      "versions": [
+        {
+          "version": "1.0.48",
+          "buildVersion": "1578665",
+          "date": "2027-01-01T07:14:28.638Z",
+          "downloadURL": "https://github.com/JinbeiStudio/jinbeistudio-tv/releases/download/apple/jinbei-studio-tvos.ipa",
+          "size": 32213075,
+          "minOSVersion": "17.4"
+        }
+      ]
+    }
+  ],
+  "news": []
+}
