@@ -41,6 +41,7 @@ import {
 import { useFetchNextUp, useItem } from '@/lib/jellyfin/queries';
 import { trailersOf } from '@/lib/playback/trailers';
 import { useSetFavorite } from '@/lib/jellyfin/watch-state';
+import { shuffled } from '@/lib/shuffle';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
 import { useVersionPicker } from '@/features/versions/version-picker';
 import {
@@ -69,6 +70,7 @@ import {
 
 const HERO_EACH = 8;
 const HERO_MAX = 10;
+const HOUR_MS = 3_600_000;
 
 /**
  * The tvOS style's home: a hero of the movies and shows libraries over the
@@ -192,6 +194,7 @@ const Hero = React.memo(function Hero({
   const heads = useLibraryHeads(heroViews, HERO_EACH);
   const resume = useResume();
   const nextUp = useNextUp();
+  const [hour] = React.useState(() => Math.floor(Date.now() / HOUR_MS));
   const hero = React.useMemo(() => {
     const headOf = new Map(heroViews.map((view, i) => [view.Id, heads[i]]));
     const forYou = new Set(
@@ -206,7 +209,7 @@ const Hero = React.memo(function Hero({
             ? (headOf.get(s.slice(5))?.data?.Items ?? []).map(withoutReason)
             : (headOf.get(s.slice(5))?.data?.Items ?? []);
     // Only what has artwork to fill the screen with.
-    return interleave(
+    const picked = interleave(
       sources.map((s) =>
         pick(s)
           .filter(
@@ -217,6 +220,8 @@ const Hero = React.memo(function Hero({
       ),
       HERO_MAX
     );
+    // In the app's hero order, new each hour.
+    return shuffled(picked, hour, (item) => item.Id ?? '');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [heads, resume.data, nextUp.data, sources.join()]);
 
@@ -407,7 +412,12 @@ function CatalogRow({ view, first }: { view: BaseItemDto; first: boolean }) {
     pageSize: 20,
     enabled: near,
   });
-  const items = pages.data?.pages.flatMap((p) => p.Items ?? []) ?? [];
+  const [length] = useSetting(settings.interface.rowLength);
+  const limit = length === 'all' ? Infinity : length;
+  const items = (pages.data?.pages.flatMap((p) => p.Items ?? []) ?? []).slice(
+    0,
+    limit
+  );
   const { hasNextPage, isFetchingNextPage, fetchNextPage } = pages;
   if (pages.isSuccess && !items.length) return null;
   // As the app's rows: a catalog of mostly landscape artwork shows wide cards.
@@ -416,7 +426,12 @@ function CatalogRow({ view, first }: { view: BaseItemDto; first: boolean }) {
     items.filter((i) => cardShape(i) === 'landscape').length > items.length / 2;
   // More of the catalog loads as focus nears the end of the row, as the app's rows do.
   const more = (i: number) => {
-    if (i >= items.length - 5 && hasNextPage && !isFetchingNextPage)
+    if (
+      i >= items.length - 5 &&
+      items.length < limit &&
+      hasNextPage &&
+      !isFetchingNextPage
+    )
       void fetchNextPage();
   };
   return (

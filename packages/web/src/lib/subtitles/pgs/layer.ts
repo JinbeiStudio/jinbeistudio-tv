@@ -1,7 +1,6 @@
 import { PRUNE_AFTER_MS } from '@/lib/subtitles/libass';
 import { startsEpoch } from './display-set';
 import { PgsSets, type DrawnSet } from './sets';
-import { smoothed } from './smooth';
 import type { PgsReply, PgsRequest } from './worker';
 import {
   overlayCanvas,
@@ -129,14 +128,13 @@ export function pgsLayer(surface: PictureSurface, start: LayerStart): PgsLayer {
     let at = -1;
     for (let i = 0; i < kept.length && kept[i].startMs <= ms; i++) at = i;
     if (at < 0) return -1;
+    // A set shows until the next, or for as long as its block says without one.
+    // Capped, as a forced track missing a clearing set has its next line minutes away.
     const { startMs, endMs } = kept[at];
-    // Until the next set, or as long as its block says without one. Capped, as a forced track whose clearing set is
-    // missing has its next line minutes away.
-    const next = kept[at + 1]?.startMs;
-    const end =
-      next === undefined
-        ? endMs
-        : Math.min(next, Math.max(endMs, startMs + LONGEST_LINE_MS));
+    const end = Math.min(
+      kept[at + 1]?.startMs ?? endMs,
+      Math.max(endMs, startMs + LONGEST_LINE_MS)
+    );
     return ms < end ? at : -1;
   };
 
@@ -185,19 +183,15 @@ export function pgsLayer(surface: PictureSurface, start: LayerStart): PgsLayer {
     for (const { x, y, image } of shown.pictures) {
       const centreY = y + image.height / 2;
       const low = centreY > shown.height / 2;
-      // Whole pixels within the canvas: the TV apps' renderer draws nothing otherwise.
-      const w = Math.max(1, Math.round(image.width * sx * shrink));
-      const h = Math.max(1, Math.round(image.height * sy * shrink));
-      const left = Math.max(0, Math.round((x + image.width / 2) * sx - w / 2));
-      const top = Math.max(
-        0,
-        Math.round(centreY * sy - h / 2 - (low ? lift : 0))
+      const w = image.width * sx * shrink;
+      const h = image.height * sy * shrink;
+      context.drawImage(
+        image,
+        (x + image.width / 2) * sx - w / 2,
+        centreY * sy - h / 2 - (low ? lift : 0),
+        w,
+        h
       );
-      // That renderer's bitmaps carry their pixels, which it resizes without smoothing.
-      const pixels = 'pixels' in image && (image.pixels as ImageData | null);
-      if (pixels && (w !== image.width || h !== image.height))
-        context.putImageData(smoothed(pixels, w, h), left, top);
-      else context.drawImage(image, left, top, w, h);
     }
   };
 
